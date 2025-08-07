@@ -4,7 +4,7 @@
     'label' => '',
     'model' => null,
     'value' => '',
-    'options' => [], // Can include nested children
+    'options' => [],
     'placeholder' => '-- Select --',
     'required' => false,
     'error' => '',
@@ -17,22 +17,30 @@
     $selectId = $id ?: ($name ?: 'select-field-' . uniqid());
     $bind = $model ? "wire:model={$model}" : '';
     $borderClass = $error ? 'border-red-500 text-red-500' : 'border-[hsl(240_5.9%_90%)]';
-    $flatOptions = collect($options)->flatMap(function ($item) {
-        return [$item['value'] => $item['label']] +
-            collect($item['children'] ?? [])
-                ->pluck('label', 'value')
-                ->all();
-    });
-    $selectedLabel = $flatOptions[old($name, $value)] ?? $placeholder;
+
+    $flattenOptions = function ($options) use (&$flattenOptions) {
+        $flat = [];
+        foreach ($options as $option) {
+            $flat[$option['value']] = $option['label'];
+            if (!empty($option['children'])) {
+                $flat += $flattenOptions($option['children']);
+            }
+        }
+        return $flat;
+    };
+
+    $flatOptions = $flattenOptions($options);
+    $selected = $flatOptions[old($name, $value)] ?? $placeholder;
 @endphp
+
 
 <div class="relative w-full flex flex-col gap-1.5 {{ $class }}" x-data="{
     open: false,
-    selectedLabel: '{{ $selectedLabel }}',
+    selected: '{{ $selected }}',
     selectedValue: '{{ old($name, $value) }}',
     select(value, label) {
         this.selectedValue = value;
-        this.selectedLabel = label;
+        this.selected = label;
         this.open = false;
         @if ($model) $wire.{{ $model }} = value; @endif
     }
@@ -51,7 +59,7 @@
     <button type="button"
         class="flex-between w-full text-left text-sm border-0.25 rounded-xs px-5 py-2.5 focus:outline-none {{ $borderClass }}"
         @click="open = !open" :aria-expanded="open" id="{{ $selectId }}">
-        <span x-text="selectedLabel"></span>
+        <span x-text="selected"></span>
         <svg :class="{ 'rotate-90': open }" class="size-3.5 transition-transform duration-200" fill="none"
             stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />

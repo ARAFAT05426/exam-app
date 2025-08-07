@@ -1,3 +1,3 @@
-<div>
-    <!-- It is never too late to be what you might have been. - George Eliot -->
-</div>
+<x-admin-layout>
+    <livewire:pages.admin.products.brands.edit :brand="$brand" />
+</x-admin-layout>

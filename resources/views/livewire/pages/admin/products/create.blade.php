@@ -9,6 +9,18 @@
                 <x-fields.select-field name="product_category_id" label="Category" model="product_category_id"
                     :options="App\Models\ProductCategory::nested()" :required="true" :error="$errors->first('product_category_id')" />
 
+                <x-fields.select-field name="brand_id" label="Brand" model="product_brand_id" :options="App\Models\ProductBrand::active()
+                    ->ordered()
+                    ->get()
+                    ->map(function ($brand) {
+                        return [
+                            'value' => $brand->id,
+                            'label' => $brand->name,
+                        ];
+                    })
+                    ->toArray()"
+                    placeholder="Select Brand" :error="$errors->first('product_brand_id')" />
+
                 <x-fields.text-field name="name" label="Product Name" model="name" :required="true"
                     :error="$errors->first('name')" />
 
@@ -16,17 +28,16 @@
 
                 <x-fields.text-field name="sku" label="SKU" model="sku" :error="$errors->first('sku')" />
 
+                <x-fields.upload-field name="image" label="Product Image" model="image" :maxSize="2 * 1024 * 1024"
+                    accept="image/*" :required="true" :error="$errors->first('image')" />
+
+                <x-fields.upload-field name="gallery_images" label="Gallery Images" model="gallery_images"
+                    :maxSize="2 * 1024 * 1024" :multiple="true" accept="image/*" :error="$errors->first('gallery_images.*')" class="col-span-2" />
                 <x-fields.textarea-field name="short_description" label="Short Description" model="short_description"
                     rows="4" class="col-span-2" :error="$errors->first('short_description')" />
 
                 <x-fields.rich-field name="description" label="Description" model="description" rows="4"
                     class="col-span-2" :error="$errors->first('description')" />
-
-                <x-fields.upload-field name="image" label="Product Image" model="image" :maxSize="2 * 1024 * 1024"
-                    accept="image/*" :required="true" :error="$errors->first('image')" class="col-span-2" />
-
-                <x-fields.upload-field name="gallery_images" label="Gallery Images" model="gallery_images"
-                    :maxSize="2 * 1024 * 1024" :multiple="true" accept="image/*" :error="$errors->first('gallery_images.*')" class="col-span-2" />
             </div>
         </x-common.widget>
 
@@ -145,7 +156,7 @@
             </div>
         </x-common.widget>
 
-        <button type="submit" class="mt-3.5 w-full btn-primary px-5 py-3.5">
+        <button type="submit" class="mt-2.5 w-full btn-primary px-5 py-3.5">
             Create Product
         </button>
     </form>

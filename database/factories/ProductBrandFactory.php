@@ -17,7 +17,7 @@ class ProductBrandFactory extends Factory
         return [
             'name' => $name,
             'slug' => Str::slug($name),
-            'logo' => null,
+            'logo' => 'https://placehold.co/600x400?text=Product+Image',
             'website' => $this->faker->url(),
             'description' => $this->faker->sentence(),
             'sort_order' => $this->faker->numberBetween(0, 10),

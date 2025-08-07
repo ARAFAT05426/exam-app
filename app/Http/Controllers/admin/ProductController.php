@@ -61,7 +61,7 @@ class ProductController extends Controller
             $product = Product::findOrFail($id);
             return view('pages.admin.products.edit', [
                 'product' => $product,
-                'id' => $product->id // Add this line
+                'id' => $product->id
             ]);
         } catch (\Exception $e) {
             return redirect()

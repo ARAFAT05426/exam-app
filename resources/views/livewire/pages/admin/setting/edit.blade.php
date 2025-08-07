@@ -148,7 +148,7 @@ new class extends Component {
             </div>
         </x-common.widget>
 
-        <button type="submit" class="mt-3.5 w-full btn-primary px-5 py-3.5">
+        <button type="submit" class="mt-2.5 w-full btn-primary px-5 py-3.5">
             Update Settings
         </button>
     </form>

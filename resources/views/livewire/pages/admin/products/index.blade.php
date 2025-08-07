@@ -10,7 +10,9 @@ new class extends Component {
     public function with(): array
     {
         return [
-            'products' => Product::with('category')->latest()->paginate(10),
+            'products' => Product::with(['category', 'brand'])
+                ->latest()
+                ->paginate(10),
         ];
     }
 
@@ -18,13 +20,24 @@ new class extends Component {
     {
         $product = Product::findOrFail($id);
 
-        if ($product->image && Storage::exists($product->image)) {
-            Storage::delete($product->image);
+        // Delete main image if exists
+        if ($product->image && Storage::disk('public')->exists($product->image)) {
+            Storage::disk('public')->delete($product->image);
+        }
+
+        // Delete gallery images if exists
+        if (is_array($product->gallery_images) || is_object($product->gallery_images)) {
+            foreach ($product->gallery_images as $galleryImage) {
+                if ($galleryImage && Storage::disk('public')->exists($galleryImage)) {
+                    Storage::disk('public')->delete($galleryImage);
+                }
+            }
         }
 
         $product->delete();
 
         session()->flash('success', 'Product deleted successfully.');
+        redirect()->route('admin.products.index');
     }
 };
 ?>
@@ -51,6 +64,7 @@ new class extends Component {
                         <th class="px-5 p-4 border border-dashed font-semibold text-center">#</th>
                         <th class="px-5 p-4 border border-dashed font-semibold text-left">Name</th>
                         <th class="px-5 p-4 border border-dashed font-semibold text-left">Category</th>
+                        <th class="px-5 p-4 border border-dashed font-semibold text-left">Brand</th>
                         <th class="px-5 p-4 border border-dashed font-semibold text-left">Price</th>
                         <th class="px-5 p-4 border border-dashed font-semibold text-center">Stock</th>
                         <th class="px-5 p-4 border border-dashed font-semibold text-center">Updated</th>
@@ -75,6 +89,9 @@ new class extends Component {
 
                             <td class="px-5 py-2 border border-dashed">
                                 {{ $product->category->name ?? '—' }}
+                            </td>
+                            <td class="px-5 py-2 border border-dashed">
+                                {{ $product->brand->name ?? '—' }}
                             </td>
                             <td class="px-5 py-2 border border-dashed">
                                 ${{ number_format($product->price, 2) }}

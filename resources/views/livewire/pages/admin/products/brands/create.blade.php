@@ -79,9 +79,12 @@ new class extends Component {
                 <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
 
                 <x-fields.upload-field name="logo" label="Brand Logo" model="logo" :maxSize="2 * 1024 * 1024"
-                    accept="image/*" :error="$errors->first('logo')" />
+                    accept="image/*" :required="true" :error="$errors->first('logo')" />
 
                 <x-fields.text-field name="website" label="Website (optional)" model="website" :error="$errors->first('website')" />
+
+                <x-fields.select-field class="col-span-2" name="status" label="Status" model="status"
+                    :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]" :required="true" :error="$errors->first('status')" />
 
                 <x-fields.textarea-field name="description" label="Description" model="description" rows="4"
                     class="col-span-2" :error="$errors->first('description')" />
@@ -95,13 +98,11 @@ new class extends Component {
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
-                <x-fields.text-field name="meta_title" label="Meta Title" model="meta_title" :error="$errors->first('meta_title')" />
-
-                <x-fields.select-field name="status" label="Status" model="status" :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]"
-                    :required="true" :error="$errors->first('status')" />
+                <x-fields.text-field class="col-span-2" name="meta_title" label="Meta Title" model="meta_title"
+                    :required="true" :error="$errors->first('meta_title')" />
 
                 <x-fields.textarea-field name="meta_description" label="Meta Description" model="meta_description"
-                    rows="3" :error="$errors->first('meta_description')" />
+                    rows="3" :required="true" :error="$errors->first('meta_description')" />
 
                 <x-fields.textarea-field name="meta_keywords" label="Meta Keywords" model="meta_keywords" rows="3"
                     :error="$errors->first('meta_keywords')" />
@@ -109,7 +110,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Submit --}}
-        <button type="submit" class="mt-3.5 w-full btn-primary px-5 py-3.5">
+        <button type="submit" class="mt-2.5 w-full btn-primary px-5 py-3.5">
             Create Brand
         </button>
     </form>

@@ -13,6 +13,7 @@ class Create extends Component
     use WithFileUploads;
 
     public int $product_category_id;
+    public int $product_brand_id;
     public string $name = '';
     public string $slug = '';
     public ?string $sku = null;
@@ -41,6 +42,7 @@ class Create extends Component
     {
         return [
             'product_category_id' => ['required', 'exists:product_categories,id'],
+            'product_brand_id' => ['required', 'exists:product_brands,id'],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:products,slug'],
             'sku' => ['nullable', 'string', 'max:255', 'unique:products,sku'],
@@ -88,19 +90,16 @@ class Create extends Component
             $validated['image'] = $this->image ? $this->image->store('products', 'public') : null;
 
             $validated['gallery_images'] = $this->gallery_images
-                ? json_encode(collect($this->gallery_images)->map(fn($img) => $img->store('products/gallery', 'public'))->all())
+                ? collect($this->gallery_images)->map(fn($img) => $img->store('products/gallery', 'public'))->all()
                 : null;
 
-            $validated['attributes'] = $this->product_attributes ? json_encode($this->product_attributes) : null;
-            $validated['options'] = $this->options ? json_encode($this->options) : null;
-            $validated['variations'] = $this->variations ? json_encode($this->variations) : null;
+            $validated['attributes'] = $this->product_attributes ? $this->product_attributes : null;
+            $validated['options'] = $this->options ? $this->options : null;
+            $validated['variations'] = $this->variations ? $this->variations : null;
 
             Product::create($validated);
 
-            $this->dispatch('alert', [
-                'type' => 'success',
-                'message' => 'Product created successfully!',
-            ]);
+            session()->flash('success', 'Product created successfully!');
 
             return redirect()->route('admin.products.index');
         } catch (\Illuminate\Validation\ValidationException $e) {

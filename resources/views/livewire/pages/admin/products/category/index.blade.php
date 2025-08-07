@@ -2,6 +2,7 @@
 
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
+use Illuminate\Support\Facades\Storage;
 use App\Models\ProductCategory;
 
 new class extends Component {
@@ -12,8 +13,22 @@ new class extends Component {
     public function with(): array
     {
         return [
-            'categories' => ProductCategory::with('parent')->orderBy('created_at', 'desc')->paginate(10),
+            'categories' => ProductCategory::with('parent')->latest()->paginate(10),
         ];
+    }
+
+    public function delete(int $id): void
+    {
+        $category = ProductCategory::findOrFail($id);
+
+        if ($category->image && Storage::exists($category->image)) {
+            Storage::delete($category->image);
+        }
+
+        $category->delete();
+
+        session()->flash('success', 'Category deleted successfully.');
+        redirect()->route('admin.categories.index');
     }
 };
 ?>
@@ -26,7 +41,6 @@ new class extends Component {
     @endforeach
 
     <div class="bg-light p-5 overflow-x-auto">
-
         <div class="flex-end mb-5">
             <a href="{{ route('admin.categories.create') }}" class="btn-primary px-4 py-2 text-sm">
                 Add New Category
@@ -37,13 +51,13 @@ new class extends Component {
             <table class="w-full text-sm border border-dashed">
                 <thead class="bg-gray-50/50 uppercase">
                     <tr class="tracking-wider">
-                        <th class="px-5 p-4 border border-dashed font-semibold text-center">#</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-left">Image</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-left">Name</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-left">Slug</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-left">Status</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-center">Last Updated</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-center">Actions</th>
+                        <th class="px-5 py-4 border border-dashed text-center">#</th>
+                        <th class="px-5 py-4 border border-dashed text-left">Image</th>
+                        <th class="px-5 py-4 border border-dashed text-left">Name</th>
+                        <th class="px-5 py-4 border border-dashed text-left">Slug</th>
+                        <th class="px-5 py-4 border border-dashed text-center">Status</th>
+                        <th class="px-5 py-4 border border-dashed text-center">Updated</th>
+                        <th class="px-5 py-4 border border-dashed text-center">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -57,7 +71,7 @@ new class extends Component {
                                     <img src="{{ Storage::url($category->image) }}" alt="Image"
                                         class="w-10 h-10 object-cover rounded" />
                                 @else
-                                    <span class="text-gray-400 text-xs italic">No image</span>
+                                    <span class="text-xs italic opacity-75">No image</span>
                                 @endif
                             </td>
                             <td class="px-5 py-2 border border-dashed font-medium">
@@ -66,8 +80,7 @@ new class extends Component {
                             <td class="px-5 py-2 border border-dashed font-mono lowercase text-xs">
                                 /{{ Str::limit(ltrim($category->slug, '/'), 35) }}
                             </td>
-
-                            <td class="px-5 py-2 border border-dashed text-sm capitalize">
+                            <td class="px-5 py-2 border border-dashed text-sm capitalize text-center">
                                 <x-common.status-pill :variant="strtolower($category->status)" :text="strtolower($category->status)" />
                             </td>
                             <td class="px-5 py-2 text-center border border-dashed">
@@ -76,14 +89,13 @@ new class extends Component {
                             <td class="px-5 py-2 border border-dashed">
                                 <div class="flex justify-center gap-2">
                                     <a href="{{ route('admin.categories.edit', $category->id) }}"
-                                        class="p-1.5 bg-green-100 text-green-600 hover:bg-green-50 border-0.25 border-dashed border-green-600 rounded-xs transition-colors duration-200"
+                                        class="p-1.5 bg-green-100 text-green-600 hover:bg-green-50 border border-dashed border-green-600 rounded-xs transition-colors"
                                         title="Edit">
                                         <x-icons.edit class="size-4" />
                                     </a>
-
-                                    <button
-                                        onclick="confirm('Are you sure you want to delete this slide?') || event.stopImmediatePropagation()"
-                                        class="p-1.5 bg-red-100 text-red-600 hover:bg-red-50 border-0.25 border-dashed border-red-600 rounded-xs transition-colors duration-200"
+                                    <button wire:click="delete({{ $category->id }})"
+                                        onclick="confirm('Are you sure you want to delete this category?') || event.stopImmediatePropagation()"
+                                        class="p-1.5 bg-red-100 text-red-600 hover:bg-red-50 border border-dashed border-red-600 rounded-xs transition-colors"
                                         title="Delete">
                                         <x-icons.trash class="size-4" />
                                     </button>
@@ -93,7 +105,7 @@ new class extends Component {
                     @empty
                         <tr>
                             <td colspan="7" class="px-5 py-2 text-center border border-dashed">
-                                No product categories found
+                                No product categories found.
                             </td>
                         </tr>
                     @endforelse
@@ -105,13 +117,12 @@ new class extends Component {
             </div>
         </div>
 
-        {{-- Loading Skeleton --}}
         <div class="w-full" wire:loading>
             <table class="w-full text-sm border border-dashed animate-pulse">
-                <thead class="bg-gray-50/50 uppercase">
-                    <tr class="tracking-wider">
-                        @for ($k = 0; $k < 7; $k++)
-                            <th class="px-5 py-4 border border-dashed font-semibold text-center">---</th>
+                <thead>
+                    <tr>
+                        @for ($i = 0; $i < 7; $i++)
+                            <th class="px-5 py-4 border border-dashed text-center">---</th>
                         @endfor
                     </tr>
                 </thead>

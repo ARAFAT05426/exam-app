@@ -40,10 +40,7 @@ new class extends Component {
 
             HeroSlide::create($validated);
 
-            $this->dispatch('alert', [
-                'type' => 'success',
-                'message' => 'Slide created successfully!',
-            ]);
+            session()->flash('success', 'Brand created successfully!');
 
             return redirect()->route('site.hero-slides.index');
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -127,7 +124,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Submit --}}
-        <button type="submit" class="mt-3.5 w-full btn-primary px-5 py-3.5">
+        <button type="submit" class="mt-2.5 w-full btn-primary px-5 py-3.5">
             Create Slide
         </button>
     </form>

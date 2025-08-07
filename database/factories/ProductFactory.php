@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\ProductBrand;
 use App\Models\ProductCategory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -21,6 +22,7 @@ class ProductFactory extends Factory
 
         return [
             'product_category_id' => ProductCategory::inRandomOrder()->first()?->id ?? ProductCategory::factory(),
+            'product_brand_id' => ProductBrand::inRandomOrder()->first()?->id ?? ProductBrand::factory(),
             'name'                => $name,
             'slug'                => $slug,
             'sku'                 => $sku,

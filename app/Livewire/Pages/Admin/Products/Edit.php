@@ -15,6 +15,7 @@ class Edit extends Component
     public Product $product;
 
     public ?int $product_category_id = null;
+    public ?int $product_brand_id = null;
     public ?string $name = '';
     public ?string $slug = '';
     public ?string $sku = null;
@@ -48,6 +49,7 @@ class Edit extends Component
 
         // Fill all properties from the product model
         $this->product_category_id = $product->product_category_id;
+        $this->product_brand_id = $product->product_brand_id;
         $this->name = $product->name;
         $this->slug = $product->slug;
         $this->sku = $product->sku;
@@ -65,9 +67,9 @@ class Edit extends Component
         $this->height = $product->height;
 
         // Handle JSON fields
-        $this->product_attributes = $product->attributes ? json_decode($product->attributes, true) : [];
-        $this->options = $product->options ? json_decode($product->options, true) : [];
-        $this->variations = $product->variations ? json_decode($product->variations, true) : [];
+        $this->product_attributes = $product->attributes ? $product->attributes : [];
+        $this->options = $product->options ? $product->options : [];
+        $this->variations = $product->variations ? $product->variations : [];
 
         // SEO fields
         $this->meta_title = $product->meta_title;
@@ -76,13 +78,14 @@ class Edit extends Component
 
         // Existing images
         $this->existing_image = $product->image;
-        $this->existing_gallery_images = $product->gallery_images ? json_decode($product->gallery_images, true) : [];
+        $this->existing_gallery_images = $product->gallery_images ? $product->gallery_images : [];
     }
 
     protected function rules(): array
     {
         return [
             'product_category_id' => ['required', 'exists:product_categories,id'],
+            'product_brand_id' => ['required', 'exists:product_brands,id'],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('products')->ignore($this->product->id)],
             'sku' => ['nullable', 'string', 'max:255', Rule::unique('products')->ignore($this->product->id)],
@@ -152,19 +155,20 @@ class Edit extends Component
                 ->map(fn($img) => $img->store('products/gallery', 'public'))
                 ->all();
 
-            $validated['gallery_images'] = json_encode(array_merge(
+            $validated['gallery_images'] = array_merge(
                 $this->existing_gallery_images,
                 $newGalleryImages
-            ));
+            );
 
             // JSON fields
-            $validated['attributes'] = $this->product_attributes ? json_encode($this->product_attributes) : null;
-            $validated['options'] = $this->options ? json_encode($this->options) : null;
-            $validated['variations'] = $this->variations ? json_encode($this->variations) : null;
+            $validated['attributes'] = $this->product_attributes ? $this->product_attributes : null;
+            $validated['options'] = $this->options ? $this->options : null;
+            $validated['variations'] = $this->variations ? $this->variations : null;
 
             $this->product->update($validated);
 
-            $this->dispatch('alert', ['type' => 'success', 'message' => 'Product updated successfully!']);
+            session()->flash('success', 'Product updated successfully!');
+
             redirect()->route('admin.products.index');
         } catch (\Exception $e) {
             // Cleanup

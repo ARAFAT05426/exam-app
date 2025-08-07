@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('products', function (Blueprint $table) {
             $table->id();
             $table->foreignId('product_category_id')->constrained('product_categories')->onDelete('cascade');
+            $table->foreignId('product_brand_id')->nullable()->constrained('product_brands')->nullOnDelete();
             $table->string('name');
             $table->string('slug')->unique();
             $table->string('sku')->unique()->nullable();

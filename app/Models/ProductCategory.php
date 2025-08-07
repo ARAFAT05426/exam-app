@@ -90,21 +90,19 @@ class ProductCategory extends Model
 
     public static function nested($categories = null, int $level = 0, $excludeId = null): array
     {
-        $categories = $categories ?? self::with('children')->whereNull('parent_id')->get();
+        $categories = $categories ?? self::with(['children' => fn($q) => $q->active()])
+            ->active()
+            ->whereNull('parent_id')
+            ->get();
 
         return $categories->reject(fn($cat) => $cat->id == $excludeId)
             ->map(function ($cat) use ($level, $excludeId) {
-                $option = [
-                    'value' => $cat->id,
+                return [
+                    'value' => (string) $cat->id,
                     'label' => str_repeat('— ', $level) . $cat->name,
                     'level' => $level,
+                    'children' => self::nested($cat->children, $level + 1, $excludeId),
                 ];
-
-                if ($cat->children->isNotEmpty()) {
-                    $option['children'] = self::nested($cat->children, $level + 1, $excludeId);
-                }
-
-                return $option;
             })
             ->values()
             ->all();

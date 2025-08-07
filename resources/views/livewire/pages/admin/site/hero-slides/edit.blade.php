@@ -12,7 +12,7 @@ new class extends Component {
     public HeroSlide $slide;
 
     public string $heading = '';
-    public $bg_image = null; // nullable for file upload
+    public $bg_image = null;
     public ?string $sub_heading = null;
     public ?string $description = null;
     public ?string $button_text = null;
@@ -68,10 +68,7 @@ new class extends Component {
 
             $this->slide->update($validated);
 
-            $this->dispatch('alert', [
-                'type' => 'success',
-                'message' => 'Slide updated successfully!',
-            ]);
+            session()->flash('success', 'Slide updated successfully!');
 
             return redirect()->route('site.hero-slides.index');
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -162,7 +159,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Submit --}}
-        <button type="submit" class="mt-3.5 w-full btn-primary px-5 py-3.5">
+        <button type="submit" class="mt-2.5 w-full btn-primary px-5 py-3.5">
             Update Slide
         </button>
     </form>

@@ -25,6 +25,7 @@ new class extends Component {
         $brand->delete();
 
         session()->flash('success', 'Brand deleted successfully.');
+        redirect()->route('admin.brands.index');
     }
 };
 ?>
@@ -63,8 +64,8 @@ new class extends Component {
                                 {{ ($brands->currentPage() - 1) * $brands->perPage() + $index + 1 }}
                             </td>
                             <td class="px-5 py-2 border border-dashed">
-                                @if ($brand->image)
-                                    <img src="{{ Storage::url($brand->image) }}" alt="Logo"
+                                @if ($brand->logo)
+                                    <img src="{{ Storage::url($brand->logo) }}" alt="Logo"
                                         class="w-10 h-10 object-cover rounded" />
                                 @else
                                     <span class="text-xs italic opacity-75">No logo</span>

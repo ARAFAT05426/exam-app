@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ProductBrand;
 use Illuminate\Http\Request;
 
 class ProductBrandController extends Controller
@@ -54,9 +55,17 @@ class ProductBrandController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit($id)
     {
-        //
+        try {
+            $brand = ProductBrand::findOrFail($id);
+
+            return view('pages.admin.products.brands.edit', compact('brand'));
+        } catch (\Exception $e) {
+            return redirect()
+                ->route('site.hero-slides.index')
+                ->withErrors(['failed' => 'Failed to load edit form. Please try again.']);
+        }
     }
 
     /**

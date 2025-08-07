@@ -23,13 +23,22 @@
 
                             <li x-data="{ expanded: {{ $highlight ? 'true' : 'false' }} }">
                                 <div class="flex-between">
-                                    <button wire:click="$set('category', {{ $category['id'] }})"
+                                    <button wire:click="toggleCategory({{ $category['id'] }})"
+                                        ondblclick="$wire.set('category', null)"
                                         class="flex items-center gap-1.5 hover:text-primary transition-all {{ $highlight ? 'text-primary font-semibold' : '' }}">
+
                                         @if ($highlight)
                                             <span class="-mt-1 size-2.5 bg-primary rounded-full border-0.25"></span>
                                         @endif
-                                        <span>{{ $category['name'] }}</span>
+
+                                        <span class="flex items-center gap-3.5">
+                                            {{ $category['name'] }}
+                                            <span
+                                                class="text-sm tracking-[0.175em] font-playfair opacity-75">⟬{{ $category['product_count'] }}⟭
+                                            </span>
+                                        </span>
                                     </button>
+
                                     @if (!empty($category['children']))
                                         <button @click="expanded = !expanded" class="mr-1 des hover:text-primary">
                                             <span x-show="!expanded">
@@ -58,9 +67,10 @@
                                         x-collapse>
                                         @foreach ($category['children'] as $child)
                                             <li>
-                                                <button wire:click="$set('category', {{ $child['id'] }})"
+                                                <button wire:click="toggleCategory({{ $child['id'] }})"
+                                                    ondblclick="$wire.set('category', null)"
                                                     class="relative flex items-center gap-2.5 pl-3.5 before:-mt-0.5 before:absolute before:inset-y-1/2 before:left-0 before:h-px before:w-3 before:border-t before:border-dashed transition-all duration-500
-                                {{ $child['id'] == $this->category ? 'text-primary font-semibold' : '' }}">
+                                    {{ $child['id'] == $this->category ? 'text-primary font-semibold' : '' }}">
                                                     <span>{{ $child['name'] }}</span>
                                                 </button>
                                             </li>
@@ -72,6 +82,42 @@
                     </ul>
                 </div>
 
+                {{-- Brands Filter --}}
+                <div class="p-5 space-y-3 border-0.25 rounded-sm">
+                    <h4 class="h5 font-playfair">Brands</h4>
+                    <hr>
+                    <ul class="space-y-2.5">
+                        @foreach ($brands as $brand)
+                            @php
+                                $isActive = $brand['id'] === $this->brand;
+                            @endphp
+                            <li>
+                                <button wire:click="toggleBrand({{ $brand['id'] }})"
+                                    ondblclick="$wire.set('brand', null)"
+                                    class="flex items-center gap-2.5 w-full hover:text-primary transition-all {{ $isActive ? 'text-primary font-semibold' : '' }}">
+
+                                    {{-- Active Dot --}}
+                                    @if ($isActive)
+                                        <span class="-mt-1 size-2.5 bg-primary rounded-full border-0.25"></span>
+                                    @else
+                                    @endif
+
+                                    {{-- Brand Logo --}}
+                                    @if ($brand['logo'])
+                                        <img src="{{ $brand['logo'] }}" alt="{{ $brand['name'] }}"
+                                            class="w-6 h-6 object-contain">
+                                    @endif
+
+                                    {{-- Brand Name --}}
+                                    <span class="flex-1 flex items-center gap-3.5">{{ $brand['name'] }}
+                                        <span
+                                            class="text-sm tracking-[0.175em] font-playfair opacity-75">⟬{{ $brand['product_count'] }}⟭</span>
+                                    </span>
+                                </button>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
 
                 {{-- Price Range Filter --}}
                 <div class="p-5 space-y-3 border-0.25 rounded-sm">

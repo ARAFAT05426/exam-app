@@ -9,21 +9,28 @@
                 <x-fields.select-field name="product_category_id" label="Category" model="product_category_id"
                     :value="$product_category_id" :options="App\Models\ProductCategory::nested()" :required="true" :error="$errors->first('product_category_id')" />
 
+                <x-fields.select-field name="product_brand_id" label="Brand" model="product_brand_id" :value="$product_brand_id"
+                    :options="collect(App\Models\ProductBrand::active()->ordered()->get())
+                        ->map(function ($brand) {
+                            return [
+                                'value' => $brand->id,
+                                'label' => $brand->name,
+                            ];
+                        })
+                        ->toArray()" placeholder="Select Brand (Optional)" :error="$errors->first('product_brand_id')" />
+
                 <x-fields.text-field name="name" label="Product Name" model="name" :required="true"
                     :error="$errors->first('name')" />
 
-                <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
+                <x-fields.text-field name="slug" label="Slug" model="slug" :required="true"
+                    :error="$errors->first('slug')" />
 
                 <x-fields.text-field name="sku" label="SKU" model="sku" :error="$errors->first('sku')" />
 
-                <x-fields.textarea-field name="short_description" label="Short Description" model="short_description"
-                    rows="4" class="col-span-2" :error="$errors->first('short_description')" />
-
-                <x-fields.rich-field name="description" label="Description" model="description" rows="4"
-                    class="col-span-2" :error="$errors->first('description')" />
 
                 <x-fields.upload-field name="image" label="Product Image" model="image" :maxSize="2 * 1024 * 1024"
-                    accept="image/*" :error="$errors->first('image')" class="col-span-2" />
+                    accept="image/*" :error="$errors->first('image')" />
+
                 @if ($existing_image)
                     <img src="{{ Storage::url($existing_image) }}" class="mt-1.5 w-auto h-40" alt="Site Logo">
                 @endif
@@ -44,6 +51,12 @@
                         @endforeach
                     </div>
                 @endif
+
+                <x-fields.textarea-field name="short_description" label="Short Description" model="short_description"
+                    rows="4" class="col-span-2" :error="$errors->first('short_description')" />
+
+                <x-fields.rich-field name="description" label="Description" model="description" rows="4"
+                    class="col-span-2" :error="$errors->first('description')" />
             </div>
         </x-common.widget>
 
@@ -165,7 +178,7 @@
             </div>
         </x-common.widget>
 
-        <button type="submit" class="mt-3.5 w-full btn-primary px-5 py-3.5">
+        <button type="submit" class="mt-2.5 w-full btn-primary px-5 py-3.5">
             Update Product
         </button>
     </form>
