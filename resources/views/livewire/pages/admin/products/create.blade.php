@@ -1,0 +1,152 @@
+<section>
+    <form wire:submit.prevent="save" enctype="multipart/form-data">
+        <x-common.widget class="bg-light py-5 mb-3.5">
+            <x-slot name="title">
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Product Info</h3>
+            </x-slot>
+
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
+                <x-fields.select-field name="product_category_id" label="Category" model="product_category_id"
+                    :options="App\Models\ProductCategory::nested()" :required="true" :error="$errors->first('product_category_id')" />
+
+                <x-fields.text-field name="name" label="Product Name" model="name" :required="true"
+                    :error="$errors->first('name')" />
+
+                <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
+
+                <x-fields.text-field name="sku" label="SKU" model="sku" :error="$errors->first('sku')" />
+
+                <x-fields.textarea-field name="short_description" label="Short Description" model="short_description"
+                    rows="4" class="col-span-2" :error="$errors->first('short_description')" />
+
+                <x-fields.rich-field name="description" label="Description" model="description" rows="4"
+                    class="col-span-2" :error="$errors->first('description')" />
+
+                <x-fields.upload-field name="image" label="Product Image" model="image" :maxSize="2 * 1024 * 1024"
+                    accept="image/*" :required="true" :error="$errors->first('image')" class="col-span-2" />
+
+                <x-fields.upload-field name="gallery_images" label="Gallery Images" model="gallery_images"
+                    :maxSize="2 * 1024 * 1024" :multiple="true" accept="image/*" :error="$errors->first('gallery_images.*')" class="col-span-2" />
+            </div>
+        </x-common.widget>
+
+        <x-common.widget class="bg-light py-5 mb-3.5">
+            <x-slot name="title">
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Pricing & Inventory</h3>
+            </x-slot>
+
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
+                <x-fields.numeric-field name="price" label="Price" step="0.01" model="price" :required="true"
+                    :error="$errors->first('price')" />
+
+                <x-fields.numeric-field name="discount" label="Discount" step="0.01" model="discount"
+                    :required="true" :error="$errors->first('discount')" />
+
+                <x-fields.select-field name="discount_type" label="Discount Type" model="discount_type"
+                    :options="[['value' => 'flat', 'label' => 'Flat'], ['value' => 'percent', 'label' => 'Percent']]" :required="true" :error="$errors->first('discount_type')" />
+
+                <x-fields.numeric-field name="stock" label="Stock Quantity" model="stock" :required="true"
+                    :error="$errors->first('stock')" />
+
+                <x-fields.select-field name="status" label="Status" model="status" :options="[
+                    ['value' => 'active', 'label' => 'Active'],
+                    ['value' => 'draft', 'label' => 'Draft'],
+                    ['value' => 'out_of_stock', 'label' => 'Out of Stock'],
+                ]"
+                    :required="true" :error="$errors->first('status')" />
+
+                <x-fields.select-field name="highlight" label="Highlight" model="highlight" :value="$highlight"
+                    :options="[
+                        ['value' => 'featured', 'label' => 'Featured'],
+                        ['value' => 'new', 'label' => 'New'],
+                        ['value' => 'bestseller', 'label' => 'Bestseller'],
+                    ]" :required="true" :error="$errors->first('highlight')" />
+            </div>
+        </x-common.widget>
+
+        <x-common.widget class="bg-light py-5 mb-3.5">
+            <x-slot name="title">
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Dimensions (optional)</h3>
+            </x-slot>
+
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
+                <x-fields.numeric-field name="weight" label="Weight (kg)" step="0.01" model="weight"
+                    :error="$errors->first('weight')" />
+
+                <x-fields.numeric-field name="length" label="Length (cm)" step="0.01" model="length"
+                    :error="$errors->first('length')" />
+
+                <x-fields.numeric-field name="width" label="Width (cm)" step="0.01" model="width"
+                    :error="$errors->first('width')" />
+
+                <x-fields.numeric-field name="height" label="Height (cm)" step="0.01" model="height"
+                    :error="$errors->first('height')" />
+            </div>
+        </x-common.widget>
+
+        <x-common.widget class="bg-light py-5 mb-3.5">
+            <x-slot name="title">
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Product Attributes</h3>
+            </x-slot>
+
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
+                <div class="col-span-2 space-y-4">
+                    @forelse ($product_attributes ?? [] as $index => $attribute)
+                        <div class="flex gap-2.5 items-end">
+
+                            <x-fields.text-field class="w-full" label="#{{ $index + 1 }} Attribute Name "
+                                name="product_attributes.{{ $index }}.name"
+                                model="product_attributes.{{ $index }}.name" :error="$errors->first('product_attributes.' . $index . '.name')" />
+
+                            <x-fields.text-field class="w-full" label="#{{ $index + 1 }} Attribute Value "
+                                placeholder="Use comma (,) to separate multiple values"
+                                name="product_attributes.{{ $index }}.value"
+                                model="product_attributes.{{ $index }}.value" :error="$errors->first('product_attributes.' . $index . '.value')" />
+
+                            <button type="button" wire:click="removeAttribute({{ $index }})"
+                                class="btn-danger px-3.5 py-3" title="Remove Attribute">
+                                <x-icons.trash class="size-4" />
+                            </button>
+                        </div>
+                    @empty
+                        <div class="min-h-20 flex-center des italic">
+                            No attributes added yet.
+                        </div>
+                    @endforelse
+
+                    <div>
+                        <button type="button" wire:click="addAttribute"
+                            class="w-full flex justify-center items-center gap-2 btn-outline py-2">
+                            <svg class="size-4 -mt-0.5" viewBox="0 0 24 24" fill="none">
+                                <path d="M4 12H20M12 4V20" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <span>Add Attribute</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </x-common.widget>
+
+        <x-common.widget class="bg-light py-5 mb-3.5">
+            <x-slot name="title">
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">SEO</h3>
+            </x-slot>
+
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
+                <x-fields.text-field class="col-span-2" name="meta_title" label="Meta Title" model="meta_title"
+                    :error="$errors->first('meta_title')" />
+
+                <x-fields.textarea-field name="meta_description" label="Meta Description" model="meta_description"
+                    rows="3" :error="$errors->first('meta_description')" />
+
+                <x-fields.textarea-field name="meta_keywords" label="Meta Keywords" model="meta_keywords"
+                    rows="3" :error="$errors->first('meta_keywords')" />
+            </div>
+        </x-common.widget>
+
+        <button type="submit" class="mt-3.5 w-full btn-primary px-5 py-3.5">
+            Create Product
+        </button>
+    </form>
+</section>
