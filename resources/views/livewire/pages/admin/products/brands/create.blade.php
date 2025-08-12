@@ -4,25 +4,28 @@ use App\Models\ProductBrand;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 new class extends Component {
     use WithFileUploads;
 
     public string $name = '';
     public string $slug = '';
-    public $logo;
+    public $logo = null;
     public ?string $website = null;
     public ?string $description = null;
     public ?string $meta_title = null;
     public ?string $meta_description = null;
     public ?string $meta_keywords = null;
     public string $status = 'active';
+    public array $series = []; // New series field
+    public int $sort_order = 0; // Add sort_order if you want it editable
 
     protected function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:product_brands,slug'],
+            'slug' => ['required', 'string', 'max:255', Rule::unique('product_brands', 'slug')],
             'logo' => ['nullable', 'image', 'max:2048'],
             'website' => ['nullable', 'url'],
             'description' => ['nullable', 'string'],
@@ -30,33 +33,60 @@ new class extends Component {
             'meta_description' => ['nullable', 'string'],
             'meta_keywords' => ['nullable', 'string'],
             'status' => ['required', Rule::in(['active', 'draft'])],
+            'series' => ['nullable', 'array'],
+            'series.*' => ['string'], // each series entry is a string
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:255'],
         ];
     }
 
     public function save()
     {
-        $validated = $this->validate();
+        $validated = [];
 
         try {
+            $validated = $this->validate();
+
+            // Handle logo upload
             if ($this->logo) {
                 $validated['logo'] = $this->logo->store('product_brands', 'public');
+            }
+
+            // JSON encode series array before saving
+            $validated['series'] = json_encode($this->series);
+
+            // Provide a default for sort_order if not set
+            if (!isset($validated['sort_order'])) {
+                $validated['sort_order'] = 0;
             }
 
             ProductBrand::create($validated);
 
             session()->flash('success', 'Brand created successfully!');
             return redirect()->route('admin.brands.index');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->dispatch('alert', [
+                'type' => 'warning',
+                'message' => 'Please fix the validation errors and try again.',
+            ]);
+            throw $e;
         } catch (\Throwable $e) {
+            // Delete uploaded logo if exists and an error occurs
+            if (!empty($validated['logo'] ?? null)) {
+                Storage::disk('public')->delete($validated['logo']);
+            }
+
             \Log::error('Brand creation failed', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            session()->flash('error', 'Something went wrong while creating the brand. Please try again.');
+            $this->dispatch('alert', [
+                'type' => 'error',
+                'message' => 'Something went wrong. Please try again later.',
+            ]);
         }
     }
-};
-?>
+}; ?>
 
 <section>
     @foreach (['success', 'error'] as $msg)
@@ -72,22 +102,28 @@ new class extends Component {
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Brand Info</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <x-fields.text-field name="name" label="Brand Name" model="name" :required="true"
                     :error="$errors->first('name')" />
 
                 <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
 
-                <x-fields.upload-field name="logo" label="Brand Logo" model="logo" :maxSize="2 * 1024 * 1024"
-                    accept="image/*" :required="true" :error="$errors->first('logo')" />
 
                 <x-fields.text-field name="website" label="Website (optional)" model="website" :error="$errors->first('website')" />
 
-                <x-fields.select-field class="col-span-2" name="status" label="Status" model="status"
-                    :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]" :required="true" :error="$errors->first('status')" />
+                <x-fields.select-field name="status" label="Status" model="status" :value="$status" :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]"
+                    :required="true" :error="$errors->first('status')" />
+
+                <x-fields.upload-field name="logo" label="Brand Logo" model="logo" :maxSize="2 * 1024 * 1024"
+                    accept="image/*" :required="true" :error="$errors->first('logo')" />
+
+                <x-fields.numeric-field name="sort_order" label="Sort Order" model="sort_order" :error="$errors->first('sort_order')" />
+
+                <x-fields.tag-input class="col-span-1 md:col-span-2" name="series" label="Series" model="series"
+                    placeholder="Add series (press Enter to add multiple)" :error="$errors->first('series')" />
 
                 <x-fields.textarea-field name="description" label="Description" model="description" rows="4"
-                    class="col-span-2" :error="$errors->first('description')" />
+                    class="col-span-1 md:col-span-2" :error="$errors->first('description')" />
             </div>
         </x-common.widget>
 
@@ -97,9 +133,9 @@ new class extends Component {
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">SEO & Status</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
-                <x-fields.text-field class="col-span-2" name="meta_title" label="Meta Title" model="meta_title"
-                    :required="true" :error="$errors->first('meta_title')" />
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <x-fields.text-field class="col-span-1 md:col-span-2" name="meta_title" label="Meta Title"
+                    model="meta_title" :required="true" :error="$errors->first('meta_title')" />
 
                 <x-fields.textarea-field name="meta_description" label="Meta Description" model="meta_description"
                     rows="3" :required="true" :error="$errors->first('meta_description')" />
@@ -110,7 +146,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Submit --}}
-        <button type="submit" class="mt-2.5 w-full btn-primary px-5 py-3.5">
+        <button type="submit" class="w-full btn-primary px-5 py-2.5">
             Create Brand
         </button>
     </form>

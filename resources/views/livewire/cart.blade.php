@@ -61,7 +61,7 @@
                                         wire:click="updateQuantity({{ $item['product_id'] }}, {{ max(1, $item['quantity'] - 1) }})">⇩</span>
                                 </div>
 
-                                <img src="{{ $item['image'] }}"
+                                <img src="{{ Storage::url($item['image']) }}"
                                     onerror="this.onerror=null; this.src='{{ asset('images/404-image.png') }}'"
                                     alt="{{ $item['name'] }}" class="w-16 h-14 object-cover rounded-sm">
                                 <div>
@@ -105,7 +105,7 @@
                 </div>
 
                 @if (count($items) > 0)
-                    <div class="flex gap-2.5">
+                    <div class="mt-1.5 flex gap-2.5">
                         <button wire:click="clearCart" class="flex-1 btn-danger py-2.5">
                             Clear
                         </button>

@@ -7,9 +7,7 @@ use function Livewire\Volt\{state, mount, action};
 state([
     // Load active categories with product counts, limit 5, select only needed columns
     'categories' => fn() => ProductCategory::query()
-        ->where('status', 'active')
-        ->withCount('products')
-        ->orderByDesc('products_count')
+        ->activeProducts()
         ->limit(5)
         ->get(['id', 'name']),
 
@@ -27,8 +25,8 @@ state([
 ]);
 
 // Category selection method to update selected and products reactively
-$select = action(function ($categoryId) {
-    $this->selected = $categoryId;
+$select = action(function ($id) {
+    $this->selected = $id;
 
     // Update products for the newly selected category
     $this->products = Product::where('product_category_id', $this->selected)
@@ -50,10 +48,10 @@ $select = action(function ($categoryId) {
                 </a>" />
 
         {{-- Category Tabs --}}
-        <div class="flex flex-wrap gap-2 md:gap-4 border-b border-gray-200 pb-2">
+        <div class="pb-1.5 flex flex-wrap gap-2 md:gap-3.5 border-b-0.25">
             @foreach ($this->categories as $category)
                 <button wire:click="select({{ $category->id }})" @class([
-                    'text-sm md:text-base font-medium px-2.5 py-0.5 transition-all relative',
+                    'text-sm md:text-base font-semibold px-1.5 py-0.5 transition-all relative',
                     'text-primary' => $this->selected == $category->id,
                     'hover:text-primary' => $this->selected != $category->id,
                 ])>

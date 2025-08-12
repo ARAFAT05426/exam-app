@@ -5,10 +5,13 @@
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Product Info</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <x-fields.select-field name="product_category_id" label="Category" model="product_category_id"
-                    :value="$product_category_id" :options="App\Models\ProductCategory::nested()" :required="true" :error="$errors->first('product_category_id')" />
-
+                    :value="$product_category_id" :options="App\Models\ProductCategory::active()
+                        ->orderBy('name')
+                        ->get()
+                        ->map(fn($cat) => ['value' => $cat->id, 'label' => $cat->name])
+                        ->toArray()" :required="true" :error="$errors->first('product_category_id')" />
                 <x-fields.select-field name="product_brand_id" label="Brand" model="product_brand_id" :value="$product_brand_id"
                     :options="collect(App\Models\ProductBrand::active()->ordered()->get())
                         ->map(function ($brand) {
@@ -17,7 +20,17 @@
                                 'label' => $brand->name,
                             ];
                         })
-                        ->toArray()" placeholder="Select Brand (Optional)" :error="$errors->first('product_brand_id')" />
+                        ->toArray()" placeholder="Select Brand (Optional)" :error="$errors->first('product_brand_id')" change="loadSeries" />
+
+
+                @if (!empty($available_series))
+                    <x-fields.select-field name="series" label="Series" model="series" :value="$series"
+                        :options="collect($available_series)->map(fn($s) => ['value' => $s, 'label' => $s])->toArray()" placeholder="Select Series" :error="$errors->first('series')" />
+                @else
+                    <x-fields.text-field name="series" label="Series" model="series" :value="$series"
+                        placeholder="Enter series (optional)" :error="$errors->first('series')" wire:key="series-text" />
+                @endif
+
 
                 <x-fields.text-field name="name" label="Product Name" model="name" :required="true"
                     :error="$errors->first('name')" />
@@ -31,12 +44,13 @@
                 <x-fields.upload-field name="image" label="Product Image" model="image" :maxSize="2 * 1024 * 1024"
                     accept="image/*" :error="$errors->first('image')" />
 
+                <x-fields.upload-field name="gallery_images" label="Gallery Images" model="gallery_images"
+                    :maxSize="2 * 1024 * 1024" :multiple="true" accept="image/*" :error="$errors->first('gallery_images.*')" />
+
                 @if ($existing_image)
                     <img src="{{ Storage::url($existing_image) }}" class="mt-1.5 w-auto h-40" alt="Site Logo">
                 @endif
 
-                <x-fields.upload-field name="gallery_images" label="Gallery Images" model="gallery_images"
-                    :maxSize="2 * 1024 * 1024" :multiple="true" accept="image/*" :error="$errors->first('gallery_images.*')" class="col-span-2" />
                 @if (count($existing_gallery_images))
                     <div class="flex flex-wrap gap-2.5">
                         @foreach ($existing_gallery_images as $index => $image)
@@ -53,10 +67,10 @@
                 @endif
 
                 <x-fields.textarea-field name="short_description" label="Short Description" model="short_description"
-                    rows="4" class="col-span-2" :error="$errors->first('short_description')" />
+                    rows="4" class="col-span-1 md:col-span-2" :error="$errors->first('short_description')" />
 
                 <x-fields.rich-field name="description" label="Description" model="description" rows="4"
-                    class="col-span-2" :error="$errors->first('description')" />
+                    class="col-span-1 md:col-span-2" :error="$errors->first('description')" />
             </div>
         </x-common.widget>
 
@@ -67,7 +81,7 @@
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Pricing & Inventory</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <x-fields.numeric-field name="price" label="Price" step="0.01" model="price" :required="true"
                     :error="$errors->first('price')" />
 
@@ -102,7 +116,7 @@
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Dimensions (optional)</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <x-fields.numeric-field name="weight" label="Weight (kg)" step="0.01" model="weight"
                     :error="$errors->first('weight')" />
 
@@ -123,10 +137,10 @@
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Product Attributes</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
-                <div class="col-span-2 space-y-4">
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div class="col-span-2 space-y-2.5">
                     @forelse ($product_attributes ?? [] as $index => $attribute)
-                        <div class="flex gap-2.5 items-end">
+                        <div class="flex flex-wrap md:flex-nowrap gap-2.5 items-end">
                             <x-fields.text-field class="w-full" label="#{{ (int) $index + 1 }} Attribute Name"
                                 name="product_attributes.{{ $index }}.name"
                                 model="product_attributes.{{ $index }}.name" :error="$errors->first('product_attributes.' . $index . '.name')" />
@@ -166,9 +180,9 @@
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">SEO</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
-                <x-fields.text-field class="col-span-2" name="meta_title" label="Meta Title" model="meta_title"
-                    :error="$errors->first('meta_title')" />
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <x-fields.text-field class="col-span-1 md:col-span-2" name="meta_title" label="Meta Title"
+                    model="meta_title" :error="$errors->first('meta_title')" />
 
                 <x-fields.textarea-field name="meta_description" label="Meta Description" model="meta_description"
                     rows="3" :error="$errors->first('meta_description')" />
@@ -178,7 +192,7 @@
             </div>
         </x-common.widget>
 
-        <button type="submit" class="mt-2.5 w-full btn-primary px-5 py-3.5">
+        <button type="submit" class="w-full btn-primary px-5 py-2.5">
             Update Product
         </button>
     </form>

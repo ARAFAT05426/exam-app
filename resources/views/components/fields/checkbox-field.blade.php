@@ -46,8 +46,8 @@
                     <input id="{{ $inputId }}-{{ $key }}" name="{{ $name }}[]" type="checkbox"
                         value="{{ $key }}" {{ $required ? 'required' : '' }} {!! $bind !!}
                         @if (is_array($value) && in_array($key, $value)) checked @endif
-                        class="h-4 w-4 text-primary-500 focus:ring-primary-500 rounded {{ $borderClass }}" />
-                    <label for="{{ $inputId }}-{{ $key }}" class="ml-2 text-sm text-gray-700">
+                        class="h-4 w-4 text-primary-500 focus:ring-0 rounded-sm {{ $borderClass }}" />
+                    <label for="{{ $inputId }}-{{ $key }}" class="ml-2 text-sm">
                         {{ $optionLabel }}
                     </label>
                 </div>
@@ -58,9 +58,9 @@
             <input id="{{ $inputId }}" name="{{ $name }}" type="checkbox" value="{{ $value }}"
                 {{ $required ? 'required' : '' }} {!! $bind !!}
                 @if ($checked) checked @endif
-                class="h-4 w-4 text-primary-500 focus:ring-primary-500 rounded {{ $borderClass }}" />
+                class="h-4 w-4 text-primary-500 focus:ring-0 rounded-sm {{ $borderClass }}" />
             @if ($label)
-                <label for="{{ $inputId }}" class="ml-2 text-sm text-gray-700">
+                <label for="{{ $inputId }}" class="ml-2 text-sm">
                     {{ $label }}
                 </label>
             @endif

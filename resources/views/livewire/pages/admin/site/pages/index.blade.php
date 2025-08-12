@@ -37,46 +37,49 @@ new class extends Component {
             <table class="w-full text-sm border border-dashed">
                 <thead class="bg-gray-50/50 uppercase">
                     <tr class="tracking-wider">
-                        <th class="px-5 p-4 border border-dashed font-semibold text-center">#</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-left">Name</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-left">Slug</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-center">Last Updated</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-center">Actions</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">#</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Name</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Slug</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Last Updated</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($pages as $index => $page)
                         <tr class="hover:bg-muted/75">
-                            <td class="px-5 py-2 text-center border border-dashed">
+                            <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ ($pages->currentPage() - 1) * $pages->perPage() + $index + 1 }}
                             </td>
-                            <td class="px-5 py-2 border border-dashed font-medium">
+                            <td class="px-5 py-2.5 border border-dashed font-medium">
                                 {{ Str::limit($page->name, 40) }}
                             </td>
-                            <td class="px-5 py-2 border border-dashed font-mono lowercase text-xs">
+                            <td class="px-5 py-2.5 border border-dashed font-mono lowercase text-xs">
                                 /{{ ltrim($page->slug, '/') }}
                             </td>
 
 
-                            <td class="px-5 py-2 text-center border border-dashed">
+                            <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ $page->updated_at->format('Y-m-d | H:i') }}
                             </td>
-                            <td class="px-5 py-2 border border-dashed">
+                            <td class="px-5 py-2.5 border border-dashed">
                                 <div class="flex justify-center gap-2">
+                                    <a href="{{ route('privacy') }}"
+                                        class="p-1.5 bg-blue-100 text-blue-600 hover:bg-blue-50 border-0.25 border-dashed border-blue-600 rounded-xs transition-colors duration-200"
+                                        title="Show">
+                                        <x-icons.eye class="size-3.5" />
+                                    </a>
                                     <a href="{{ route('site.pages.edit', $page->id) }}"
                                         class="p-1.5 bg-green-100 text-green-600 hover:bg-green-50 border-0.25 border-dashed border-green-600 rounded-xs transition-colors duration-200"
                                         title="Edit">
-                                        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                        </svg>
+                                        <x-icons.edit class="size-3.5" />
                                     </a>
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-5 py-2 text-center border border-dashed">
+                            <td colspan="5"
+                                class="py-10 px-5 text-center italic border-0.5 border-dashed opacity-75">
                                 No pages found
                             </td>
                         </tr>
@@ -95,7 +98,7 @@ new class extends Component {
                 <thead class="bg-gray-50/50 uppercase">
                     <tr class="tracking-wider">
                         @for ($k = 0; $k < 5; $k++)
-                            <th class="px-5 py-4 border border-dashed font-semibold text-center">---</th>
+                            <th class="py-6 px-5 border border-dashed font-semibold text-center">---</th>
                         @endfor
                     </tr>
                 </thead>
@@ -103,7 +106,7 @@ new class extends Component {
                     @for ($i = 0; $i < 10; $i++)
                         <tr>
                             @for ($j = 0; $j < 5; $j++)
-                                <td class="px-5 py-3.5 text-center border border-dashed">
+                                <td class="px-5 py-2.5 text-center border border-dashed">
                                     <div class="h-5 bg-gray-200 rounded w-full mx-auto"></div>
                                 </td>
                             @endfor

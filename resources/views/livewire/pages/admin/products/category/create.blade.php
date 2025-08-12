@@ -4,32 +4,28 @@ use App\Models\ProductCategory;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 new class extends Component {
     use WithFileUploads;
 
-    public ?int $parent_id = null;
     public string $name = '';
     public string $slug = '';
-    public $image;
+    public $image = null;
     public ?string $description = null;
     public ?string $meta_title = null;
     public ?string $meta_description = null;
     public ?string $meta_keywords = null;
     public string $status = 'active';
 
-    public function mount()
-    {
-        $this->parent_id = ProductCategory::first()?->id;
-    }
+    public function mount() {}
 
     protected function rules(): array
     {
         return [
-            'parent_id' => ['nullable', 'exists:product_categories,id'],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:product_categories,slug'],
-            'image' => ['nullable', 'image', 'max:2048'],
+            'image' => ['nullable', 'image', 'max:2048'], // max:2048 means 2MB
             'description' => ['nullable', 'string'],
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string'],
@@ -40,9 +36,9 @@ new class extends Component {
 
     public function save()
     {
-        $validated = $this->validate();
-
         try {
+            $validated = $this->validate();
+
             if ($this->image) {
                 $validated['image'] = $this->image->store('product_categories', 'public');
             }
@@ -51,13 +47,26 @@ new class extends Component {
 
             session()->flash('success', 'Product category created successfully!');
             return redirect()->route('admin.categories.index');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->dispatch('alert', [
+                'type' => 'warning',
+                'message' => 'Please fix the validation errors and try again.',
+            ]);
+            throw $e;
         } catch (\Throwable $e) {
+            if (!empty($validated['image'] ?? null)) {
+                Storage::disk('public')->delete($validated['image']);
+            }
+
             \Log::error('Product category creation failed', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            session()->flash('error', 'Something went wrong while creating the category. Please try again.');
+            $this->dispatch('alert', [
+                'type' => 'error',
+                'message' => 'Something went wrong while creating the category. Please try again.',
+            ]);
         }
     }
 };
@@ -77,14 +86,7 @@ new class extends Component {
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Category Info</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
-                <x-fields.select-field name="parent_id" label="Parent Category (optional)" model="parent_id"
-                    :options="App\Models\ProductCategory::whereNull('parent_id')
-                        ->pluck('name', 'id')
-                        ->map(fn($name, $id) => ['label' => $name, 'value' => $id])
-                        ->values()
-                        ->toArray()" :error="$errors->first('parent_id')" />
-
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <x-fields.text-field name="name" label="Name" model="name" :required="true" :error="$errors->first('name')" />
 
                 <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
@@ -92,26 +94,26 @@ new class extends Component {
                 <x-fields.select-field name="status" label="Status" model="status" :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]" :required="true"
                     :error="$errors->first('status')" />
 
-                <x-fields.upload-field class="col-span-2" name="image" label="Category Image" model="image"
-                    :maxSize="2 * 1024 * 1024" accept="image/*" :required="true" :error="$errors->first('image')" />
+                <x-fields.upload-field name="image" label="Category Image" model="image" :maxSize="2 * 1024 * 1024"
+                    accept="image/*" :error="$errors->first('image')" />
 
                 <x-fields.textarea-field name="description" label="Description" model="description" rows="4"
-                    class="col-span-2" :error="$errors->first('description')" />
+                    class="col-span-1 md:col-span-2" :error="$errors->first('description')" />
             </div>
         </x-common.widget>
 
-        {{-- SEO & Settings --}}
+        {{-- SEO & Status --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">SEO & Status</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
-                <x-fields.text-field class="col-span-2" name="meta_title" label="Meta Title" model="meta_title"
-                    :required="true" :error="$errors->first('meta_title')" />
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <x-fields.text-field class="col-span-1 md:col-span-2" name="meta_title" label="Meta Title"
+                    model="meta_title" :error="$errors->first('meta_title')" />
 
                 <x-fields.textarea-field name="meta_description" label="Meta Description" model="meta_description"
-                    rows="3" :required="true" :error="$errors->first('meta_description')" />
+                    rows="3" :error="$errors->first('meta_description')" />
 
                 <x-fields.textarea-field name="meta_keywords" label="Meta Keywords" model="meta_keywords" rows="3"
                     :error="$errors->first('meta_keywords')" />
@@ -119,7 +121,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Submit --}}
-        <button type="submit" class="mt-2.5 w-full btn-primary px-5 py-3.5">
+        <button type="submit" class="w-full btn-primary px-5 py-2.5">
             Create Category
         </button>
     </form>

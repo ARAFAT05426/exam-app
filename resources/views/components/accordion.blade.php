@@ -11,7 +11,7 @@
     role="region" aria-labelledby="{{ $id }}-header">
     <button @click="open = !open" :aria-expanded="open.toString()" :aria-controls="'{{ $id }}-content'"
         id="{{ $id }}-header" class="w-full flex justify-between items-center px-5 py-3 transition-all">
-        <span class="h6">{{ $title }}</span>
+        <span class="h7 text-left">{{ $title }}</span>
         <svg :class="open ? '-rotate-180' : 'rotate-0'" class="size-3.5 transition-transform duration-300"
             viewBox="0 0 24 24" fill="currentColor">
             <path

@@ -7,7 +7,7 @@ new class extends Component {
 }; ?>
 
 <div x-data="{ fixed: false }" x-init="window.addEventListener('scroll', () => {
-    fixed = window.scrollY > 375;
+    fixed = window.scrollY > 250;
 });">
     <livewire:header.partial.top />
     <hr>

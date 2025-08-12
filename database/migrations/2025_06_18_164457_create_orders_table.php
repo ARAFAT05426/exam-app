@@ -26,13 +26,6 @@ return new class extends Migration
             $table->string('shipping_postcode')->nullable();
             $table->string('shipping_country');
 
-            // Billing info (optional — can be same as shipping)
-            $table->string('billing_address')->nullable();
-            $table->string('billing_city')->nullable();
-            $table->string('billing_state')->nullable();
-            $table->string('billing_postcode')->nullable();
-            $table->string('billing_country')->nullable();
-
             // Order items stored as JSON (or better: create an `order_items` table)
             $table->json('items');
 

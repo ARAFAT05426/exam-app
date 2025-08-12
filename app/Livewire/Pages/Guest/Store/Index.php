@@ -45,26 +45,12 @@ class Index extends Component
 
     public function hydrate(): void
     {
-        // Fix empty string query parameters to null or default
-        if ($this->category === '') {
-            $this->category = null;
-        }
-
-        if ($this->brand === '') {
-            $this->brand = null;
-        }
-
-        if ($this->minPrice === '') {
-            $this->minPrice = null;
-        }
-
-        if ($this->maxPrice === '') {
-            $this->maxPrice = null;
-        }
-
-        if ($this->search === null) {
-            $this->search = '';
-        }
+        // Normalize empty string query params to null or default values
+        $this->category = $this->category === '' ? null : $this->category;
+        $this->brand = $this->brand === '' ? null : $this->brand;
+        $this->minPrice = $this->minPrice === '' ? null : $this->minPrice;
+        $this->maxPrice = $this->maxPrice === '' ? null : $this->maxPrice;
+        $this->search = $this->search === null ? '' : $this->search;
     }
 
     public function updated($property): void
@@ -81,16 +67,13 @@ class Index extends Component
 
     public function loadCategories(): void
     {
-        $this->categories = ProductCategory::getActiveHierarchy()
+        $this->categories = ProductCategory::activeProducts()
+            ->withCount('products')
+            ->get()
             ->map(fn($category) => [
                 'id' => $category->id,
                 'name' => $category->name,
-                'product_count' => $category->products->count(),
-                'children' => $category->children->map(fn($child) => [
-                    'id' => $child->id,
-                    'name' => $child->name,
-                    'product_count' => $child->products->count(),
-                ])->toArray(),
+                'product_count' => $category->products_count,
             ])
             ->toArray();
     }

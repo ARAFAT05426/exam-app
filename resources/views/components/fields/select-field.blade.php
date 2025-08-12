@@ -9,6 +9,7 @@
     'required' => false,
     'error' => '',
     'class' => '',
+    'change' => null,
 ])
 
 @php
@@ -43,6 +44,7 @@
         this.selected = label;
         this.open = false;
         @if ($model) $wire.{{ $model }} = value; @endif
+        @if ($change) $wire.{{ $change }}(value); @endif
     }
 }">
     @if ($label)

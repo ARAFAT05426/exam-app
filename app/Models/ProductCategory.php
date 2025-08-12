@@ -4,9 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 
 class ProductCategory extends Model
 {
@@ -30,16 +29,6 @@ class ProductCategory extends Model
     |--------------------------------------------------------------------------
     */
 
-    public function parent(): BelongsTo
-    {
-        return $this->belongsTo(self::class, 'parent_id');
-    }
-
-    public function children(): HasMany
-    {
-        return $this->hasMany(self::class, 'parent_id');
-    }
-
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
@@ -56,55 +45,10 @@ class ProductCategory extends Model
         return $query->where('status', 'active');
     }
 
-    public function scopeOrdered(Builder $query): Builder
-    {
-        return $query->orderBy('name');
-    }
-
-    public function scopeWithActiveProducts(Builder $query): Builder
-    {
-        return $query->whereHas('products', fn($q) => $q->active());
-    }
-
     public function scopeActiveProducts(Builder $query): Builder
     {
         return $query->active()
             ->whereHas('products', fn($q) => $q->active()->inStock())
             ->with(['products' => fn($q) => $q->active()->inStock()]);
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Static Helpers
-    |--------------------------------------------------------------------------
-    */
-
-    public static function getActiveHierarchy(): Collection
-    {
-        return self::activeProducts()
-            ->whereNull('parent_id')
-            ->with(['children' => fn($q) => $q->active()])
-            ->ordered()
-            ->get();
-    }
-
-    public static function nested($categories = null, int $level = 0, $excludeId = null): array
-    {
-        $categories = $categories ?? self::with(['children' => fn($q) => $q->active()])
-            ->active()
-            ->whereNull('parent_id')
-            ->get();
-
-        return $categories->reject(fn($cat) => $cat->id == $excludeId)
-            ->map(function ($cat) use ($level, $excludeId) {
-                return [
-                    'value' => (string) $cat->id,
-                    'label' => str_repeat('— ', $level) . $cat->name,
-                    'level' => $level,
-                    'children' => self::nested($cat->children, $level + 1, $excludeId),
-                ];
-            })
-            ->values()
-            ->all();
     }
 }

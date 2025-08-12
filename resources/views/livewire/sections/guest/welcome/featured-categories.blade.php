@@ -11,7 +11,7 @@ new class extends Component {
 
     public function mount()
     {
-        $this->categories = ProductCategory::query()->active()->limit(8)->get();
+        $this->categories = ProductCategory::query()->activeProducts()->limit(10)->get();
 
         $this->count = count($this->categories);
     }
@@ -26,21 +26,17 @@ new class extends Component {
 
             @if ($count > 0)
                 <div class="flex gap-2">
-                    <button @click="scrollPrev"
+                    <button @click="prev"
                         class="px-2.5 py-1.5 border-0.25 rounded-xs hover:bg-primary hover:text-white transition-all"
-                        aria-label="Previous slide">
-                        <svg class="size-4" viewBox="0 0 24 24" fill="none">
-                            <path d="M4 12L10 6M4 12L10 18M4 12H14.5M20 12H17.5" stroke="currentColor"
-                                stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                        aria-label="Previous slide" :disabled="index <= 0"
+                        :class="{ 'opacity-50 cursor-not-allowed': index <= 0 }">
+                        <x-icons.prev class="size-3.5" />
                     </button>
-                    <button @click="scrollNext"
+                    <button @click="next"
                         class="px-2.5 py-1.5 border-0.25 rounded-xs hover:bg-primary hover:text-white transition-all"
-                        aria-label="Next slide">
-                        <svg class="size-4" viewBox="0 0 24 24" fill="none">
-                            <path d="M4 12H6.5M20 12L14 6M20 12L14 18M20 12H9.5" stroke="currentColor"
-                                stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+                        aria-label="Next slide" :disabled="index >= maxIndex"
+                        :class="{ 'opacity-50 cursor-not-allowed': index >= maxIndex }">
+                        <x-icons.next class="size-3.5" />
                     </button>
                 </div>
             @endif
@@ -52,15 +48,18 @@ new class extends Component {
                 <p class="text-center opacity-75">No categories found.</p>
             </div>
         @else
+            <!-- Fixed responsive widths to ensure complete cards -->
             <div x-ref="slider"
-                class="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth px-1">
+                class="flex gap-3.5 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth px-1">
                 @foreach ($categories as $category)
-                    <div class="flex-shrink-0 w-full md:w-[18.4rem] snap-start">
-                        <a href="#"
-                            class="block bg-primary/10 border-0.25 rounded overflow-hidden text-center h-full hover:shadow-sm transition">
-                            <div class="rounded-b-[50%] p-5 border-b-4 border-primary bg-light">
-                                <img src="{{ $category['image'] }}" alt="{{ $category['name'] }}"
-                                    class="w-full max-h-28 mx-auto object-contain" loading="lazy" draggable="false" />
+                    <div class="flex-shrink-0 w-full md:w-72 lg:w-80 xl:w-72 2xl:w-80 snap-start">
+                        <a href="{{ route('products.index', ['category' => $category->id]) }}"
+                            class="block bg-primary/5 border-0.25 rounded-xs overflow-hidden text-center h-full hover:shadow-sm transition">
+                            <div class="rounded-b-[50%] p-5 border-b-8 border-primary bg-light">
+                                <img src="{{ Storage::url($category['image']) ?? '' }}" alt="{{ $category['name'] }}"
+                                    class="w-full max-h-28 mx-auto object-contain"
+                                    onerror="this.onerror=null; this.src='{{ asset('images/404-image.png') }}'"
+                                    loading="lazy" draggable="false" />
                             </div>
                             <div class="p-5">
                                 <h3 class="h6 line-clamp-1 hover:text-primary transition">
@@ -80,27 +79,79 @@ new class extends Component {
         Alpine.data('categorySlider', () => ({
             slider: null,
             itemWidth: 0,
+            index: 0,
+            maxIndex: 0,
+            totalItems: {{ $count }},
+            visibleItems: 1,
 
             init() {
                 this.slider = this.$refs.slider;
-                // Calculate scroll distance (item width + gap)
-                const item = this.slider.querySelector('div');
-                if (item) {
-                    const gap = parseFloat(getComputedStyle(this.slider).gap) || 16;
-                    this.itemWidth = item.offsetWidth + gap;
-                }
-            },
+                this.calculate();
 
-            scrollNext() {
-                this.slider?.scrollBy({
-                    left: this.itemWidth,
-                    behavior: 'smooth'
+                // Recalculate on window resize with debounce
+                let resizeTimeout;
+                window.addEventListener('resize', () => {
+                    clearTimeout(resizeTimeout);
+                    resizeTimeout = setTimeout(() => {
+                        this.calculate();
+                    }, 150);
+                });
+
+                // Track scroll position for current index
+                this.slider?.addEventListener('scroll', () => {
+                    this.updateIndex();
                 });
             },
 
-            scrollPrev() {
-                this.slider?.scrollBy({
-                    left: -this.itemWidth,
+            calculate() {
+                if (!this.slider) return;
+
+                const firstItem = this.slider.querySelector('div');
+                if (firstItem) {
+                    // Use getBoundingClientRect for more accurate measurements
+                    const itemRect = firstItem.getBoundingClientRect();
+                    const gap = parseFloat(getComputedStyle(this.slider).gap) || 14;
+                    this.itemWidth = itemRect.width + gap;
+
+                    // Get container width
+                    const containerRect = this.slider.getBoundingClientRect();
+
+                    // Calculate how many complete items fit
+                    this.visibleItems = Math.floor(containerRect.width / this.itemWidth);
+                    this.visibleItems = Math.max(1, this.visibleItems); // At least 1
+
+                    // Maximum scroll index
+                    this.maxIndex = Math.max(0, this.totalItems - this.visibleItems);
+                }
+            },
+
+            updateIndex() {
+                if (!this.slider || this.itemWidth === 0) return;
+
+                const scrollLeft = this.slider.scrollLeft;
+                this.index = Math.round(scrollLeft / this.itemWidth);
+            },
+
+            next() {
+                if (this.index >= this.maxIndex) return;
+
+                this.index++;
+                this.scrollToIndex(this.index);
+            },
+
+            prev() {
+                if (this.index <= 0) return;
+
+                this.index--;
+                this.scrollToIndex(this.index);
+            },
+
+            scrollToIndex(index) {
+                if (!this.slider) return;
+
+                const targetScrollLeft = index * this.itemWidth;
+                this.slider.scrollTo({
+                    left: targetScrollLeft,
                     behavior: 'smooth'
                 });
             }

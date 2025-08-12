@@ -90,7 +90,8 @@
                         'bg-red-600 hover:bg-red-700': input === confirm,
                         'bg-red-400 cursor-not-allowed': input !== confirm
                     }"
-                    class="px-5 py-2 text-sm rounded-xs text-white transition-colors" aria-disabled="input !== confirm">
+                    class="px-5 py-2.5 text-sm rounded-xs text-white transition-colors"
+                    aria-disabled="input !== confirm">
                     {{ $confirm_text }}
                 </button>
             </div>

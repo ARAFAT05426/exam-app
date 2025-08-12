@@ -4,60 +4,119 @@ use App\Models\Page;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 new class extends Component {
     use WithFileUploads;
 
+    // Basic page info
     public string $name = '';
     public string $slug = '';
     public ?string $content = null;
+
+    // SEO: Core
     public ?string $meta_title = null;
     public ?string $meta_description = null;
     public ?string $meta_keywords = null;
     public ?string $canonical_url = null;
+    public string $meta_robots = 'index,follow';
+
+    // SEO: Open Graph
+    public string $og_type = 'website';
     public ?string $og_title = null;
     public ?string $og_description = null;
     public $og_image = null; // UploadedFile|null
 
+    // SEO: Twitter
+    public string $twitter_card = 'summary_large_image';
+    public ?string $twitter_title = null;
+    public ?string $twitter_description = null;
+    public $twitter_image = null; // UploadedFile|null
+
+    // Scripts / Tracking
+    public ?string $head_scripts = null;
+    public ?string $body_scripts = null;
+
     protected function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'], // Fixed max length
             'slug' => ['required', 'string', 'max:255', 'unique:pages,slug'],
             'content' => ['nullable', 'string'],
+
+            // SEO: Core
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string'],
             'meta_keywords' => ['nullable', 'string'],
             'canonical_url' => ['nullable', 'url'],
+            'meta_robots' => ['required', 'string', Rule::in(['index,follow', 'noindex,nofollow', 'index,nofollow', 'noindex,follow'])],
+
+            // SEO: Open Graph
+            'og_type' => ['required', 'string', 'max:255'],
             'og_title' => ['nullable', 'string', 'max:255'],
             'og_description' => ['nullable', 'string'],
             'og_image' => ['nullable', 'image', 'max:2048'],
+
+            // SEO: Twitter
+            'twitter_card' => ['required', 'string', 'max:255'],
+            'twitter_title' => ['nullable', 'string', 'max:255'],
+            'twitter_description' => ['nullable', 'string'],
+            'twitter_image' => ['nullable', 'image', 'max:2048'],
+
+            // Scripts
+            'head_scripts' => ['nullable', 'string'],
+            'body_scripts' => ['nullable', 'string'],
         ];
     }
 
     public function store()
     {
-        $validated = $this->validate();
-
         try {
+            $validated = $this->validate();
+
+            // Handle OG image upload
             if ($this->og_image instanceof UploadedFile) {
                 $validated['og_image'] = $this->og_image->store('og_images', 'public');
+            }
+
+            // Handle Twitter image upload
+            if ($this->twitter_image instanceof UploadedFile) {
+                $validated['twitter_image'] = $this->twitter_image->store('twitter_images', 'public');
             }
 
             Page::create($validated);
 
             session()->flash('success', 'Page created successfully!');
+
             return redirect()->route('site.pages.index');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->dispatch('alert', [
+                'type' => 'warning',
+                'message' => 'Please fix the validation errors and try again.',
+            ]);
+            throw $e;
         } catch (\Throwable $e) {
-            \Log::error('Failed to create page', [
+            // Clean up uploaded files on error
+            if (!empty($validated['og_image'])) {
+                Storage::disk('public')->delete($validated['og_image']);
+            }
+            if (!empty($validated['twitter_image'])) {
+                Storage::disk('public')->delete($validated['twitter_image']);
+            }
+
+            \Log::error('Page creation failed', [
                 'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
                 'data' => [
                     'name' => $this->name,
                     'slug' => $this->slug,
                 ],
             ]);
 
-            session()->flash('error', 'Failed to create page. Please try again.');
+            $this->dispatch('alert', [
+                'type' => 'error',
+                'message' => 'Something went wrong. Please try again later.',
+            ]);
         }
     }
 }; ?>
@@ -70,61 +129,129 @@ new class extends Component {
     @endforeach
 
     <form wire:submit.prevent="store">
+        <!-- Basic Page Information -->
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Create Page</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Basic Information</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <x-fields.text-field name="name" label="Page Name" model="name" :required="true" :error="$errors->first('name')" />
                 <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
 
-                <div class="col-span-2">
+                <div class="col-span-1 md:col-span-2">
                     <x-fields.rich-field name="content" label="Content" model="content" :value="$content"
                         :error="$errors->first('content')" />
                 </div>
             </div>
         </x-common.widget>
 
+        <!-- SEO Core Settings -->
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">SEO Settings</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <x-fields.text-field name="meta_title" label="Meta Title" model="meta_title" :error="$errors->first('meta_title')" />
                 <x-fields.text-field name="canonical_url" label="Canonical URL" model="canonical_url" type="url"
                     :error="$errors->first('canonical_url')" />
 
-                <div class="col-span-2">
-                    <x-fields.textarea-field name="meta_description" label="Meta Description" model="meta_description"
-                        rows="3" :error="$errors->first('meta_description')" />
-                </div>
-                <div class="col-span-2">
-                    <x-fields.textarea-field name="meta_keywords" label="Meta Keywords" model="meta_keywords"
-                        rows="2" :error="$errors->first('meta_keywords')" />
-                </div>
+                <x-fields.select-field class="col-span-1 md:col-span-2" name="meta_robots" label="Meta Robots"
+                    model="meta_robots" :options="[
+                        ['value' => 'index,follow', 'label' => 'Index, Follow'],
+                        ['value' => 'noindex,nofollow', 'label' => 'No Index, No Follow'],
+                        ['value' => 'index,nofollow', 'label' => 'Index, No Follow'],
+                        ['value' => 'noindex,follow', 'label' => 'No Index, Follow'],
+                    ]" :error="$errors->first('meta_robots')" />
+
+                <x-fields.textarea-field class="col-span-1 md:col-span-2" name="meta_description"
+                    label="Meta Description" model="meta_description" rows="3" :error="$errors->first('meta_description')" />
+
+                <x-fields.textarea-field class="col-span-1 md:col-span-2" name="meta_keywords" label="Meta Keywords"
+                    model="meta_keywords" rows="2" :error="$errors->first('meta_keywords')" />
             </div>
         </x-common.widget>
 
+        <!-- Open Graph Meta -->
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Social Meta</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Open Graph Meta</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
-                <x-fields.text-field name="og_title" label="OG Title" model="og_title" :error="$errors->first('og_title')" />
-                <x-fields.upload-field name="og_image" label="OG Image" model="og_image" :maxSize="2 * 1024 * 1024"
-                    accept="image/*" :required="false" :error="$errors->first('og_image')" />
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <x-fields.select-field name="og_type" label="OG Type" model="og_type" :options="[
+                    ['value' => 'website', 'label' => 'Website'],
+                    ['value' => 'article', 'label' => 'Article'],
+                    ['value' => 'product', 'label' => 'Product'],
+                    ['value' => 'profile', 'label' => 'Profile'],
+                ]"
+                    :error="$errors->first('og_type')" />
 
-                <div class="col-span-2">
+                <x-fields.text-field name="og_title" label="OG Title" model="og_title" :error="$errors->first('og_title')" />
+
+                <div class="col-span-1 md:col-span-2">
+                    <x-fields.upload-field name="og_image" label="OG Image" model="og_image" :maxSize="2 * 1024 * 1024"
+                        accept="image/*" :required="false" :error="$errors->first('og_image')" />
+                </div>
+
+                <div class="col-span-1 md:col-span-2">
                     <x-fields.textarea-field name="og_description" label="OG Description" model="og_description"
                         rows="3" :error="$errors->first('og_description')" />
                 </div>
             </div>
         </x-common.widget>
 
-        <button type="submit" class="mt-2.5 w-full btn-primary px-5 py-3.5">
+        <!-- Twitter Meta -->
+        <x-common.widget class="bg-light pb-5 mb-3.5">
+            <x-slot name="title">
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Twitter Meta</h3>
+            </x-slot>
+
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <x-fields.select-field name="twitter_card" label="Twitter Card Type" model="twitter_card"
+                    :options="[
+                        ['value' => 'summary_large_image', 'label' => 'Summary Large Image'],
+                        ['value' => 'summary', 'label' => 'Summary'],
+                        ['value' => 'app', 'label' => 'App'],
+                        ['value' => 'player', 'label' => 'Player'],
+                    ]" :error="$errors->first('twitter_card')" />
+
+                <x-fields.text-field name="twitter_title" label="Twitter Title" model="twitter_title"
+                    :error="$errors->first('twitter_title')" />
+
+                <div class="col-span-1 md:col-span-2">
+                    <x-fields.upload-field name="twitter_image" label="Twitter Image" model="twitter_image"
+                        :maxSize="2 * 1024 * 1024" accept="image/*" :required="false" :error="$errors->first('twitter_image')" />
+                </div>
+
+                <div class="col-span-1 md:col-span-2">
+                    <x-fields.textarea-field name="twitter_description" label="Twitter Description"
+                        model="twitter_description" rows="3" :error="$errors->first('twitter_description')" />
+                </div>
+            </div>
+        </x-common.widget>
+
+        <!-- Scripts / Tracking -->
+        <x-common.widget class="bg-light pb-5 mb-3.5">
+            <x-slot name="title">
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Custom Scripts</h3>
+            </x-slot>
+
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 gap-3.5">
+                <x-fields.textarea-field name="head_scripts"
+                    label="Head Scripts (These scripts will be inserted before the closing </head> tag.)"
+                    model="head_scripts" rows="4" placeholder="Custom scripts before </head>"
+                    :error="$errors->first('head_scripts')" />
+
+                <x-fields.textarea-field name="body_scripts"
+                    label="Body Scripts (These scripts will be inserted before the closing </body> tag.)"
+                    model="body_scripts" rows="4" placeholder="Custom scripts before </body>"
+                    :error="$errors->first('body_scripts')" />
+            </div>
+        </x-common.widget>
+
+        <button type="submit" class="w-full btn-primary px-5 py-2.5">
             Create Page
         </button>
     </form>

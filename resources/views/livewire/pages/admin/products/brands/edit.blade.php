@@ -4,27 +4,32 @@ use App\Models\ProductBrand;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 new class extends Component {
     use WithFileUploads;
 
     public ProductBrand $brand;
 
-    public string $name;
-    public string $slug;
-    public $logo;
-    public ?string $website;
-    public ?string $description;
-    public ?string $meta_title;
-    public ?string $meta_description;
-    public ?string $meta_keywords;
-    public string $status;
+    public string $name = '';
+    public string $slug = '';
+    public $logo = null;
+    public ?string $website = null;
+    public ?string $description = null;
+    public ?string $meta_title = null;
+    public ?string $meta_description = null;
+    public ?string $meta_keywords = null;
+    public string $status = 'active';
+    public array $series = []; // Add series field
+    public int $sort_order = 0; // Add sort_order field
 
-    public $existing_logo;
+    public ?string $existing_logo = null;
 
     public function mount(ProductBrand $brand): void
     {
         $this->brand = $brand;
+
+        // dd($brand);
 
         $this->name = $brand->name;
         $this->slug = $brand->slug;
@@ -35,6 +40,10 @@ new class extends Component {
         $this->meta_description = $brand->meta_description;
         $this->meta_keywords = $brand->meta_keywords;
         $this->status = $brand->status;
+
+        // Handle series field - decode JSON to array
+        $this->series = $brand->series ? json_decode($brand->series, true) : [];
+        $this->sort_order = $brand->sort_order ?? 0;
     }
 
     protected function rules(): array
@@ -49,41 +58,67 @@ new class extends Component {
             'meta_description' => ['nullable', 'string'],
             'meta_keywords' => ['nullable', 'string'],
             'status' => ['required', Rule::in(['active', 'draft'])],
+            'series' => ['nullable', 'array'],
+            'series.*' => ['string'], // each series entry is a string
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:255'],
         ];
     }
 
     public function update()
     {
-        $validated = $this->validate();
+        $validated = [];
 
         try {
-            // Only process logo if a new one is uploaded
+            $validated = $this->validate();
+
             if ($this->logo) {
-                if ($this->brand->logo && \Storage::disk('public')->exists($this->brand->logo)) {
-                    \Storage::disk('public')->delete($this->brand->logo);
+                // Delete old logo if exists
+                if ($this->brand->logo && Storage::disk('public')->exists($this->brand->logo)) {
+                    Storage::disk('public')->delete($this->brand->logo);
                 }
 
                 $validated['logo'] = $this->logo->store('product_brands', 'public');
             } else {
-                // Prevent overwriting existing logo with null
+                // Prevent overwriting logo with null if no new upload
                 unset($validated['logo']);
+            }
+
+            // JSON encode series array before saving
+            $validated['series'] = json_encode($this->series);
+
+            // Ensure sort_order has a default value
+            if (!isset($validated['sort_order'])) {
+                $validated['sort_order'] = 0;
             }
 
             $this->brand->update($validated);
 
             session()->flash('success', 'Brand updated successfully!');
             return redirect()->route('admin.brands.index');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->dispatch('alert', [
+                'type' => 'warning',
+                'message' => 'Please fix the validation errors and try again.',
+            ]);
+            throw $e;
         } catch (\Throwable $e) {
+            // Delete uploaded logo if exists and an error occurs
+            if (!empty($validated['logo'] ?? null)) {
+                Storage::disk('public')->delete($validated['logo']);
+            }
+
             \Log::error('Brand update failed', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            session()->flash('error', 'Something went wrong while updating the brand. Please try again.');
+            $this->dispatch('alert', [
+                'type' => 'error',
+                'message' => 'Something went wrong while updating the brand. Please try again.',
+            ]);
         }
     }
-};
-?>
+}; ?>
 
 <section>
     @foreach (['success', 'error'] as $msg)
@@ -99,26 +134,32 @@ new class extends Component {
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Brand Info</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <x-fields.text-field name="name" label="Brand Name" model="name" :required="true"
                     :error="$errors->first('name')" />
 
                 <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
 
+                <x-fields.text-field name="website" label="Website (optional)" model="website" :error="$errors->first('website')" />
+
+                <x-fields.select-field name="status" label="Status" model="status" :value="$status" :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]"
+                    :required="true" :error="$errors->first('status')" />
+
                 <x-fields.upload-field name="logo" label="Brand Logo" model="logo" :maxSize="2 * 1024 * 1024"
                     accept="image/*" :error="$errors->first('logo')" />
 
-                <x-fields.text-field name="website" label="Website (optional)" model="website" :error="$errors->first('website')" />
+                <x-fields.numeric-field name="sort_order" label="Sort Order" model="sort_order" :error="$errors->first('sort_order')" />
 
                 @if ($existing_logo)
-                    <img src="{{ Storage::url($existing_logo) }}" class="mt-1.5 col-span-2 w-auto h-40" alt="Site Logo">
+                    <img src="{{ Storage::url($existing_logo) }}" class="mt-1.5 col-span-1 md:col-span-2 w-auto h-40"
+                        alt="Brand Logo">
                 @endif
 
-                <x-fields.select-field class="col-span-2" name="status" label="Status" model="status" :value="$status"
-                    :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]" :required="true" :error="$errors->first('status')" />
+                <x-fields.tag-input class="col-span-1 md:col-span-2" name="series" label="Series" model="series"
+                    placeholder="Add series (press Enter to add multiple)" :error="$errors->first('series')" />
 
                 <x-fields.textarea-field name="description" label="Description" model="description" rows="4"
-                    class="col-span-2" :error="$errors->first('description')" />
+                    class="col-span-1 md:col-span-2" :error="$errors->first('description')" />
             </div>
         </x-common.widget>
 
@@ -128,9 +169,9 @@ new class extends Component {
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">SEO & Status</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
-                <x-fields.text-field class="col-span-2" name="meta_title" label="Meta Title" model="meta_title"
-                    :error="$errors->first('meta_title')" :required="true" />
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <x-fields.text-field class="col-span-1 md:col-span-2" name="meta_title" label="Meta Title"
+                    model="meta_title" :error="$errors->first('meta_title')" :required="true" />
 
                 <x-fields.textarea-field name="meta_description" label="Meta Description" model="meta_description"
                     rows="3" :error="$errors->first('meta_description')" :required="true" />
@@ -141,7 +182,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Submit --}}
-        <button type="submit" class="mt-2.5 w-full btn-primary px-5 py-3.5">
+        <button type="submit" class="w-full btn-primary px-5 py-2.5">
             Update Brand
         </button>
     </form>

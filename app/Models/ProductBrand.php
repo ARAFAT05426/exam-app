@@ -2,20 +2,21 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProductBrand extends Model
 {
-    /** @use HasFactory<\Database\Factories\ProductBrandFactory> */
     use HasFactory;
 
+    // Fillable fields according to your migration
     protected $fillable = [
         'name',
         'slug',
         'logo',
+        'series',
         'website',
         'description',
         'sort_order',
@@ -24,31 +25,47 @@ class ProductBrand extends Model
         'status',
     ];
 
+    // Cast series JSON to array and sort_order as int
     protected $casts = [
+        'series'     => 'array',
         'sort_order' => 'integer',
     ];
 
-    // Scope to get only active brands
-    public function scopeActive($query)
+    // Default attribute values, if needed
+    protected $attributes = [
+        'status' => 'active',
+        'sort_order' => 0,
+    ];
+
+    /**
+     * Scope to get only active brands
+     */
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', 'active');
     }
 
     /**
-     * Scope a query to order brands by sort order.
+     * Scope to order brands by sort_order then name
      */
-    public function scopeOrdered($query)
+    public function scopeOrdered(Builder $query): Builder
     {
         return $query->orderBy('sort_order')->orderBy('name');
     }
 
+    /**
+     * Scope to only brands that have active products
+     */
+    public function scopeHasProducts(Builder $query): Builder
+    {
+        return $query->whereHas('products', fn($q) => $q->active());
+    }
+
+    /**
+     * Relationship: a brand has many products
+     */
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
-    }
-
-    public function scopeHasProducts($query): Builder
-    {
-        return $query->whereHas('products', fn($q) => $q->active());
     }
 }

@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('product_categories', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('parent_id')->nullable()->constrained('product_categories')->nullOnDelete();
             $table->string('name');
             $table->string('slug')->unique();
             $table->string('image')->nullable();
@@ -21,7 +20,7 @@ return new class extends Migration
             $table->string('meta_title')->nullable();
             $table->text('meta_description')->nullable();
             $table->text('meta_keywords')->nullable();
-            $table->enum('status', ['active', 'draft'])->default('active');
+            $table->string('status', 20)->default('active');
             $table->timestamps();
         });
     }

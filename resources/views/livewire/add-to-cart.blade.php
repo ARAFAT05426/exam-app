@@ -82,7 +82,9 @@ new class extends Component {
     @else
         <div class="w-4/5 flex items-center border-0.25 rounded-xs">
             <button wire:click="decrement" class="px-3.5 py-1.5 text-xl font-playfair border-r-0.25"
-                @disabled($product->stock < 1)>—</button>
+                @disabled($product->stock < 1)>
+                <p class="-translate-y-0.5">-</p>
+            </button>
             <input type="number" wire:model="quantity" min="1" max="{{ $product->stock }}"
                 class="w-full text-center border-none focus:ring-0" @disabled($product->stock < 1)>
             <button wire:click="increment" class="px-3.5 py-1.5 text-xl font-playfair border-l-0.25"

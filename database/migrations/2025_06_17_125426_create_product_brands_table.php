@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('slug')->unique();
             $table->string('logo')->nullable();
+            $table->json('series')->nullable();
             $table->string('website')->nullable();
             $table->text('description')->nullable();
             $table->unsignedTinyInteger('sort_order')->default(0);

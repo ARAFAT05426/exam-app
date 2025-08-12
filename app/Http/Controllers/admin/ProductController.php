@@ -17,7 +17,7 @@ class ProductController extends Controller
             return view('pages.admin.products.index');
         } catch (\Exception $e) {
             return redirect()
-                ->route('site.hero-slides.index')
+                ->route('admin.products.index')
                 ->withErrors(['failed' => 'Failed to load products. Please try again.']);
         }
     }
@@ -31,7 +31,7 @@ class ProductController extends Controller
             return view('pages.admin.products.create');
         } catch (\Exception $e) {
             return redirect()
-                ->route('site.hero-slides.index')
+                ->route('admin.products.index')
                 ->withErrors(['failed' => 'Failed to load product creation form. Please try again.']);
         }
     }

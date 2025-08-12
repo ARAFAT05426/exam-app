@@ -2,13 +2,16 @@
 
 namespace Database\Seeders;
 
+use App\Models\Banner;
+use App\Models\Coupon;
 use App\Models\ProductCategory;
 use Illuminate\Database\Seeder;
-use App\Models\EmailSetting;
-use App\Models\SiteSetting;
-use App\Models\HeroSlide;
-use App\Models\Product;
 use App\Models\ProductBrand;
+use App\Models\EmailSetting;
+use App\Models\Faq;
+use App\Models\Order;
+use App\Models\SiteSetting;
+use App\Models\Product;
 use App\Models\User;
 
 class DatabaseSeeder extends Seeder
@@ -25,15 +28,17 @@ class DatabaseSeeder extends Seeder
             'password' => 'Pa$$w0rd!'
         ]);
 
+        SiteSetting::factory()->create();
+
         // Seed product categories and products
         ProductCategory::factory(20)->create();
-        Product::factory(20)->create();
-        HeroSlide::factory(20)->create();
         ProductBrand::factory()->count(10)->create();
+        Product::factory(20)->create();
+        Banner::factory(20)->create();
+        Order::factory(20)->create();
+        Coupon::factory(20)->create();
+        Faq::factory(20)->create();
         $this->call(PagesSeeder::class);
-
-        // Seed settings (only one of each)
-        SiteSetting::factory()->create();
         EmailSetting::factory()->create();
     }
 }

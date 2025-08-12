@@ -10,14 +10,14 @@ new class extends Component {
         $this->items = [
             'Home' => route('home'),
             '🏬 Store' => route('products.index'),
-            '⏱ Flash Sale' => route('flash-deal'),
+            'About Us' => route('about'),
             '⁉️FAQs' => route('faqs'),
         ];
     }
 };
 ?>
 
-<div x-data="{ isOpen: false }" class="container py-2.5 flex items-center gap-10 relative">
+<div x-data="{ isOpen: false }" class="container py-2.5 hidden md:flex items-center gap-10 relative">
     <!-- Browse Categories Button & Dropdown -->
     {{-- <x-header.partial.categories /> --}}
 
@@ -48,17 +48,10 @@ new class extends Component {
                 d="M224,52c-34,0-66,14.8-88,40.4c-2.8,3.2-2.4,8.4,0.8,11.2c1.6,1.2,3.2,2,5.2,2c2.4,0,4.4-0.8,6-2.8 c19.2-22,46.8-34.8,76-34.8c7.2,0,14.4,0.8,21.6,2.4c4.4,0.8,8.4-2,9.6-6s-2-8.4-6-9.6C240.8,52.8,232.4,52,224,52z">
             </path>
         </svg>
-        <div class="flex flex-col text-sm whitespace-pre">
-            <span>24/7 Support Center</span>
-            <span class="-mt-0.5">{{ $site_setting->phone ?? 'Phone not set' }}</span>
-        </div>
-    </div>
+        <a href="tel:{{ $site_setting->phone ?? '' }}" class="flex flex-col whitespace-pre hover:text-primary">
+            <span class="h8">24/7 Support Center</span>
+            <span class="-mt-0.5 text-sm">{{ $site_setting->phone ?? 'Phone not set' }}</span>
+        </a>
 
-    <!-- Mobile Menu Button -->
-    <button @click="isOpen=!isOpen" class="lg:hidden p-1.5 border-0.25 rounded-xs z-50 relative">
-        <svg class="-mt-0.5 size-4" viewBox="0 0 24 24" fill="none">
-            <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" />
-        </svg>
-    </button>
+    </div>
 </div>

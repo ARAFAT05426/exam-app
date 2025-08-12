@@ -61,48 +61,54 @@ new class extends Component {
             <table class="w-full text-sm border border-dashed">
                 <thead class="bg-gray-50/50 uppercase">
                     <tr class="tracking-wider">
-                        <th class="px-5 p-4 border border-dashed font-semibold text-center">#</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-left">Name</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-left">Category</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-left">Brand</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-left">Price</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-center">Stock</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-center">Updated</th>
-                        <th class="px-5 p-4 border border-dashed font-semibold text-center">Actions</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">#</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Name</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Category</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Brand</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Price</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Stock</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Status</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Updated</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($products as $index => $product)
                         <tr class="hover:bg-muted/75">
-                            <td class="px-5 py-2 text-center border border-dashed">
+                            <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ ($products->currentPage() - 1) * $products->perPage() + $index + 1 }}
                             </td>
-                            <td class="px-5 py-2 border border-dashed font-medium">
+                            <td class="px-5 py-2.5 border border-dashed font-medium">
                                 <div class="flex items-center gap-3">
-                                    <div class="size-10 flex-shrink-0 overflow-hidden rounded-sm">
-                                        <img src="{{ $product->image ? Storage::url($product->image) : asset('images/placeholder.png') }}"
-                                            alt="{{ $product->name }}" class="object-cover w-full h-full" />
-                                    </div>
+                                    @if ($product->image)
+                                        <img src="{{ Storage::url($product->image) }}" alt="image"
+                                            class="size-10 object-cover rounded" />
+                                    @else
+                                        <span class="text-xs italic opacity-75">No image</span>
+                                    @endif
                                     <span class="capitalize">{{ Str::limit($product->name, 25) }}</span>
                                 </div>
                             </td>
 
-                            <td class="px-5 py-2 border border-dashed">
+                            <td class="px-5 py-2.5 border border-dashed">
                                 {{ $product->category->name ?? '—' }}
                             </td>
-                            <td class="px-5 py-2 border border-dashed">
+                            <td class="px-5 py-2.5 border border-dashed">
                                 {{ $product->brand->name ?? '—' }}
                             </td>
-                            <td class="px-5 py-2 border border-dashed">
+                            <td class="px-5 py-2.5 border border-dashed">
                                 ${{ number_format($product->price, 2) }}
                             </td>
-                            <td class="px-5 py-2 text-center border border-dashed">
+                            <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ $product->stock }}
                             </td>
-                            <td class="px-5 py-2 text-center border border-dashed">
+                            <td class="px-5 py-2.5 border border-dashed text-sm capitalize">
+                                <x-common.status-pill :variant="strtolower($product->status)" :text="strtolower($product->status)" />
+                            </td>
+                            <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ $product->updated_at->format('Y-m-d | H:i') }}
                             </td>
-                            <td class="px-5 py-2 border border-dashed">
+                            <td class="px-5 py-2.5 border border-dashed">
                                 <div class="flex justify-center gap-2">
                                     <a href="{{ route('admin.products.edit', $product->id) }}"
                                         class="p-1.5 bg-green-100 text-green-600 hover:bg-green-50 border-0.25 border-dashed border-green-600 rounded-xs transition-colors duration-200"
@@ -121,7 +127,8 @@ new class extends Component {
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-5 py-2 text-center border border-dashed">
+                            <td colspan="9"
+                                class="py-10 px-5 text-center italic border-0.5 border-dashed opacity-75">
                                 No products found.
                             </td>
                         </tr>
@@ -139,7 +146,7 @@ new class extends Component {
                 <thead class="bg-gray-50/50 uppercase">
                     <tr class="tracking-wider">
                         @for ($i = 0; $i < 7; $i++)
-                            <th class="px-5 py-4 border border-dashed text-center">---</th>
+                            <th class="py-6 px-5 border border-dashed text-center">---</th>
                         @endfor
                     </tr>
                 </thead>
@@ -147,7 +154,7 @@ new class extends Component {
                     @for ($i = 0; $i < 10; $i++)
                         <tr>
                             @for ($j = 0; $j < 7; $j++)
-                                <td class="px-5 py-3.5 text-center border border-dashed">
+                                <td class="px-5 py-2.5 text-center border border-dashed">
                                     <div class="h-5 bg-gray-200 rounded w-full mx-auto"></div>
                                 </td>
                             @endfor

@@ -17,7 +17,7 @@ class ProductBrandController extends Controller
             return view('pages.admin.products.brands.index');
         } catch (\Exception $e) {
             return redirect()
-                ->route('admin.products.index')
+                ->route('admin.brands.index')
                 ->withErrors(['failed' => 'Failed to load product brands. Please try again.']);
         }
     }
@@ -31,7 +31,7 @@ class ProductBrandController extends Controller
             return view('pages.admin.products.brands.create');
         } catch (\Exception $e) {
             return redirect()
-                ->route('admin.categories.index')
+                ->route('admin.brands.index')
                 ->withErrors(['failed' => 'Failed to load product creation form. Please try again.']);
         }
     }
@@ -63,7 +63,7 @@ class ProductBrandController extends Controller
             return view('pages.admin.products.brands.edit', compact('brand'));
         } catch (\Exception $e) {
             return redirect()
-                ->route('site.hero-slides.index')
+                ->route('admin.brands.index')
                 ->withErrors(['failed' => 'Failed to load edit form. Please try again.']);
         }
     }

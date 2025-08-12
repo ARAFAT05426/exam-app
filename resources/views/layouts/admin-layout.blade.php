@@ -23,13 +23,19 @@
 </head>
 
 @php
-    $sidebarSections = require resource_path('views/items/sidebar-items.php');
+    $sections = require resource_path('views/items/sidebar-items.php');
 @endphp
 
-<body class="flex h-screen bg-accent font-josefin">
-    <x-side-bar :sections="$sidebarSections" />
+<body x-data="{ sidebarOpen: false }" class="flex h-screen bg-accent font-josefin">
+    <x-side-bar :sections="$sections" />
     <div class="flex-1 flex flex-col gap-1.5 mx-2.5 overflow-hidden">
-        <header class="bg-light border-b p-4 flex items-center justify-between">
+        <header class="bg-light border-b px-5 py-3.5 flex items-center gap-2.5">
+            <button class="md:hidden" @click="sidebarOpen = !sidebarOpen" aria-label="Toggle sidebar">
+                <svg class="-mt-1 size-6" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round"></path>
+                </svg>
+            </button>
             <h1 class="text-xl font-semibold">Admin Panel</h1>
             <div class="flex items-center space-x-4">
             </div>

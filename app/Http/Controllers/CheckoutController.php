@@ -11,7 +11,7 @@ class CheckoutController extends Controller
      */
     public function index()
     {
-        return view("pages.guest.checkout");
+        return view("pages.guest.checkout.index");
     }
 
     /**

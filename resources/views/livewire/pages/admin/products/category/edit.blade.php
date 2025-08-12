@@ -4,16 +4,16 @@ use App\Models\ProductCategory;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 new class extends Component {
     use WithFileUploads;
 
     public ProductCategory $category;
 
-    public ?int $parent_id = null;
     public string $name = '';
     public string $slug = '';
-    public $image;
+    public $image = null;
     public ?string $description = null;
     public ?string $meta_title = null;
     public ?string $meta_description = null;
@@ -26,7 +26,6 @@ new class extends Component {
     {
         $this->category = $category;
 
-        $this->parent_id = $category->parent_id;
         $this->name = $category->name;
         $this->slug = $category->slug;
         $this->description = $category->description;
@@ -40,7 +39,6 @@ new class extends Component {
     protected function rules(): array
     {
         return [
-            'parent_id' => ['nullable', 'exists:product_categories,id'],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('product_categories', 'slug')->ignore($this->category->id)],
             'image' => ['nullable', 'image', 'max:2048'],
@@ -54,36 +52,42 @@ new class extends Component {
 
     public function update()
     {
-    $validated = $this->validate();
+        try {
+            $validated = $this->validate();
 
-    try {
-        if ($this->image) {
-            // Delete old image if it exists
-            if ($this->category->image && \Storage::disk('public')->exists($this->category->image)) {
-                \Storage::disk('public')->delete($this->category->image);
+            if ($this->image) {
+                // Delete old image if exists
+                if ($this->category->image && Storage::disk('public')->exists($this->category->image)) {
+                    Storage::disk('public')->delete($this->category->image);
+                }
+
+                $validated['image'] = $this->image->store('product_categories', 'public');
+            } else {
+                unset($validated['image']); // prevent overwriting with null
             }
 
-            // Store new image
-            $validated['image'] = $this->image->store('product_categories', 'public');
-        } else {
-            // Prevent overwriting existing image with null
-            unset($validated['image']);
+            $this->category->update($validated);
+
+            session()->flash('success', 'Product category updated successfully!');
+            return redirect()->route('admin.categories.index');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->dispatch('alert', [
+                'type' => 'warning',
+                'message' => 'Please fix the validation errors and try again.',
+            ]);
+            throw $e;
+        } catch (\Throwable $e) {
+            \Log::error('Product category update failed', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            $this->dispatch('alert', [
+                'type' => 'error',
+                'message' => 'Something went wrong while updating the category. Please try again.',
+            ]);
         }
-
-        $this->category->update($validated);
-
-        session()->flash('success', 'Product category updated successfully!');
-        return redirect()->route('admin.categories.index');
-    } catch (\Throwable $e) {
-        \Log::error('Product category update failed', [
-            'message' => $e->getMessage(),
-            'trace' => $e->getTraceAsString(),
-        ]);
-
-        session()->flash('error', 'Something went wrong while updating the category. Please try again.');
     }
-    }
-
 };
 ?>
 
@@ -101,15 +105,7 @@ new class extends Component {
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Category Info</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
-                <x-fields.select-field name="parent_id" label="Parent Category (optional)" model="parent_id" :value="$parent_id"
-                    :options="App\Models\ProductCategory::whereNull('parent_id')
-                        ->where('id', '!=', $category->id)
-                        ->pluck('name', 'id')
-                        ->map(fn($name, $id) => ['label' => $name, 'value' => $id])
-                        ->values()
-                        ->toArray()" :error="$errors->first('parent_id')" />
-
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <x-fields.text-field name="name" label="Name" model="name" :required="true" :error="$errors->first('name')" />
 
                 <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
@@ -117,15 +113,16 @@ new class extends Component {
                 <x-fields.select-field name="status" label="Status" model="status" :value="$status" :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]"
                     :required="true" :error="$errors->first('status')" />
 
-                <x-fields.upload-field class="col-span-2" name="image" label="Category Image" model="image" :maxSize="2 * 1024 * 1024"
+                <x-fields.upload-field name="image" label="Category Image" model="image" :maxSize="2 * 1024 * 1024"
                     accept="image/*" :error="$errors->first('image')" />
 
                 @if ($existing_image)
-                    <img src="{{ Storage::url($existing_image) }}" class="mt-1.5 col-span-2 w-auto h-40" alt="Site Logo">
+                    <img src="{{ Storage::url($existing_image) }}" class="mt-1.5 col-span-1 md:col-span-2 w-auto h-40"
+                        alt="existing image">
                 @endif
 
                 <x-fields.textarea-field name="description" label="Description" model="description" rows="4"
-                    class="col-span-2" :error="$errors->first('description')" />
+                    class="col-span-1 md:col-span-2" :error="$errors->first('description')" />
             </div>
         </x-common.widget>
 
@@ -135,11 +132,12 @@ new class extends Component {
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">SEO & Status</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
-                <x-fields.text-field class="col-span-2" name="meta_title" label="Meta Title" model="meta_title" :required="true" :error="$errors->first('meta_title')" />
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <x-fields.text-field class="col-span-1 md:col-span-2" name="meta_title" label="Meta Title"
+                    model="meta_title" :error="$errors->first('meta_title')" />
 
                 <x-fields.textarea-field name="meta_description" label="Meta Description" model="meta_description"
-                    rows="3" :required="true" :error="$errors->first('meta_description')" />
+                    rows="3" :error="$errors->first('meta_description')" />
 
                 <x-fields.textarea-field name="meta_keywords" label="Meta Keywords" model="meta_keywords" rows="3"
                     :error="$errors->first('meta_keywords')" />
@@ -147,7 +145,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Submit --}}
-        <button type="submit" class="mt-2.5 w-full btn-primary px-5 py-3.5">
+        <button type="submit" class="w-full btn-primary px-5 py-2.5">
             Update Category
         </button>
     </form>

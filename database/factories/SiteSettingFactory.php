@@ -4,30 +4,28 @@ namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\SiteSetting>
- */
 class SiteSettingFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
             'site_name' => $this->faker->company,
+            'description' => $this->faker->sentence(5),
             'email' => $this->faker->companyEmail,
-            'phone' => $this->faker->phoneNumber,
+            'phone' => $this->faker->numerify('##########'), // Simple 10-digit number
+            'customer_care_phone' => $this->faker->numerify('##########'),
+            'hotline_number' => $this->faker->numerify('##########'),
+            'whatsapp_number' => $this->faker->numerify('##########'),
             'address' => $this->faker->address,
-            'logo_path' => 'logos/NvPBB5vYq7SYUChqcxT9EXNzqMNoN85Vk2x0BZpw.png',
-            'favicon_path' => 'logos/NvPBB5vYq7SYUChqcxT9EXNzqMNoN85Vk2x0BZpw.png',
-            'facebook_url' => $this->faker->url,
-            'twitter_url' => $this->faker->url,
-            'instagram_url' => $this->faker->url,
-            'linkedin_url' => $this->faker->url,
-            'youtube_url' => $this->faker->url,
+            'logo_path' => 'logos/dummy-logo.png',
+            'favicon_path' => 'logos/dummy-favicon.ico',
+            'facebook_url' => 'https://facebook.com/dummy',
+            'twitter_url' => 'https://twitter.com/dummy',
+            'instagram_url' => 'https://instagram.com/dummy',
+            'youtube_url' => 'https://youtube.com/dummy',
+            'working_hours' => "Monday-Friday: 9AM-5PM\nSaturday: 10AM-2PM\nSunday: Closed",
+            'created_at' => now(),
+            'updated_at' => now(),
         ];
     }
 }

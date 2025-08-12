@@ -47,38 +47,69 @@ new class extends Component {
 
     public function update()
     {
-        $validated = $this->validate();
-
         try {
+            $validated = $this->validate();
+
             $this->emailSetting->update($validated);
 
-            \Cache::forget('email_settings');
-            \Cache::rememberForever('email_settings', fn() => EmailSetting::firstOrCreate());
+            // Update cache
+            Cache::forget('email_settings');
+            Cache::rememberForever('email_settings', fn() => EmailSetting::firstOrCreate());
 
-            session()->flash('success', 'Email settings updated successfully!');
-        } catch (\Exception $e) {
-            \Log::error('Failed to update email settings: ' . $e->getMessage());
-            session()->flash('error', 'Something went wrong while updating email settings.');
+            return redirect()->back()->with('success', 'Email settings updated successfully!');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->dispatch('alert', [
+                'type' => 'warning',
+                'message' => 'Please fix the validation errors and try again.',
+            ]);
+            throw $e;
+        } catch (\Throwable $e) {
+            \Log::error('Failed to update email settings', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            $this->dispatch('alert', [
+                'type' => 'error',
+                'message' => 'Failed to update email settings. Please try again.',
+            ]);
         }
     }
 
     public function test()
     {
-        $this->validate([
-            'test_email' => ['required', 'email'],
-        ]);
-
         try {
+            $validated = $this->validate([
+                'test_email' => ['required', 'email'],
+            ]);
+
             \Log::info('Mail config at send time', config('mail.mailers.smtp'));
 
-            \Mail::raw('This is a test email from your system.', function ($message) {
-                $message->to($this->test_email)->subject('Test Email');
+            \Mail::raw('This is a test email from your system.', function ($message) use ($validated) {
+                $message->to($validated['test_email'])->subject('Test Email');
             });
 
-            session()->flash('success', 'Test email sent successfully!');
-        } catch (\Exception $e) {
-            \Log::error('Failed to send test email: ' . $e->getMessage());
-            session()->flash('error', 'Failed to send test email.');
+            $this->dispatch('alert', [
+                'type' => 'success',
+                'message' => 'Test email sent successfully!',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->dispatch('alert', [
+                'type' => 'warning',
+                'message' => 'Please provide a valid email address.',
+            ]);
+            throw $e;
+        } catch (\Throwable $e) {
+            \Log::error('Failed to send test email', [
+                'email' => $this->test_email ?? 'null',
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            $this->dispatch('alert', [
+                'type' => 'error',
+                'message' => 'Failed to send test email. Please check your mail configuration.',
+            ]);
         }
     }
 };
@@ -99,7 +130,7 @@ new class extends Component {
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Email Settings</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-2 gap-3.5">
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <x-fields.select-field name="mail_mailer" label="Mailer" model="mail_mailer" :value="$mail_mailer"
                     :required="true" :options="[
                         ['value' => 'smtp', 'label' => 'SMTP'],
@@ -127,7 +158,7 @@ new class extends Component {
         </x-common.widget>
 
         <div class="mt-5 flex justify-end">
-            <button type="submit" class="w-full btn-primary px-5 py-3.5">Update Settings</button>
+            <button type="submit" class="w-full btn-primary px-5 py-2.5">Update Settings</button>
         </div>
     </form>
 
@@ -143,6 +174,6 @@ new class extends Component {
             </div>
         </x-common.widget>
 
-        <button type="submit" class="mt-5 w-full btn-primary px-5 py-3.5">Send Test Email</button>
+        <button type="submit" class="mt-5 w-full btn-primary px-5 py-2.5">Send Test Email</button>
     </form>
 </section>

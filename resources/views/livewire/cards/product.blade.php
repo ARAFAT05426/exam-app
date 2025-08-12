@@ -8,7 +8,6 @@ new class extends Component {
     public Product $product;
     public string $class = '';
     public bool $adding = false;
-    public bool $showSuccess = false;
 
     public function mount(Product $product): void
     {
@@ -41,31 +40,27 @@ new class extends Component {
             $this->dispatch('updated');
             $this->dispatch('update_count');
             $this->dispatch('open-cart');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->dispatch('alert', [
                 'message' => 'Something went wrong while adding to cart.',
                 'type' => 'error',
             ]);
+        } finally {
+            $this->adding = false;
         }
-
-        $this->adding = false;
     }
 
     public function hasDiscount(): bool
     {
-        return ($this->product->original_price ?? $this->product->price + $this->product->discount) > $this->product->price;
+        return $this->product->original_price > $this->product->price;
     }
 
     public function discount(): int
     {
-        $original = $this->product->original_price ?? $this->product->price + $this->product->discount;
-        $current = $this->product->price;
+        $original = $this->product->original_price;
+        $price = $this->product->price;
 
-        if ($original <= $current || $original == 0) {
-            return 0;
-        }
-
-        return (int) round((($original - $current) / $original) * 100);
+        return $original > $price ? (int) round((($original - $price) / $original) * 100) : 0;
     }
 };
 ?>
@@ -73,19 +68,14 @@ new class extends Component {
 <div class="group h-full p-5 flex flex-col gap-3.5 border-0.25 rounded-xs overflow-hidden {{ $class }}">
     <!-- Product Image -->
     <div class="relative h-full max-h-60 overflow-hidden rounded-xs">
-        <a href="{{ route('products.show', $product) }}" class="h-full block"
-            aria-label="View details for {{ $product->name }}">
-            @php
-                $image = filter_var($product->image, FILTER_VALIDATE_URL)
-                    ? $product->image
-                    : asset('images/404-image.png');
-            @endphp
-            <img src="{{ $image }}" alt="{{ $product->name }}"
+        <a href="{{ route('products.show', $product->slug) }}" class="h-full block" aria-label="View {{ $product->name }}">
+            <img src="{{ $product->image ? Storage::url($product->image) : asset('images/404-image.png') }}"
+                alt="{{ $product->name }}"
                 class="size-full object-cover group-hover:scale-110 transition-all duration-300" loading="lazy"
                 onerror="this.onerror=null; this.src='{{ asset('images/404-image.png') }}'" />
         </a>
 
-        <!-- Single Badge - Top Left -->
+        <!-- Badge -->
         <div class="absolute top-2.5 left-2.5">
             @if (!empty($product->highlight) && $product->highlight !== 'new')
                 <div class="bg-primary text-white text-xs font-medium capitalize px-3 py-1 rounded-xs">
@@ -105,15 +95,11 @@ new class extends Component {
                 class="btn bg-dark hover:bg-opacity-95 text-white text-sm px-5 py-1.5 rounded-xs transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-w-[120px] min-h-[36px]"
                 aria-label="Add {{ $product->name }} to cart" @disabled($product->status === 'out_of_stock')>
 
-                <span wire:loading.remove wire:target="add">
-                    Add To Cart
-                </span>
+                <span wire:loading.remove wire:target="add">Add To Cart</span>
 
-                <div wire:loading wire:target="add" class="w-full">
-                    <div class="flex items-center gap-1">
-                        <x-icons.spinner class="-mt-0.5 size-3.5 animate-spin" />
-                        Adding...
-                    </div>
+                <div wire:loading wire:target="add" class="flex items-center gap-1">
+                    <x-icons.spinner class="-mt-0.5 inline size-3.5 animate-spin" />
+                    Adding...
                 </div>
             </button>
         </div>
@@ -122,10 +108,12 @@ new class extends Component {
     <!-- Product Info -->
     <div class="space-y-2.5">
         <div class="space-y-0.5">
-            <p class="des">Boyfriend Shirts</p>
-            <a href="{{ route('products.show', $product) }}">
+            @if ($product->category)
+                <p class="des">{{ $product->category->name }}</p>
+            @endif
+            <a href="{{ route('products.show', $product->slug) }}">
                 <h3
-                    class="h7 font-playfair capitalize hover:text-primary group-hover:underline line-clamp-2 transition-all">
+                    class="h7 font-playfair capitalize hover:text-primary group-hover:underline line-clamp-1 transition-all">
                     {{ $product->name }}
                 </h3>
             </a>
@@ -134,12 +122,8 @@ new class extends Component {
         <!-- Pricing -->
         <div class="flex gap-1.5 h6">
             <span class="text-dark font-semibold">${{ number_format($product->price, 2) }}</span>
-
             @if ($this->hasDiscount())
-                @php
-                    $original = $product->original_price ?? $product->price + $product->discount;
-                @endphp
-                <span class="line-through text-sm opacity-75">${{ number_format($original, 2) }}</span>
+                <span class="line-through text-sm opacity-75">${{ number_format($product->original_price, 2) }}</span>
             @endif
         </div>
     </div>

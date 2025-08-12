@@ -48,22 +48,22 @@ new class extends Component {
             <table class="w-full text-sm border border-dashed">
                 <thead class="bg-gray-50/50 uppercase">
                     <tr class="tracking-wider">
-                        <th class="px-5 py-4 border border-dashed text-center">#</th>
-                        <th class="px-5 py-4 border border-dashed text-left">Logo</th>
-                        <th class="px-5 py-4 border border-dashed text-left">Name</th>
-                        <th class="px-5 py-4 border border-dashed text-left">Website</th>
-                        <th class="px-5 py-4 border border-dashed text-center">Status</th>
-                        <th class="px-5 py-4 border border-dashed text-center">Updated</th>
-                        <th class="px-5 py-4 border border-dashed text-center">Actions</th>
+                        <th class="py-6 px-5 border border-dashed text-center">#</th>
+                        <th class="py-6 px-5 border border-dashed text-left">Logo</th>
+                        <th class="py-6 px-5 border border-dashed text-left">Name</th>
+                        <th class="py-6 px-5 border border-dashed text-left">Website</th>
+                        <th class="py-6 px-5 border border-dashed text-center">Status</th>
+                        <th class="py-6 px-5 border border-dashed text-center">Updated</th>
+                        <th class="py-6 px-5 border border-dashed text-center">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($brands as $index => $brand)
                         <tr class="hover:bg-muted/75">
-                            <td class="px-5 py-2 text-center border border-dashed">
+                            <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ ($brands->currentPage() - 1) * $brands->perPage() + $index + 1 }}
                             </td>
-                            <td class="px-5 py-2 border border-dashed">
+                            <td class="px-5 py-2.5 border border-dashed">
                                 @if ($brand->logo)
                                     <img src="{{ Storage::url($brand->logo) }}" alt="Logo"
                                         class="w-10 h-10 object-cover rounded" />
@@ -71,19 +71,19 @@ new class extends Component {
                                     <span class="text-xs italic opacity-75">No logo</span>
                                 @endif
                             </td>
-                            <td class="px-5 py-2 border border-dashed font-medium">
+                            <td class="px-5 py-2.5 border border-dashed font-medium">
                                 {{ Str::limit($brand->name, 25) }}
                             </td>
-                            <td class="px-5 py-2 border border-dashed font-mono lowercase text-xs">
+                            <td class="px-5 py-2.5 border border-dashed font-mono lowercase text-xs">
                                 /{{ Str::limit(ltrim($brand->slug, '/'), 35) }}
                             </td>
-                            <td class="px-5 py-2 border border-dashed text-sm capitalize">
+                            <td class="px-5 py-2.5 border border-dashed text-sm capitalize">
                                 <x-common.status-pill :variant="strtolower($brand->status)" :text="strtolower($brand->status)" />
                             </td>
-                            <td class="px-5 py-2 text-center border border-dashed">
+                            <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ $brand->updated_at->format('Y-m-d | H:i') }}
                             </td>
-                            <td class="px-5 py-2 border border-dashed">
+                            <td class="px-5 py-2.5 border border-dashed">
                                 <div class="flex justify-center gap-2">
                                     <a href="{{ route('admin.brands.edit', $brand->id) }}"
                                         class="p-1.5 bg-green-100 text-green-600 hover:bg-green-50 border border-dashed border-green-600 rounded-xs transition-colors"
@@ -101,7 +101,8 @@ new class extends Component {
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-5 py-2 text-center border border-dashed">
+                            <td colspan="7"
+                                class="py-10 px-5 text-center italic border-0.5 border-dashed opacity-75">
                                 No brands found.
                             </td>
                         </tr>
@@ -119,7 +120,7 @@ new class extends Component {
                 <thead>
                     <tr>
                         @for ($i = 0; $i < 7; $i++)
-                            <th class="px-5 py-4 border border-dashed text-center">---</th>
+                            <th class="py-6 px-5 border border-dashed text-center">---</th>
                         @endfor
                     </tr>
                 </thead>
@@ -127,7 +128,7 @@ new class extends Component {
                     @for ($i = 0; $i < 10; $i++)
                         <tr>
                             @for ($j = 0; $j < 7; $j++)
-                                <td class="px-5 py-3.5 text-center border border-dashed">
+                                <td class="px-5 py-2.5 text-center border border-dashed">
                                     <div class="h-5 bg-gray-200 rounded w-full mx-auto"></div>
                                 </td>
                             @endfor

@@ -17,6 +17,7 @@ class Product extends Model
         'name',
         'slug',
         'sku',
+        'series',
         'short_description',
         'description',
         'price',

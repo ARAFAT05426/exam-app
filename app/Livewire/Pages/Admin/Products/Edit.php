@@ -19,6 +19,8 @@ class Edit extends Component
     public ?string $name = '';
     public ?string $slug = '';
     public ?string $sku = null;
+    public ?string $series = null;
+    public array $available_series = [];
     public ?string $short_description = null;
     public ?string $description = null;
     public ?float $price = 0;
@@ -47,12 +49,24 @@ class Edit extends Component
     {
         $this->product = $product;
 
+        // dd($product);
+
         // Fill all properties from the product model
         $this->product_category_id = $product->product_category_id;
         $this->product_brand_id = $product->product_brand_id;
         $this->name = $product->name;
         $this->slug = $product->slug;
         $this->sku = $product->sku;
+        $this->series = $product->series ?? null;
+
+        // Initialize available_series based on brand
+        if ($this->product_brand_id) {
+            $brand = \App\Models\ProductBrand::find($this->product_brand_id);
+            $this->available_series = $brand && $brand->series
+                ? json_decode($brand->series, true)
+                : [];
+        }
+
         $this->short_description = $product->short_description;
         $this->description = $product->description;
         $this->price = $product->price;
@@ -84,8 +98,8 @@ class Edit extends Component
     protected function rules(): array
     {
         return [
-            'product_category_id' => ['required', 'exists:product_categories,id'],
-            'product_brand_id' => ['required', 'exists:product_brands,id'],
+            'product_category_id' => ['nullable', 'exists:product_categories,id'],
+            'product_brand_id' => ['nullable', 'exists:product_brands,id'],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('products')->ignore($this->product->id)],
             'sku' => ['nullable', 'string', 'max:255', Rule::unique('products')->ignore($this->product->id)],
@@ -110,6 +124,18 @@ class Edit extends Component
             'meta_description' => ['nullable', 'string'],
             'meta_keywords' => ['nullable', 'string'],
         ];
+    }
+
+    public function loadSeries($id)
+    {
+
+        $brand = \App\Models\ProductBrand::find($id);
+
+        $this->available_series = $brand && $brand->series
+            ? json_decode($brand->series, true)
+            : [];
+
+        $this->series = null;
     }
 
     public function addAttribute()

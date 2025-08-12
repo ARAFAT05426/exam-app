@@ -16,6 +16,8 @@ class Create extends Component
     public int $product_brand_id;
     public string $name = '';
     public string $slug = '';
+    public ?string $series = null;
+    public array $available_series = [];
     public ?string $sku = null;
     public ?string $short_description = null;
     public ?string $description = null;
@@ -41,11 +43,12 @@ class Create extends Component
     protected function rules(): array
     {
         return [
-            'product_category_id' => ['required', 'exists:product_categories,id'],
-            'product_brand_id' => ['required', 'exists:product_brands,id'],
+            'product_category_id' => ['nullable', 'exists:product_categories,id'],
+            'product_brand_id' => ['nullable', 'exists:product_brands,id'],
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:products,slug'],
             'sku' => ['nullable', 'string', 'max:255', 'unique:products,sku'],
+            'series' => ['nullable', 'string', 'max:255'],
             'short_description' => ['nullable', 'string'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
@@ -69,6 +72,17 @@ class Create extends Component
         ];
     }
 
+    public function loadSeries($id)
+    {
+
+        $brand = \App\Models\ProductBrand::find($id);
+
+        $this->available_series = $brand && $brand->series
+            ? json_decode($brand->series, true)
+            : [];
+
+        $this->series = null;
+    }
 
     public function addAttribute()
     {
@@ -85,7 +99,9 @@ class Create extends Component
     public function save()
     {
         try {
+
             $validated = $this->validate();
+
 
             $validated['image'] = $this->image ? $this->image->store('products', 'public') : null;
 
@@ -96,6 +112,8 @@ class Create extends Component
             $validated['attributes'] = $this->product_attributes ? $this->product_attributes : null;
             $validated['options'] = $this->options ? $this->options : null;
             $validated['variations'] = $this->variations ? $this->variations : null;
+
+            // dd($validated);
 
             Product::create($validated);
 

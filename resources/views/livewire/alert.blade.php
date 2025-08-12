@@ -44,7 +44,7 @@ new class extends Component {
     x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-x-full"
     x-transition:enter-end="opacity-100 translate-x-0" x-transition:leave="transition ease-in duration-200"
     x-transition:leave-start="opacity-100 translate-x-0" x-transition:leave-end="opacity-0 translate-x-full"
-    class="fixed top-2.5 right-2.5 px-5 py-2.5 max-w-sm w-full rounded-xs z-9999 border-0.25" :class="types[type].bg">
+    class="fixed top-3.5 right-3.5 px-5 py-2.5 max-w-sm w-full rounded-xs z-9999 border-0.25" :class="types[type].bg">
     <div class="flex items-center">
         <div class="flex-shrink-0">
             <svg class="size-8" :class="types[type].text" viewBox="0 0 20 20" fill="currentColor">

@@ -5,7 +5,7 @@
 @endphp
 
 <div x-data="{ show: false }" class="w-full">
-    <div class="flex items-center justify-between px-5 py-1.5 cursor-pointer hover:bg-primary hover:text-white"
+    <div class="flex items-center justify-between px-5 py-1.5 cursor-pointer hover:bg-primary/25 hover:text-primary"
         @click="
             @if ($hasChildren) show = !show
             @else

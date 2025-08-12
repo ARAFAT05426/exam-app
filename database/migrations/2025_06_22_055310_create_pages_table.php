@@ -6,32 +6,46 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('pages', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('slug')->unique();
-            $table->text('content')->nullable();
+
+            // Basic page info
+            $table->string('name'); // e.g., "Homepage"
+            $table->string('slug')->unique(); // e.g., "home", "about-us"
+
+            // Content fields
+            $table->longText('content')->nullable();
+
+            // SEO: Core
             $table->string('meta_title')->nullable();
             $table->text('meta_description')->nullable();
             $table->text('meta_keywords')->nullable();
             $table->string('canonical_url')->nullable();
+            $table->string('meta_robots')->nullable()->default('index,follow')
+                ->comment('Options: index,follow | noindex,nofollow');
 
-            // Optional: Social meta
+            // SEO: Open Graph
+            $table->string('og_type')->nullable()->default('website');
             $table->string('og_title')->nullable();
             $table->text('og_description')->nullable();
             $table->string('og_image')->nullable();
+
+            // SEO: Twitter
+            $table->string('twitter_card')->nullable()->default('summary_large_image');
+            $table->string('twitter_title')->nullable();
+            $table->text('twitter_description')->nullable();
+            $table->string('twitter_image')->nullable();
+
+            // Scripts / Tracking
+            $table->longText('head_scripts')->nullable()->comment('Custom scripts before </head>');
+            $table->longText('body_scripts')->nullable()->comment('Custom scripts before </body>');
+
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('pages');

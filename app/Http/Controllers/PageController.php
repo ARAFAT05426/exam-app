@@ -33,7 +33,7 @@ class PageController extends Controller
             return view('pages.admin.site.pages.create');
         } catch (\Exception $e) {
             return redirect()
-                ->route('site.hero-slides.index')
+                ->route('site.pages.index')
                 ->withErrors(['failed' => 'Failed to load page creation form. Please try again.']);
         }
     }

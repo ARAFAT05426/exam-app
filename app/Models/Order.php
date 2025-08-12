@@ -2,58 +2,81 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Order extends Model
 {
     use HasFactory;
 
-    // Status Constants (optional, for clean usage in code)
-    public const STATUS_PENDING    = 'pending';
-    public const STATUS_PROCESSING = 'processing';
-    public const STATUS_COMPLETED  = 'completed';
-    public const STATUS_CANCELLED  = 'cancelled';
-    public const STATUS_FAILED     = 'failed';
-
-    public const PAYMENT_UNPAID   = 'unpaid';
-    public const PAYMENT_PAID     = 'paid';
-    public const PAYMENT_REFUNDED = 'refunded';
-
+    /*
+    |--------------------------------------------------------------------------
+    | Table Properties
+    |--------------------------------------------------------------------------
+    */
     protected $fillable = [
         'user_id',
-        'items',
         'customer_name',
-        'email',
-        'phone',
+        'customer_email',
+        'customer_phone',
         'shipping_address',
-        'billing_address',
-        'status',
-        'payment_status',
-        'payment_method',
-        'transaction_id',
+        'shipping_city',
+        'shipping_state',
+        'shipping_postcode',
+        'shipping_country',
+        'items',
         'subtotal',
         'discount',
         'shipping_cost',
         'tax',
         'total',
+        'coupon_code',
+        'status',
+        'payment_method',
+        'payment_status',
+        'payment_details',
+        'tracking_number',
+        'shipped_at',
     ];
 
+    /*
+    |--------------------------------------------------------------------------
+    | Attribute Casting
+    |--------------------------------------------------------------------------
+    */
     protected $casts = [
-        'items' => 'array',
-        'subtotal' => 'decimal:2',
-        'discount' => 'decimal:2',
-        'shipping_cost' => 'decimal:2',
-        'tax' => 'decimal:2',
-        'total' => 'decimal:2',
+        'items'           => 'array',
+        'payment_details' => 'array',
+        'subtotal'        => 'decimal:2',
+        'discount'        => 'decimal:2',
+        'shipping_cost'   => 'decimal:2',
+        'tax'             => 'decimal:2',
+        'total'           => 'decimal:2',
+        'shipped_at'      => 'datetime',
     ];
 
-    /**
-     * Get the user associated with the order.
-     */
+    /*
+    |--------------------------------------------------------------------------
+    | Relationships
+    |--------------------------------------------------------------------------
+    */
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Scopes
+    |--------------------------------------------------------------------------
+    */
+    public function scopeStatus($query, string $status)
+    {
+        return $query->where('status', $status);
+    }
+
+    public function scopePaid($query)
+    {
+        return $query->where('payment_status', 'paid');
     }
 }
