@@ -45,7 +45,7 @@ new class extends Component {
     public function select($id)
     {
         $product = Product::find($id);
-        return $product ? $this->redirect(route('product.show', $product->slug)) : null;
+        return $product ? $this->redirect(route('products.show', $product->slug)) : null;
     }
 
     public function search()
@@ -98,7 +98,8 @@ new class extends Component {
                     <div wire:click="select({{ $product->id }})"
                         class="flex items-center px-3.5 py-2.5 hover:bg-gray-50 cursor-pointer border-b-0.25 last:border-0">
                         <!-- Product Image -->
-                        <div class="w-14 h-12 mr-2.5 border-0.25 rounded-sm overflow-hidden flex-shrink-0">
+                        <div
+                            class="w-10 md:w-14 h-8 md:h-12 mr-2.5 border-0.25 rounded-sm overflow-hidden flex-shrink-0">
                             @if ($product->image)
                                 <img src="{{ Storage::url($product->image) }}" alt="{{ $product->name }}"
                                     onerror="this.onerror=null; this.src='{{ asset('images/404-image.png') }}'"

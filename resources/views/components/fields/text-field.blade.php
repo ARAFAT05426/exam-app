@@ -33,7 +33,7 @@
     <input id="{{ $inputId }}" name="{{ $name }}" type="{{ $type }}" placeholder="{{ $placeholder }}"
         {{ $required ? 'required' : '' }} {{ $autofocus ? 'autofocus' : '' }}
         {{ $autocomplete ? "autocomplete={$autocomplete}" : '' }} {!! $bind !!}
-        class="w-full px-3.5 py-2.5 text-sm bg-transparent border rounded-xs outline-none focus:ring-0 focus:border-primary-500 {{ $borderClass }}" />
+        class="w-full px-3.5 py-2.5 text-sm bg-transparent border rounded-xs outline-none focus:ring-0 focus:border-primary {{ $borderClass }}" />
 
     @if ($error)
         <p class="text-xs text-red-500 mt-1">{{ $error }}</p>

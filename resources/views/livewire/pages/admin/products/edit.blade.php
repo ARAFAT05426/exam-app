@@ -54,7 +54,7 @@
                 @if (count($existing_gallery_images))
                     <div class="flex flex-wrap gap-2.5">
                         @foreach ($existing_gallery_images as $index => $image)
-                            <div class="mt-1.5 relative group">
+                            <div class="mt-1.5 relative group border-0.25">
                                 <img src="{{ Storage::disk('public')->url($image) }}"
                                     class="h-20 w-20 object-cover rounded-xs">
                                 <button type="button" wire:click="removeGallery({{ $index }})"

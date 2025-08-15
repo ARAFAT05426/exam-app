@@ -9,6 +9,7 @@ use App\Http\Controllers\admin\CouponController;
 use App\Http\Controllers\SiteSettingController;
 use App\Http\Controllers\admin\OrderController;
 use App\Http\Controllers\admin\FaqController;
+use App\Http\Controllers\admin\ReviewController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
@@ -16,10 +17,10 @@ use App\Models\Page;
 
 Route::get('/', function () {
 
-    $meta = Page::where('slug', '/')->first();
+    $page = Page::where('slug', '/')->first();
 
     return view('pages.guest.welcome', [
-        'meta' => $meta,
+        'page' => $page,
     ]);
 })->name('home');
 
@@ -73,21 +74,49 @@ Route::get('/refund-and-return', function () {
     return view('pages.guest.show', compact('page'));
 })->name('refund');
 
-Route::view('dashboard', 'dashboard')
-    // ->middleware(['auth', 'verified'])
-    ->name('dashboard');
+Route::get('/{slug}', function ($slug) {
+    $page = Page::where('slug', $slug)->firstOrFail();
 
-Route::view('profile', 'profile')
-    ->middleware(['auth'])
-    ->name('profile');
+    return view('pages.guest.show', compact('page'));
+})->name('page.show');
 
-Route::prefix('/admin')->name('admin.')->group(function () {
+Route::prefix('/admin')->middleware('auth')->name('admin.')->group(function () {
+
+    // Dashboard - Index route
+    Route::get('/dashboard', function () {
+        return view('pages.admin.index');
+    })->name('index');
+
     Route::resource('/products', AdminProductController::class);
     Route::resource('/categories', ProductCategoryController::class);
     Route::resource('/brands', ProductBrandController::class);
-    Route::resource('/orders', OrderController::class);
     Route::resource('/coupons', CouponController::class);
+    Route::resource('/reviews', ReviewController::class);
+
+    // Orders routes
+    Route::prefix('/orders')->name('orders.')->group(function () {
+        // Status routes first (to avoid conflicts with resource {order})
+        Route::get('/pending', [OrderController::class, 'pending'])->name('pending');
+        Route::get('/processing', [OrderController::class, 'processing'])->name('processing');
+        Route::get('/shipped', [OrderController::class, 'shipped'])->name('shipped');
+        Route::get('/delivered', [OrderController::class, 'delivered'])->name('delivered');
+        Route::get('/cancelled', [OrderController::class, 'cancelled'])->name('cancelled');
+
+        // Orders resource
+        Route::resource('/', OrderController::class)->parameters(['' => 'order']);
+
+        // Other sub-resources under /orders
+        Route::resource('/banners', BannerController::class);
+        Route::resource('/pages', PageController::class);
+        Route::resource('/faqs', FaqController::class);
+    });
+
+    // Uploads page
+    Route::get('/uploads', function () {
+        return view('pages.admin.uploads.index');
+    })->name('uploads');
 });
+
 
 Route::prefix('/site')->name('site.')->group(function () {
     Route::resource('/banners', BannerController::class);

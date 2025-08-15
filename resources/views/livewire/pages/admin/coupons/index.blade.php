@@ -103,14 +103,14 @@ new class extends Component {
                             <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ $coupon->used_count }}
                             </td>
-                            <td class="px-5 py-2.5 text-left border border-dashed">
-                                <x-common.status-pill :variant="strtolower($coupon->status)" :text="strtolower($coupon->status)" />
-                            </td>
                             <td class="px-5 py-2.5 text-center border border-dashed whitespace-nowrap">
                                 {{ $coupon->expires_at?->format('Y-m-d | H:i') ?? '-' }}
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed whitespace-nowrap">
                                 {{ $coupon->updated_at->format('Y-m-d | H:i') }}
+                            </td>
+                            <td class="px-5 py-2.5 text-left border border-dashed">
+                                <x-common.status-pill :variant="strtolower($coupon->status)" :text="strtolower($coupon->status)" />
                             </td>
                             <td class="px-5 py-2.5 border border-dashed">
                                 <div class="flex justify-center gap-2">

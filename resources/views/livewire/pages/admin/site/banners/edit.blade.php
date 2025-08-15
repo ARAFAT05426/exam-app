@@ -87,9 +87,9 @@ new class extends Component {
 
             $this->banner->update($validated);
 
-            redirect()->route('site.banners.index');
+            session()->flash('success', 'Banner updated successfully!');
 
-            return session()->flash('success', 'Banner updated successfully!');
+            return redirect()->route('site.banners.index');
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->dispatch('alert', [
                 'type' => 'warning',

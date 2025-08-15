@@ -12,6 +12,7 @@ use App\Models\Faq;
 use App\Models\Order;
 use App\Models\SiteSetting;
 use App\Models\Product;
+use App\Models\Review;
 use App\Models\User;
 
 class DatabaseSeeder extends Seeder
@@ -38,6 +39,7 @@ class DatabaseSeeder extends Seeder
         Order::factory(20)->create();
         Coupon::factory(20)->create();
         Faq::factory(20)->create();
+        Review::factory(20)->create();
         $this->call(PagesSeeder::class);
         EmailSetting::factory()->create();
     }

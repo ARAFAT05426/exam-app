@@ -40,6 +40,10 @@ new class extends Component {
     public ?string $head_scripts = null;
     public ?string $body_scripts = null;
 
+    // Guarantee/Warranty Images
+    public $guarantee_warranty_images = [];
+    public $existing_guarantee_warranty_images = [];
+
     public function mount(Page $page)
     {
         $this->page = $page;
@@ -71,6 +75,9 @@ new class extends Component {
         // Scripts
         $this->head_scripts = $page->head_scripts;
         $this->body_scripts = $page->body_scripts;
+
+        // Handle guarantee/warranty images from JSON field
+        $this->existing_guarantee_warranty_images = is_array($page->guarantee_warranty_images) ? $page->guarantee_warranty_images : json_decode($page->guarantee_warranty_images ?? '[]', true) ?? [];
     }
 
     protected function rules(): array
@@ -102,13 +109,52 @@ new class extends Component {
             // Scripts
             'head_scripts' => ['nullable', 'string'],
             'body_scripts' => ['nullable', 'string'],
+
+            // Guarantee/Warranty Images
+            'guarantee_warranty_images.*' => ['nullable', 'image', 'max:2048'],
+            'existing_guarantee_warranty_images' => ['nullable', 'array'],
         ];
+    }
+
+    public function removeGuaranteeWarrantyImage($index): void
+    {
+        // Remove from existing images array
+        if (isset($this->existing_guarantee_warranty_images[$index])) {
+            $imagePath = $this->existing_guarantee_warranty_images[$index];
+
+            // Delete the file from storage
+            if (Storage::disk('public')->exists($imagePath)) {
+                Storage::disk('public')->delete($imagePath);
+            }
+
+            // Remove from array and reindex
+            unset($this->existing_guarantee_warranty_images[$index]);
+            $this->existing_guarantee_warranty_images = array_values($this->existing_guarantee_warranty_images);
+        }
+        // Remove from new uploads array
+        elseif (isset($this->guarantee_warranty_images[$index])) {
+            unset($this->guarantee_warranty_images[$index]);
+            $this->guarantee_warranty_images = array_values($this->guarantee_warranty_images);
+        }
     }
 
     public function update()
     {
         try {
             $validated = $this->validate();
+
+            // Handle guarantee/warranty images
+            $allGuaranteeImages = $this->existing_guarantee_warranty_images;
+
+            // Process new uploads
+            if (!empty($this->guarantee_warranty_images) && is_array($this->guarantee_warranty_images)) {
+                $newGuaranteeImages = collect($this->guarantee_warranty_images)->filter(fn($img) => $img instanceof UploadedFile)->map(fn($img) => $img->store('guarantee_warranty_images', 'public'))->all();
+
+                $allGuaranteeImages = array_merge($allGuaranteeImages, $newGuaranteeImages);
+            }
+
+            // Store as JSON in the database (since migration defines it as JSON field)
+            $validated['guarantee_warranty_images'] = $allGuaranteeImages;
 
             // Handle OG image upload
             if ($this->og_image instanceof UploadedFile) {
@@ -148,6 +194,14 @@ new class extends Component {
             throw $e;
         } catch (\Throwable $e) {
             // Clean up newly uploaded images if error occurred after upload
+            if (isset($newGuaranteeImages)) {
+                foreach ($newGuaranteeImages as $image) {
+                    if (Storage::disk('public')->exists($image)) {
+                        Storage::disk('public')->delete($image);
+                    }
+                }
+            }
+
             if (isset($validated['og_image']) && Storage::disk('public')->exists($validated['og_image'])) {
                 Storage::disk('public')->delete($validated['og_image']);
             }
@@ -167,9 +221,7 @@ new class extends Component {
             ]);
         }
     }
-};
-
-?>
+}; ?>
 
 <section>
     @foreach (['success', 'error', 'info', 'warning'] as $msg)
@@ -195,6 +247,60 @@ new class extends Component {
                 </div>
             </div>
         </x-common.widget>
+
+        @if ($slug === '/')
+            <x-common.widget class="bg-light pb-5 mb-3.5">
+                <x-slot name="title">
+                    <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Guarantee/Warranty Images</h3>
+                </x-slot>
+
+                <div class="px-5 md:px-8 py-3.5">
+                    <x-fields.upload-field name="guarantee_warranty_images" label="Upload New Images"
+                        model="guarantee_warranty_images" :maxSize="2 * 1024 * 1024" :multiple="true" accept="image/*"
+                        :error="$errors->first('guarantee_warranty_images.*')" />
+
+                    @if (count($existing_guarantee_warranty_images) > 0)
+                        <div class="mt-3.5">
+                            <div class="flex flex-wrap gap-2.5">
+                                @foreach ($existing_guarantee_warranty_images as $index => $image)
+                                    <div class="mt-1.5 relative group border-0.25">
+                                        <img src="{{ Storage::disk('public')->url($image) }}"
+                                            class="h-20 w-20 object-cover rounded-xs">
+                                        <button type="button"
+                                            wire:click="removeGuaranteeWarrantyImage({{ $index }})"
+                                            class="absolute -top-1 -right-1 p-1.5 bg-red-500 text-white rounded-sm opacity-0 group-hover:opacity-100 transition-all">
+                                            <x-icons.trash class="size-2.5" />
+                                        </button>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    @if (is_array($guarantee_warranty_images) && count($guarantee_warranty_images) > 0)
+                        <div class="mt-4">
+                            <h4 class="text-sm font-medium text-gray-700 mb-2">New Images to Upload:</h4>
+                            <div class="flex flex-wrap gap-2.5">
+                                @foreach ($guarantee_warranty_images as $index => $image)
+                                    @if ($image)
+                                        <div class="relative group border border-blue-200 rounded-lg overflow-hidden">
+                                            <img src="{{ $image->temporaryUrl() }}" class="h-20 w-20 object-cover"
+                                                alt="New Upload Preview">
+                                            <button type="button"
+                                                wire:click="removeGuaranteeWarrantyImage({{ $index }})"
+                                                class="absolute -top-1 -right-1 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200 hover:bg-red-600"
+                                                title="Remove image">
+                                                <x-icons.trash class="size-3" />
+                                            </button>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </x-common.widget>
+        @endif
 
         <!-- SEO Core Settings -->
         <x-common.widget class="bg-light pb-5 mb-3.5">

@@ -5,10 +5,9 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
-use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-new #[Layout('layouts.guest')] class extends Component {
+new class extends Component {
     public string $name = '';
     public string $email = '';
     public string $password = '';
@@ -33,10 +32,12 @@ new #[Layout('layouts.guest')] class extends Component {
 
         $this->redirect(route('dashboard', absolute: false), navigate: true);
     }
-}; ?>
+};
+?>
 
 <main>
     <x-breadcrumb :title="'Register'" :items="[['label' => 'Home', 'url' => route('home')], ['label' => 'Sign Up']]" />
+
     <section class="py-8 md:py-12 xl:py-16">
         <div class="container flex-center">
             <form class="w-full max-w-md p-8 space-y-3.5 border-0.25" wire:submit="register">
@@ -49,11 +50,11 @@ new #[Layout('layouts.guest')] class extends Component {
                     placeholder="{{ __('Enter your email') }}" required autocomplete="username" :error="$errors->first('email')" />
 
                 <!-- Password -->
-                <x-fields.password-field model="password" name="password" type="password" label="{{ __('Password') }}"
+                <x-fields.password-field model="password" name="password" label="{{ __('Password') }}"
                     placeholder="{{ __('Enter password') }}" required autocomplete="new-password" :error="$errors->first('password')" />
 
                 <!-- Confirm Password -->
-                <x-fields.password-field model="password_confirmation" name="password_confirmation" type="password"
+                <x-fields.password-field model="password_confirmation" name="password_confirmation"
                     label="{{ __('Confirm Password') }}" placeholder="{{ __('Confirm your password') }}" required
                     autocomplete="new-password" :error="$errors->first('password_confirmation')" />
 

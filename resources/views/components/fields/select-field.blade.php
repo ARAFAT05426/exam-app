@@ -13,67 +13,62 @@
 ])
 
 @php
-    use Illuminate\Support\Str;
-
     $selectId = $id ?: ($name ?: 'select-field-' . uniqid());
     $bind = $model ? "wire:model={$model}" : '';
     $borderClass = $error ? 'border-red-500 text-red-500' : 'border-[hsl(240_5.9%_90%)]';
+    $current = old($name, $value);
 
-    $flattenOptions = function ($options) use (&$flattenOptions) {
-        $flat = [];
+    // Recursive function to render nested options
+    $render = function ($options, $level = 0) use (&$render, $current) {
+        $html = '';
         foreach ($options as $option) {
-            $flat[$option['value']] = $option['label'];
+            $indent = str_repeat('&nbsp;&nbsp;', $level);
+            $selected = $option['value'] == $current ? 'selected' : '';
+            $disabled = isset($option['disabled']) && $option['disabled'] ? 'disabled' : '';
+
+            $html .= "<option value=\"{$option['value']}\" {$selected} {$disabled}>";
+            $html .= $indent . e($option['label']);
+            $html .= '</option>';
+
             if (!empty($option['children'])) {
-                $flat += $flattenOptions($option['children']);
+                $html .= $render($option['children'], $level + 1);
             }
         }
-        return $flat;
+        return $html;
     };
-
-    $flatOptions = $flattenOptions($options);
-    $selected = $flatOptions[old($name, $value)] ?? $placeholder;
 @endphp
 
-
-<div class="relative w-full flex flex-col gap-1.5 {{ $class }}" x-data="{
-    open: false,
-    selected: '{{ $selected }}',
-    selectedValue: '{{ old($name, $value) }}',
-    select(value, label) {
-        this.selectedValue = value;
-        this.selected = label;
-        this.open = false;
-        @if ($model) $wire.{{ $model }} = value; @endif
-        @if ($change) $wire.{{ $change }}(value); @endif
-    }
-}">
+<div class="relative w-full flex flex-col gap-1.5 {{ $class }}">
     @if ($label)
         <label for="{{ $selectId }}" class="font-medium tracking-wide text-sm lg:text-base">
-            {{ $label }} @if ($required)
+            {{ $label }}
+            @if ($required)
                 <span class="text-red-500">*</span>
             @endif
         </label>
     @endif
 
-    <input type="hidden" name="{{ $name }}" x-model="selectedValue" {!! $bind !!}
-        :required="{{ $required ? 'true' : 'false' }}" />
+    <div class="relative">
+        <select id="{{ $selectId }}" name="{{ $name }}" {!! $bind !!}
+            {{ $required ? 'required' : '' }}
+            class="w-full text-sm bg-transparent border-0.25 rounded-xs px-5 py-2.5 pr-10 focus:outline-none focus:ring-0 focus:border-primary appearance-none {{ $borderClass }}"
+            @if ($change) wire:change="{{ $change }}($event.target.value)" @endif>
 
-    <button type="button"
-        class="flex-between w-full text-left text-sm border-0.25 rounded-xs px-5 py-2.5 focus:outline-none {{ $borderClass }}"
-        @click="open = !open" :aria-expanded="open" id="{{ $selectId }}">
-        <span x-text="selected"></span>
-        <svg :class="{ 'rotate-90': open }" class="size-3.5 transition-transform duration-200" fill="none"
-            stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            {{-- Deselectable placeholder --}}
+            @if ($placeholder)
+                <option value="" {{ !$current ? 'selected' : '' }}>
+                    {{ $placeholder }}
+                </option>
+            @endif
+
+            {!! $render($options) !!}
+        </select>
+
+        <!-- Arrow Icon -->
+        <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none transition-transform duration-300 peer-focus:rotate-180"
+            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
         </svg>
-    </button>
-
-    <div x-show="open" @click.away="open = false"
-        class="absolute inset-x-0 top-full mt-1.5 w-full bg-light border-0.25 rounded-xs max-h-60 divide-y overflow-y-auto text-xs z-20"
-        x-transition>
-        @foreach ($options as $option)
-            <x-fields.option :option="$option" :level="0" />
-        @endforeach
     </div>
 
     @if ($error)

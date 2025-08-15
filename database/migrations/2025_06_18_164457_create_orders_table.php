@@ -27,7 +27,7 @@ return new class extends Migration
             $table->string('shipping_country');
 
             // Order items stored as JSON (or better: create an `order_items` table)
-            $table->json('items');
+            $table->json('items')->nullable();
 
             // Financials
             $table->decimal('subtotal', 10, 2)->default(0);
@@ -40,11 +40,11 @@ return new class extends Migration
             $table->string('coupon_code')->nullable();
 
             // Status
-            $table->enum('status', ['pending', 'processing', 'completed', 'cancelled', 'refunded'])->default('pending');
+            $table->string('status', 50)->default('pending');
+            $table->string('payment_method', 50)->nullable();
+            $table->string('payment_status', 50)->default('unpaid');
 
             // Payment
-            $table->enum('payment_method', ['cod', 'paypal', 'stripe', 'sslcommerz'])->nullable();
-            $table->string('payment_status')->default('unpaid');
             $table->json('payment_details')->nullable();
 
             // Tracking

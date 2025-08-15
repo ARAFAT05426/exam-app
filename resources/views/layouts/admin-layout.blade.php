@@ -9,6 +9,14 @@
 
     <title>{{ config('app.name', 'Laravel') }} Admin</title>
 
+    <!-- Favicon -->
+    @if ($site_setting?->favicon_path)
+        <link rel="icon" type="image/png" href="{{ Storage::url($site_setting->favicon_path) }}">
+        <link rel="apple-touch-icon" href="{{ Storage::url($site_setting->favicon_path) }}">
+    @else
+        <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    @endif
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,6 +53,9 @@
             {{ $slot }}
             <livewire:alert />
         </main>
+        <footer class="mt-3.5 bg-light px-5 py-3.5 text-xs tracking-widest text-center rounded-t-sm shadow-sm">
+            Crafted with ❤️ by <a classe="underline text-xxs" href="https://khan-05426.vercel.app">KHAN05426</a>
+        </footer>
         @livewireScripts
         @stack('scripts')
     </div>

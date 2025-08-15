@@ -65,7 +65,7 @@
                                     onerror="this.onerror=null; this.src='{{ asset('images/404-image.png') }}'"
                                     alt="{{ $item['name'] }}" class="w-16 h-14 object-cover rounded-sm">
                                 <div>
-                                    <h3 class="h6 capitalize">
+                                    <h3 class="h7 line-clamp-1 capitalize">
                                         {{ Str::limit($item['name'], 20) }}
                                     </h3>
                                     <p class="opacity-85">${{ number_format($item['price'], 2) }} <span

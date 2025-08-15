@@ -32,7 +32,7 @@
     <div class="relative">
         <input id="{{ $inputId }}" name="{{ $name }}" type="{{ $type }}"
             placeholder="{{ $placeholder }}" {{ $required ? 'required' : '' }} {!! $bind !!}
-            class="w-full px-3.5 py-2.5 text-sm bg-transparent border rounded-xs outline-none focus:ring-0 focus:border-primary-500 {{ $borderClass }}" />
+            class="w-full px-3.5 py-2.5 text-sm bg-transparent border rounded-xs outline-none focus:ring-0 focus:border-primary {{ $borderClass }}" />
 
         @if (!$time)
             <button type="button" onclick="document.getElementById('{{ $inputId }}').showPicker()"

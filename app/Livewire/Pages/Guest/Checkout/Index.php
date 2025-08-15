@@ -3,9 +3,11 @@
 namespace App\Livewire\Pages\Guest\Checkout;
 
 use Livewire\Component;
+use App\Models\Coupon;
 use App\Services\CartService;
 use App\Services\OrderService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
 
@@ -15,8 +17,6 @@ class Index extends Component
     public array $orderSummary = [
         'subtotal' => 0,
         'discount' => 0,
-        'shipping_cost' => 0,
-        'tax' => 0,
         'total' => 0,
     ];
 
@@ -30,7 +30,7 @@ class Index extends Component
     public string $shipping_postcode = '';
     public string $shipping_address = '';
 
-    public string $payment_method = 'stripe';
+    public string $payment_method = 'bkash';
     public string $coupon_code = '';
     public string $notes = '';
 
@@ -52,7 +52,7 @@ class Index extends Component
             'shipping_state' => 'nullable|string|max:100',
             'shipping_postcode' => 'nullable|string|max:20',
             'shipping_address' => 'required|string|max:255',
-            'payment_method' => ['required', Rule::in(['stripe', 'paypal', 'sslcommerz', 'cod'])],
+            'payment_method' => ['required', Rule::in(['stripe', 'paypal', 'sslcommerz', 'bkash', 'cod'])],
         ];
     }
 
@@ -65,6 +65,15 @@ class Index extends Component
             $orderData = $this->orderData();
 
             $order = $orderService->create($orderData, $this->items);
+
+            // If coupon was used, increment its usage count
+            if ($this->coupon_code) {
+                $coupon = Coupon::where('code', $this->coupon_code)->first();
+                if ($coupon) {
+                    $coupon->incrementUsage();
+                }
+            }
+
             $cartService->clear();
 
             $this->redirect(route('checkout.success', ['order' => $order->id]));
@@ -74,20 +83,19 @@ class Index extends Component
                 'type' => 'warning',
                 'message' => 'Please fix the validation errors and try again.',
             ]);
-            throw $e;  // re-throw to let Livewire handle showing errors on fields
+            throw $e;
         } catch (\Throwable $e) {
-            \Log::error('Order creation failed', [
+            Log::error('Order creation failed', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
-            $this->redirect(route('checkout.failed', ['order' => $order->id]));
+
             $this->dispatch('alert', [
                 'type' => 'error',
                 'message' => 'Failed to place order. Please try again later.',
             ]);
         }
     }
-
 
     #[On('coupon-applied')]
     public function handleCouponApplied(array $orderSummary, string $couponCode): void
@@ -103,22 +111,40 @@ class Index extends Component
         $this->coupon_code = '';
     }
 
+    #[On('customer-updated')]
+    public function updateCustomer(array $customerData): void
+    {
+        $this->customer_name = $customerData['name'];
+        $this->customer_email = $customerData['email'];
+        $this->customer_phone = $customerData['phone'];
+    }
+
+    #[On('shipping-updated')]
+    public function updateShipping(array $shippingData): void
+    {
+        $this->shipping_country = $shippingData['country'];
+        $this->shipping_city = $shippingData['city'];
+        $this->shipping_state = $shippingData['state'];
+        $this->shipping_postcode = $shippingData['postcode'];
+        $this->shipping_address = $shippingData['address'];
+    }
+
+    #[On('payment-updated')]
+    public function updatePayment(string $paymentMethod, string $notes): void
+    {
+        $this->payment_method = $paymentMethod;
+        $this->notes = $notes;
+    }
+
     private function calculateSummary(): void
     {
         $subtotal = collect($this->items)->sum(fn($item) => $item['price'] * $item['quantity']);
 
         $this->orderSummary = [
             'subtotal' => $subtotal,
-            'discount' => $this->calculateDiscount($subtotal),
-            'shipping_cost' => $this->calculateShipping($subtotal),
-            'tax' => $this->calculateTax($subtotal),
-            'total' => 0,
+            'discount' => 0,
+            'total' => $subtotal,
         ];
-
-        $this->orderSummary['total'] = $this->orderSummary['subtotal']
-            - $this->orderSummary['discount']
-            + $this->orderSummary['shipping_cost']
-            + $this->orderSummary['tax'];
     }
 
     private function populateUser(): void
@@ -143,31 +169,11 @@ class Index extends Component
             'shipping_country' => $this->shipping_country,
             'subtotal' => $this->orderSummary['subtotal'],
             'discount' => $this->orderSummary['discount'],
-            'shipping_cost' => $this->orderSummary['shipping_cost'],
-            'tax' => $this->orderSummary['tax'],
             'total' => $this->orderSummary['total'],
             'payment_method' => $this->payment_method,
             'coupon_code' => $this->coupon_code ?: null,
             'payment_details' => json_encode(['notes' => $this->notes]),
         ];
-    }
-
-    private function calculateDiscount(float $subtotal): float
-    {
-        // You may want to integrate real coupon discount logic here
-        return $this->orderSummary['discount'] ?? 0;
-    }
-
-    private function calculateShipping(float $subtotal): float
-    {
-        // Free shipping over $100, else $10
-        return $subtotal >= 100 ? 0 : 10;
-    }
-
-    private function calculateTax(float $subtotal): float
-    {
-        // 8% tax rate example
-        return round($subtotal * 0.08, 2);
     }
 
     public function render()

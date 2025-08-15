@@ -56,7 +56,9 @@ export default {
                 "txt-light": "#1b1b18",
                 "txt-dark": "#E5E5E5",
                 primary: "#f53003",
-                carbon: "#232424"
+                carbon: "#232424",
+                /* Dark theme border */
+                dark_border: "hsl(240 5.9% 20 %)"
             },
             borderWidth: {
                 '0.25': '0.25px',

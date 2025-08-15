@@ -2,22 +2,55 @@
 
 use Livewire\Volt\Component;
 use App\Models\Banner;
+use Carbon\Carbon;
 
 new class extends Component {
     public array $slides = [];
     public array $slides_1 = [];
     public array $slides_2 = [];
 
-    public function mount()
+    public function mount(): void
     {
-        $this->slides = Banner::active()->ordered()->where('type', 'main_banner')->get()->toArray();
-        $this->slides_1 = Banner::active()
-            ->ordered()
-            ->whereIn('type', ['side_banner_1', 'announcement'])
+        $now = Carbon::now();
+
+        $this->slides = Banner::query()
+            ->where('status', 'active')
+            ->where('type', 'main_banner')
+            ->where(function ($query) use ($now) {
+                $query->whereNull('start_date')->orWhere('start_date', '<=', $now);
+            })
+            ->where(function ($query) use ($now) {
+                $query->whereNull('end_date')->orWhere('end_date', '>=', $now);
+            })
+            ->orderBy('sort_order')
             ->get()
             ->toArray();
 
-        $this->slides_2 = Banner::active()->ordered()->where('type', 'side_banner_2')->get()->toArray();
+        $this->slides_1 = Banner::query()
+            ->where('status', 'active')
+            ->whereIn('type', ['side_banner_1', 'announcement'])
+            ->where(function ($query) use ($now) {
+                $query->whereNull('start_date')->orWhere('start_date', '<=', $now);
+            })
+            ->where(function ($query) use ($now) {
+                $query->whereNull('end_date')->orWhere('end_date', '>=', $now);
+            })
+            ->orderBy('sort_order')
+            ->get()
+            ->toArray();
+
+        $this->slides_2 = Banner::query()
+            ->where('status', 'active')
+            ->where('type', 'side_banner_2')
+            ->where(function ($query) use ($now) {
+                $query->whereNull('start_date')->orWhere('start_date', '<=', $now);
+            })
+            ->where(function ($query) use ($now) {
+                $query->whereNull('end_date')->orWhere('end_date', '>=', $now);
+            })
+            ->orderBy('sort_order')
+            ->get()
+            ->toArray();
     }
 }; ?>
 

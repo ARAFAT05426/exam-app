@@ -17,6 +17,7 @@ return new class extends Migration
 
             // Content fields
             $table->longText('content')->nullable();
+            $table->json('guarantee_warranty_images')->nullable();
 
             // SEO: Core
             $table->string('meta_title')->nullable();

@@ -8,7 +8,7 @@ new class extends Component {
 
     public function load()
     {
-        $this->products = Product::active()->inStock()->limit(6)->get();
+        $this->products = Product::active()->limit(9)->get();
     }
 };
 ?>

@@ -53,26 +53,34 @@
                     @php
                         $paymentMethods = [
                             [
-                                'id' => 'stripe',
-                                'name' => 'Stripe',
-                                'image' =>
-                                    'https://thefinancialtechnologyreport.com/wp-content/uploads/2023/06/Stripe.png',
-                            ],
-                            [
-                                'id' => 'paypal',
-                                'name' => 'PayPal',
-                                'image' =>
-                                    'https://images.ctfassets.net/drk57q8lctrm/21FLkQ2lbOCWynXsDZvXO5/485a163f199ef7749b914e54d4dc3335/paypal-logo.webp',
+                                'id' => 'store_pickup',
+                                'name' => 'Cash On Store Pickup',
+                                'description' => 'Pay with cash upon collecting product from our store.',
+                                'image' => '/images/store-pickup.png',
                             ],
                             [
                                 'id' => 'sslcommerz',
-                                'name' => 'SSLCommerz',
-                                'image' =>
-                                    'https://thefinancialtechnologyreport.com/wp-content/uploads/2023/06/Stripe.png',
+                                'name' => 'Online Payment',
+                                'description' =>
+                                    'Pay with your credit/debit card and all MFS services via SSLCommerz (2–3.5% charge).',
+                                'image' => '/images/sslcommerce.png',
+                            ],
+                            [
+                                'id' => 'bkash',
+                                'name' => 'Bkash Mobile Banking',
+                                'description' => 'Manual payment to our merchant number (1.5% charge).',
+                                'image' => '/images/bkash.png',
+                            ],
+                            [
+                                'id' => 'bank_transfer',
+                                'name' => 'Bank Transfer',
+                                'description' => 'Make your payment directly into our bank account via NPSB/BEFTN.',
+                                'image' => '/images/bank-transfer.png',
                             ],
                             [
                                 'id' => 'cod',
-                                'name' => 'Cash on Delivery',
+                                'name' => 'Cash On Delivery',
+                                'description' => 'Pay with cash upon product delivery.',
                                 'image' =>
                                     'https://images.vexels.com/media/users/3/199964/isolated/preview/ae782cab8ae7e722febb5869c09574cc-happy-delivery-boy-character.png',
                             ],
@@ -84,30 +92,37 @@
                             <h2 class="px-2.5 md:px-3.5 lg:px-5 h4">Payment Method</h2>
                         </x-slot>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            @foreach ($paymentMethods as $method)
-                                <div wire:key="payment-{{ $method['id'] }}" role="radio" tabindex="0"
-                                    aria-checked="{{ $payment_method === $method['id'] ? 'true' : 'false' }}"
-                                    wire:click="$set('payment_method','{{ $method['id'] }}')"
-                                    wire:keydown.enter="$set('payment_method','{{ $method['id'] }}')"
-                                    class="p-3.5 flex items-center gap-2.5 border-0.25 rounded-xs cursor-pointer hover:border-primary transition-all
-             {{ $payment_method === $method['id'] ? 'border-primary bg-primary/5' : '' }}">
+                        <div class="px-2.5 md:px-3.5 lg:px-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                @foreach ($paymentMethods as $method)
+                                    <div wire:key="payment-{{ $method['id'] }}" role="radio" tabindex="0"
+                                        aria-checked="{{ $payment_method === $method['id'] ? 'true' : 'false' }}"
+                                        wire:click="$set('payment_method','{{ $method['id'] }}')"
+                                        wire:keydown.enter="$set('payment_method','{{ $method['id'] }}')"
+                                        class="p-3.5 last:col-span-2 flex items-center gap-2.5 border-0.25 rounded-xs cursor-pointer hover:border-primary transition-all
+                    {{ $payment_method === $method['id'] ? 'border-primary bg-primary/5' : '' }}">
 
-                                    <img src="{{ $method['image'] }}" alt="{{ $method['name'] }}"
-                                        class="w-14 h-12 object-contain flex-shrink-0">
-                                    <span class="text-sm font-medium">{{ $method['name'] }}</span>
-                                </div>
-                            @endforeach
-                        </div>
+                                        @if (!empty($method['image']))
+                                            <img src="{{ $method['image'] }}" alt="{{ $method['name'] }}"
+                                                class="w-14 h-12 object-contain flex-shrink-0">
+                                        @endif
 
-
-
-                        @error('payment_method')
-                            <div class="px-2.5 md:px-3.5 lg:px-5">
-                                <span class="text-red-500 text-xs">{{ $message }}</span>
+                                        <div class="space-y-2">
+                                            <h4 class="h7 font-playfair">{{ $method['name'] }}</h4>
+                                            <span class="des">{{ $method['description'] }}</span>
+                                        </div>
+                                    </div>
+                                @endforeach
                             </div>
-                        @enderror
+
+                            @error('payment_method')
+                                <div class="px-2.5 md:px-3.5 lg:px-5">
+                                    <span class="text-red-500 text-xs">{{ $message }}</span>
+                                </div>
+                            @enderror
+                        </div>
                     </x-common.widget>
+
 
                     <!-- Order Notes -->
                     <x-common.widget class="py-5 space-y-5 border-0.25">

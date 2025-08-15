@@ -57,13 +57,12 @@ new class extends Component {
                                 /{{ ltrim($page->slug, '/') }}
                             </td>
 
-
                             <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ $page->updated_at->format('Y-m-d | H:i') }}
                             </td>
                             <td class="px-5 py-2.5 border border-dashed">
                                 <div class="flex justify-center gap-2">
-                                    <a href="{{ route('privacy') }}"
+                                    <a href="{{ route('page.show', $page->slug) }}"
                                         class="p-1.5 bg-blue-100 text-blue-600 hover:bg-blue-50 border-0.25 border-dashed border-blue-600 rounded-xs transition-colors duration-200"
                                         title="Show">
                                         <x-icons.eye class="size-3.5" />

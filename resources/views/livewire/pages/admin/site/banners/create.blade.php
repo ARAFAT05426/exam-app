@@ -55,9 +55,8 @@ new class extends Component {
 
             Banner::create($validated);
 
-            redirect()->route('site.banners.index');
-
-            return session()->flash('success', 'Banner created successfully!'); // Update this route as needed
+            session()->flash('success', 'Banner created successfully!');
+            return redirect()->route('site.banners.index'); // Update this route as needed
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->dispatch('alert', [
                 'type' => 'warning',

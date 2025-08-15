@@ -26,12 +26,12 @@
 
                                     {{-- Brand Logo --}}
                                     @if ($brand['logo'])
-                                        <img src="{{ $brand['logo'] }}" alt="{{ $brand['name'] }}"
+                                        <img src="{{ Storage::url($brand['logo']) }}" alt="{{ $brand['name'] }}"
                                             class="w-6 h-6 object-contain">
                                     @endif
 
                                     {{-- Brand Name --}}
-                                    <span class="flex-1 flex items-center gap-3.5">{{ $brand['name'] }}
+                                    <span class="flex-1 flex items-center gap-3.5 text-left">{{ $brand['name'] }}
                                         <span
                                             class="text-sm tracking-[0.175em] font-playfair opacity-75">⟬{{ $brand['product_count'] }}⟭</span>
                                     </span>
@@ -60,7 +60,7 @@
                                         <span class="-mt-1 size-2.5 bg-primary rounded-full border-0.25"></span>
                                     @endif
 
-                                    <span class="flex items-center gap-3.5">
+                                    <span class="flex items-center gap-3.5 text-left">
                                         {{ $category['name'] }}
                                         <span class="text-sm tracking-[0.175em] font-playfair opacity-75">
                                             ⟬{{ $category['product_count'] }}⟭

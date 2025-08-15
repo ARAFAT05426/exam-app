@@ -3,6 +3,7 @@
 use App\Models\Page;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -127,6 +128,8 @@ new class extends Component {
             <x-common.flash-message timeout="1500" :type="$msg" :message="session($msg)" />
         @endif
     @endforeach
+
+    <pre>{{ $errors }}</pre>
 
     <form wire:submit.prevent="store">
         <!-- Basic Page Information -->

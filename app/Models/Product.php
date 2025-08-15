@@ -84,7 +84,8 @@ class Product extends Model
 
     public function scopeInStock(Builder $query): Builder
     {
-        return $query->where('stock', '>', 0);
+        return $query->where('stock', '>', 0)
+            ->where('status', '!=', 'out_of_stock');
     }
 
     public function scopeActiveInStock(Builder $query): Builder

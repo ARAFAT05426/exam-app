@@ -16,6 +16,7 @@ class Page extends Model
         'name',
         'slug',
         'content',
+        'guarantee_warranty_images',
 
         // Core SEO
         'meta_title',

@@ -34,7 +34,7 @@
         @if ($max !== null) max="{{ $max }}" @endif
         @if ($step !== null) step="{{ $step }}" @endif
         @if ($required) required @endif {!! $model ? "wire:model.defer={$model}" : '' !!}
-        class="w-full px-3.5 py-2.5 text-sm bg-transparent border rounded-xs outline-none focus:ring-0 focus:border-primary-500
+        class="w-full px-3.5 py-2.5 text-sm bg-transparent border rounded-xs outline-none focus:ring-0 focus:border-primary
                {{ $error ? 'border-red-500 text-red-500' : 'border-[hsl(240_5.9%_90%)]' }}" />
 
     @if ($error)

@@ -100,6 +100,7 @@ new class extends Component {
             });
 
             session()->flash('success', 'Site settings updated successfully!');
+            redirect()->route('settings.edit');
         } catch (\Exception $e) {
             \Log::error('Failed to update site settings: ' . $e->getMessage());
             session()->flash('error', 'Something went wrong while updating site settings.');

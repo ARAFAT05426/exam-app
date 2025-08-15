@@ -56,7 +56,7 @@ new class extends Component {
 
             session()->flash('success', 'Coupon updated successfully!');
 
-            redirect()->route('site.coupons.index');
+            redirect()->route('admin.coupons.index');
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->dispatch('alert', [
                 'type' => 'warning',

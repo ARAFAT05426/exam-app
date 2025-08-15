@@ -110,7 +110,7 @@ new class extends Component {
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-10 px-5 text-center italic border border-dashed opacity-75">
+                            <td colspan="8" class="py-10 px-5 text-center italic border border-dashed opacity-75">
                                 No FAQs found
                             </td>
                         </tr>

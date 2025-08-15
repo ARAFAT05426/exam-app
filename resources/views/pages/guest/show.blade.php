@@ -51,6 +51,24 @@
         line-height: 1.3;
     }
 
+    .prose h5 {
+        font-size: 1.125rem;
+        font-family: "Playfair Display", serif;
+        font-weight: 600;
+        margin-top: 0.5rem;
+        margin-bottom: 0.25rem;
+        line-height: 1.3;
+    }
+
+    .prose h6 {
+        font-size: 1rem;
+        font-family: "Playfair Display", serif;
+        font-weight: 600;
+        margin-top: 0.5rem;
+        margin-bottom: 0.25rem;
+        line-height: 1.3;
+    }
+
     .prose a {
         text-decoration: underline;
         font-weight: 500;
@@ -128,6 +146,14 @@
         .prose h3 {
             font-size: 1.75rem;
         }
+
+        .prose h5 {
+            font-size: 1.25rem;
+        }
+
+        .prose h6 {
+            font-size: 1.125rem;
+        }
     }
 
     @media (min-width: 768px) {
@@ -145,6 +171,14 @@
 
         .prose h4 {
             font-size: 1.5rem;
+        }
+
+        .prose h5 {
+            font-size: 1.375rem;
+        }
+
+        .prose h6 {
+            font-size: 1.25rem;
         }
 
         .prose table {

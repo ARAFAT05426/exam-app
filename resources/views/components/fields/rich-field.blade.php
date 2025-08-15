@@ -155,6 +155,25 @@
         line-height: 1.3;
     }
 
+    .note-editor .note-editable h5 {
+        font-size: 1.125rem;
+        font-family: "Playfair Display", serif;
+        font-weight: 600;
+        margin-top: 0.5rem;
+        margin-bottom: 0.25rem;
+        line-height: 1.3;
+    }
+
+    .note-editor .note-editable h6 {
+        font-size: 1rem;
+        font-family: "Playfair Display", serif;
+        font-weight: 600;
+        margin-top: 0.5rem;
+        margin-bottom: 0.25rem;
+        line-height: 1.3;
+    }
+
+
     /* Links */
     .note-editor .note-editable a {
         text-decoration: underline;
@@ -238,6 +257,14 @@
         .note-editor .note-editable h3 {
             font-size: 1.75rem;
         }
+
+        .note-editor .note-editable h5 {
+            font-size: 1.25rem;
+        }
+
+        .note-editor .note-editable h6 {
+            font-size: 1.125rem;
+        }
     }
 
     @media (min-width: 768px) {
@@ -256,6 +283,15 @@
         .note-editor .note-editable h4 {
             font-size: 1.5rem;
         }
+
+        .note-editor .note-editable h5 {
+            font-size: 1.375rem;
+        }
+
+        .note-editor .note-editable h6 {
+            font-size: 1.25rem;
+        }
+
 
         .note-editor .note-editable table {
             display: table;
