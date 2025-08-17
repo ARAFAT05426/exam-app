@@ -40,7 +40,7 @@
 
 <div class="relative w-full flex flex-col gap-1.5 {{ $class }}">
     @if ($label)
-        <label for="{{ $selectId }}" class="font-medium tracking-wide text-sm lg:text-base">
+        <label for="{{ $selectId }}" class="font-medium tracking-wide text-base lg:text-lg">
             {{ $label }}
             @if ($required)
                 <span class="text-red-500">*</span>
@@ -51,7 +51,7 @@
     <div class="relative">
         <select id="{{ $selectId }}" name="{{ $name }}" {!! $bind !!}
             {{ $required ? 'required' : '' }}
-            class="w-full text-sm bg-transparent border-0.25 rounded-xs px-5 py-2.5 pr-10 focus:outline-none focus:ring-0 focus:border-primary appearance-none {{ $borderClass }}"
+            class="w-full text-sm bg-transparent border-0.25 rounded-xs px-5 py-3.5 pr-10 focus:outline-none focus:ring-0 focus:border-primary appearance-none {{ $borderClass }}"
             @if ($change) wire:change="{{ $change }}($event.target.value)" @endif>
 
             {{-- Deselectable placeholder --}}

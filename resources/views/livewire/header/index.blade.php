@@ -10,7 +10,7 @@ new class extends Component {
     fixed = window.scrollY > 250;
 });">
     <livewire:header.partial.top />
-    <hr>
+    {{-- <hr> --}}
 
     <header :class="fixed ? 'fixed top-0 inset-x-0 bg-light z-50 animate-fade-in-down' : 'relative'"
         class="transition-all duration-300">

@@ -5,7 +5,7 @@
             <aside class="h-fit space-y-5">
                 {{-- Categories --}}
                 <div class="p-5 space-y-3 border-0.25 rounded-xs">
-                    <h4 class="h5 font-playfair">Categories</h4>
+                    <h4 class="h5 font-Open_Sans">Categories</h4>
                     <hr>
                     <ul class="-space-y-0.5">
                         <li>
@@ -26,7 +26,7 @@
 
                 {{-- Price Range --}}
                 <div class="p-5 space-y-3 border-0.25 rounded-xs">
-                    <h4 class="h5 font-playfair">Price Range</h4>
+                    <h4 class="h5 font-Open_Sans">Price Range</h4>
                     <hr>
                     <div class="flex items-center gap-3.5">
                         <input type="number" wire:model.lazy="min" min="0" step="0.01" placeholder="Min"

@@ -34,10 +34,6 @@ new class extends Component {
                 'label' => 'Description',
                 'visible' => true,
             ],
-            'specifications' => [
-                'label' => 'Specifications',
-                'visible' => true,
-            ],
             'dimensions' => [
                 'label' => 'Dimensions',
                 'visible' => !empty($this->getAttributes()),
@@ -147,7 +143,7 @@ new class extends Component {
             @foreach ($this->tabs() as $tabKey => $tab)
                 @if ($tab['visible'])
                     <button wire:click="setTab('{{ $tabKey }}')"
-                        class="h7 font-playfair py-1.5 border-b-2 transition-all {{ $activeTab === $tabKey ? 'font-semibold text-primary border-primary' : 'border-transparent' }}">
+                        class="h7 font-Open_Sans py-1.5 border-b-2 transition-all {{ $activeTab === $tabKey ? 'font-semibold text-primary border-primary' : 'border-transparent' }}">
                         {{ $tab['label'] }}
                     </button>
                 @endif
@@ -158,21 +154,18 @@ new class extends Component {
     <!-- Tab Content -->
     <div class="py-3.5">
         @if ($activeTab === 'description')
-            <div class="prose max-w-none">
+            <div class="prose max-w-none space-y-3.5">
                 <p class="des leading-relaxed">
                     {!! $product->description ?: $product->short_description ?: 'No description available.' !!}
                 </p>
-            </div>
-        @endif
-
-        @if ($activeTab === 'specifications')
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                @foreach ($this->getAttributes() as $key => $value)
-                    <div class="flex justify-between py-1.5 border-b-0.25">
-                        <span class="font-medium capitalize">{{ str_replace('_', ' ', $key) }}</span>
-                        <span class="des">{{ is_array($value) ? implode(', ', $value) : $value }}</span>
-                    </div>
-                @endforeach
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    @foreach ($this->getAttributes() as $key => $value)
+                        <div class="flex justify-between py-1.5 border-b-0.25">
+                            <span class="font-medium capitalize">{{ str_replace('_', ' ', $key) }}</span>
+                            <span class="des">{{ is_array($value) ? implode(', ', $value) : $value }}</span>
+                        </div>
+                    @endforeach
+                </div>
             </div>
         @endif
 
@@ -217,7 +210,7 @@ new class extends Component {
                     <div class="p-5 md:p-8 border-0.25 rounded-xs">
                         <div class="flex flex-col md:flex-row md:items-center gap-3.5 mb-3.5">
                             <div class="min-w-52 text-center space-y-1.5">
-                                <div class="h2 font-playfair text-primary">
+                                <div class="h2 font-Open_Sans text-primary">
                                     {{ number_format($this->getAverageRating(), 1) }}</div>
 
                                 <div class="des italic">{{ $this->getReviewsCount() }} reviews</div>
@@ -254,7 +247,7 @@ new class extends Component {
                             error="{{ $errors->first('email') }}" />
 
                         <div class="space-y-2.5">
-                            <label class="block font-medium tracking-wide text-sm lg:text-base">Rating <span
+                            <label class="block font-medium tracking-wide text-base lg:text-lg">Rating <span
                                     class="text-red-500">*</span></label>
                             <div class="flex items-center gap-1">
                                 @for ($i = 1; $i <= 5; $i++)

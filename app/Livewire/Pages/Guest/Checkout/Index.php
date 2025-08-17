@@ -153,6 +153,7 @@ class Index extends Component
             $this->customer_name = $user->name ?? '';
             $this->customer_email = $user->email ?? '';
             $this->customer_phone = $user->phone ?? '+880';
+            $this->shipping_address = $user->address ?? '';
         }
     }
 

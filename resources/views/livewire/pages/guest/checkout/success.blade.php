@@ -1,14 +1,15 @@
 <?php
 
 use Livewire\Volt\Component;
+use Illuminate\Http\Request;
 
 new class extends Component {
-    public ?string $orderNumber = null;
+    public ?string $order = null;
 
-    public function mount()
+    public function mount(Request $request)
     {
-        // Example: fetch from session or service
-        $this->orderNumber = session('order_number', 'ORD-' . strtoupper(uniqid()));
+        // Get order id from query string (?order=23)
+        $this->order = $request->query('order');
     }
 };
 ?>
@@ -23,30 +24,18 @@ new class extends Component {
         </div>
 
         {{-- Title --}}
-        <h1 class="h4 font-playfair text-green-500">Thank you for your order!</h1>
+        <h1 class="h4 font-Open_Sans text-green-500">Thank you for your order!</h1>
 
         {{-- Order Number --}}
-        <p>
+        <p class="italic">
             Your order ID is :
-            <span class="italic font-semibold">{{ $orderNumber }}</span>.
+            <span class="font-semibold">{{ $order }}</span>.
         </p>
 
         {{-- Next Steps --}}
         <p class="max-w-xl text-center des">
             We’ve sent you a confirmation email with your order details.
-            You can track your order from your account dashboard.
+            You can track your order from <a class="italic underline" href="{{ route('track-order') }}">track order</a>.
         </p>
-
-        {{-- Actions --}}
-        {{-- <div class="mt-8 flex flex-col sm:flex-row sm:justify-center gap-4">
-            <a href="{{ route('home') }}"
-                class="inline-block px-6 py-3 rounded-lg bg-green-600 text-white hover:bg-green-700 transition">
-                Continue Shopping
-            </a>
-            <a href="{{ route('account.orders') }}"
-                class="inline-block px-6 py-3 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition">
-                View Orders
-            </a>
-        </div> --}}
     </div>
 </section>

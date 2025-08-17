@@ -21,7 +21,7 @@
 
 <div class="flex flex-col gap-1.5 w-full {{ $class }}">
     @if ($label)
-        <label for="{{ $inputId }}" class="font-medium tracking-wide text-sm lg:text-base">
+        <label for="{{ $inputId }}" class="font-medium tracking-wide text-base lg:text-lg">
             {{ $label }}
             @if ($required)
                 <span class="text-red-500">*</span>
@@ -34,7 +34,7 @@
         @if ($max !== null) max="{{ $max }}" @endif
         @if ($step !== null) step="{{ $step }}" @endif
         @if ($required) required @endif {!! $model ? "wire:model.defer={$model}" : '' !!}
-        class="w-full px-3.5 py-2.5 text-sm bg-transparent border rounded-xs outline-none focus:ring-0 focus:border-primary
+        class="w-full px-5 py-3.5 text-sm bg-transparent border rounded-xs outline-none focus:ring-0 focus:border-primary
                {{ $error ? 'border-red-500 text-red-500' : 'border-[hsl(240_5.9%_90%)]' }}" />
 
     @if ($error)

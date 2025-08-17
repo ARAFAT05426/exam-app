@@ -5,7 +5,7 @@ use App\Models\Order;
 new class extends Component {
     public string $order_id = '';
     public string $email = '';
-    public string $tracking_number = 'TRK9719464';
+    public string $tracking_number = '';
     public ?Order $order = null;
     public string $error = '';
 
@@ -89,7 +89,7 @@ new class extends Component {
                 <form wire:submit="trackOrder" class="space-y-4">
                     {{-- Tracking Number Option --}}
                     <div class="space-y-1.5">
-                        <label class="block font-medium tracking-wide text-sm lg:text-base">
+                        <label class="block font-medium tracking-wide text-base lg:text-lg">
                             Tracking Number
                             <span class="text-red-500">*</span>
                         </label>
@@ -109,7 +109,7 @@ new class extends Component {
 
                     {{-- Order ID Option --}}
                     <div class="space-y-1.5">
-                        <label class="block font-medium tracking-wide text-sm lg:text-base">
+                        <label class="block font-medium tracking-wide text-base lg:text-lg">
                             Order ID
                             <span class="text-red-500">*</span>
                         </label>
@@ -123,7 +123,7 @@ new class extends Component {
 
                     {{-- Email Address (Optional) --}}
                     <div class="space-y-1.5">
-                        <label class="block font-medium tracking-wide text-sm lg:text-base">
+                        <label class="block font-medium tracking-wide text-base lg:text-lg">
                             Email Address
                         </label>
                         <input type="email" wire:model.live="email" placeholder="Enter your email address"
@@ -163,7 +163,7 @@ new class extends Component {
                 {{-- Header --}}
                 <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3.5">
                     <div>
-                        <h2 class="h6 font-playfair">Order #{{ $order->id }}</h2>
+                        <h2 class="h6 font-Open_Sans">Order #{{ $order->id }}</h2>
                         <p class="des italic">Placed on {{ $order->created_at->format('M j, Y') }}</p>
                     </div>
                     <button wire:click="resetSearch"
@@ -175,7 +175,7 @@ new class extends Component {
                 {{-- Status --}}
                 <div class="p-5 space-y-2.5 border-0.25 rounded-xs">
                     <div class="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
-                        <h3 class="h6 font-playfair">Order Status</h3>
+                        <h3 class="h6 font-Open_Sans">Order Status</h3>
                         <div class="flex flex-wrap gap-2">
                             <x-common.status-pill :variant="strtolower($order->status)" :text="strtolower($order->status)" />
                             <div class="flex items-center gap-1.5">
@@ -189,7 +189,7 @@ new class extends Component {
                 <div class="grid md:grid-cols-2 gap-5">
                     {{-- Customer Info --}}
                     <div class="p-5 space-y-2.5 border-0.25 rounded-xs">
-                        <h3 class="h6 font-playfair">Customer</h3>
+                        <h3 class="h6 font-Open_Sans">Customer</h3>
                         <div class="space-y-0.5">
                             <p class="font-medium">{{ $order->customer_name }}</p>
                             @if ($order->customer_email)
@@ -203,7 +203,7 @@ new class extends Component {
 
                     {{-- Shipping Address --}}
                     <div class="p-5 space-y-2.5 border-0.25 rounded-xs">
-                        <h3 class="h6 font-playfair">Shipping Address</h3>
+                        <h3 class="h6 font-Open_Sans">Shipping Address</h3>
                         <div class="text-sm space-y-1">
                             <p>{{ $order->shipping_address }}</p>
                             <p>{{ $order->shipping_city }}@if ($order->shipping_state)
@@ -220,8 +220,9 @@ new class extends Component {
 
                 {{-- Order Items --}}
                 @php
-                    $items = json_decode($order->items, true) ?? [];
+                    $items = is_string($order->items) ? json_decode($order->items, true) : $order->items ?? [];
                 @endphp
+
 
                 @if (count($items) > 0)
                     <div class="p-5 space-y-2.5 border-0.25 rounded-xs">
@@ -232,7 +233,7 @@ new class extends Component {
                                         <p class="h7 capitalize">{{ $item['name'] ?? 'Product' }}</p>
                                         <p class="des italic">Qty: {{ $item['quantity'] ?? 1 }}</p>
                                     </div>
-                                    <p class="h6 font-playfair">
+                                    <p class="h6 font-Open_Sans">
                                         ${{ number_format(($item['price'] ?? 0) * ($item['quantity'] ?? 1), 2) }}
                                     </p>
                                 </div>
@@ -244,7 +245,7 @@ new class extends Component {
 
                 {{-- Order Summary --}}
                 <div class="p-5 space-y-2.5 border-0.25 rounded-xs">
-                    <h3 class="h6 font-playfair">Order Summary</h3>
+                    <h3 class="h6 font-Open_Sans">Order Summary</h3>
                     <div class="space-y-0.5">
                         <div class="flex-between">
                             <span>Subtotal</span>
@@ -272,7 +273,7 @@ new class extends Component {
                                 <span>${{ number_format($order->tax, 2) }}</span>
                             </div>
                         @endif
-                        <div class="pt-2.5 flex-between h7 font-playfair border-t-0.25">
+                        <div class="pt-2.5 flex-between h7 font-Open_Sans border-t-0.25">
                             <span>Total</span>
                             <span>${{ number_format($order->total ?? 0, 2) }}</span>
                         </div>

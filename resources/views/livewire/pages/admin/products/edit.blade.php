@@ -2,7 +2,7 @@
     <form wire:submit.prevent="update" enctype="multipart/form-data">
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Product Info</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Product Info</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -12,6 +12,7 @@
                         ->get()
                         ->map(fn($cat) => ['value' => $cat->id, 'label' => $cat->name])
                         ->toArray()" :required="true" :error="$errors->first('product_category_id')" />
+
                 <x-fields.select-field name="product_brand_id" label="Brand" model="product_brand_id" :value="$product_brand_id"
                     :options="collect(App\Models\ProductBrand::active()->ordered()->get())
                         ->map(function ($brand) {
@@ -22,15 +23,20 @@
                         })
                         ->toArray()" placeholder="Select Brand (Optional)" :error="$errors->first('product_brand_id')" change="loadSeries" />
 
-
                 @if (!empty($available_series))
                     <x-fields.select-field name="series" label="Series" model="series" :value="$series"
-                        :options="collect($available_series)->map(fn($s) => ['value' => $s, 'label' => $s])->toArray()" placeholder="Select Series" :error="$errors->first('series')" />
+                        :options="collect($available_series)
+                            ->map(
+                                fn($s) => [
+                                    'value' => Str::of($s)->lower()->replace(' ', ''), // lowercase + no spaces
+                                    'label' => $s, // keep original label
+                                ],
+                            )
+                            ->toArray()" placeholder="Select Series" :error="$errors->first('series')" />
                 @else
-                    <x-fields.text-field name="series" label="Series" model="series" :value="$series"
-                        placeholder="Enter series (optional)" :error="$errors->first('series')" wire:key="series-text" />
+                    <x-fields.text-field name="series" label="Series" wire:model.live="series" :value="$series"
+                        placeholder="Enter series (optional)" :error="$errors->first('series')" />
                 @endif
-
 
                 <x-fields.text-field name="name" label="Product Name" model="name" :required="true"
                     :error="$errors->first('name')" />
@@ -54,9 +60,9 @@
                 @if (count($existing_gallery_images))
                     <div class="flex flex-wrap gap-2.5">
                         @foreach ($existing_gallery_images as $index => $image)
-                            <div class="mt-1.5 relative group border-0.25">
+                            <div class="mt-1.5 relative group h-fit border-0.25">
                                 <img src="{{ Storage::disk('public')->url($image) }}"
-                                    class="h-20 w-20 object-cover rounded-xs">
+                                    class="w-auto h-20 object-cover rounded-xs">
                                 <button type="button" wire:click="removeGallery({{ $index }})"
                                     class="absolute -top-1 -right-1 p-1.5 bg-red-500 text-white rounded-sm opacity-0 group-hover:opacity-100 transition-all">
                                     <x-icons.trash class="size-2.5" />
@@ -78,7 +84,7 @@
         <!-- Pricing & Inventory -->
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Pricing & Inventory</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Pricing & Inventory</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -113,7 +119,7 @@
         <!-- Dimensions -->
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Dimensions (optional)</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Dimensions (optional)</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -134,7 +140,7 @@
         <!-- Product Attributes -->
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Product Attributes</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Product Attributes</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -177,7 +183,7 @@
         <!-- SEO -->
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">SEO</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">SEO</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">

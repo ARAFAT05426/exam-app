@@ -11,7 +11,6 @@ class ProductBrand extends Model
 {
     use HasFactory;
 
-    // Fillable fields according to your migration
     protected $fillable = [
         'name',
         'slug',
@@ -25,20 +24,18 @@ class ProductBrand extends Model
         'status',
     ];
 
-    // Cast series JSON to array and sort_order as int
     protected $casts = [
-        'series'     => 'array',
+        'series'     => 'array',   // ✅ JSON field should be cast to array
         'sort_order' => 'integer',
     ];
 
-    // Default attribute values, if needed
     protected $attributes = [
         'status' => 'active',
         'sort_order' => 0,
     ];
 
     /**
-     * Scope to get only active brands
+     * Scope to get only active brands.
      */
     public function scopeActive(Builder $query): Builder
     {
@@ -46,7 +43,7 @@ class ProductBrand extends Model
     }
 
     /**
-     * Scope to order brands by sort_order then name
+     * Scope to order brands by sort_order then name.
      */
     public function scopeOrdered(Builder $query): Builder
     {
@@ -54,7 +51,7 @@ class ProductBrand extends Model
     }
 
     /**
-     * Scope to only brands that have active products
+     * Scope to only brands that have active products.
      */
     public function scopeHasProducts(Builder $query): Builder
     {
@@ -62,7 +59,7 @@ class ProductBrand extends Model
     }
 
     /**
-     * Relationship: a brand has many products
+     * Relationship: a brand has many products.
      */
     public function products(): HasMany
     {

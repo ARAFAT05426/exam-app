@@ -45,6 +45,7 @@ class Order extends Model
     |--------------------------------------------------------------------------
     */
     protected $casts = [
+        'items' => 'array',
         'payment_details' => 'array',
         'subtotal'        => 'decimal:2',
         'discount'        => 'decimal:2',

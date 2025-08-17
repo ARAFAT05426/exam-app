@@ -38,27 +38,28 @@ export default {
                     lg: '800px',
                     xl: '960px',
                     '2xl': '1150px',
-                    '3xl': '1500px',
+                    '3xl': '1420px',
                 },
             },
             fontFamily: {
-                josefin: ['Josefin Sans', 'sans-serif'],
-                playfair: ['Playfair Display', 'serif']
+                inter: ['Rubik', 'sans-serif'],
+                Open_Sans: ['Open Sans', 'sans-serif']
             },
             fontSize: {
                 xsm: ['0.5rem', { lineHeight: '0.5rem' }],
                 xxs: ['0.625rem', { lineHeight: '0.75rem' }],
             },
             colors: {
-                light: "#FDFDFC",
-                dark: "#0a0a0a",
-                accent: "#F3F4F6",
-                "txt-light": "#1b1b18",
-                "txt-dark": "#E5E5E5",
-                primary: "#f53003",
-                carbon: "#232424",
+                light: "#FFFFFF",        // White background
+                dark: "#0A0A0A",         // Dark black
+                accent: "#F3F4F6",       // Light gray (kept)
+                "txt-light": "#1B1B18",  // Deep gray-black for text
+                "txt-dark": "#E5E5E5",   // Light text for dark backgrounds
+                primary: "#F9A825",      // Blue from logo
+                secondary: "#00AEEF",    // Orange-yellow from logo
+                carbon: "#232424",       // Dark carbon gray (kept)
                 /* Dark theme border */
-                dark_border: "hsl(240 5.9% 20 %)"
+                dark_border: "hsl(240 5.9% 20%)"
             },
             borderWidth: {
                 '0.25': '0.25px',

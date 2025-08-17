@@ -25,9 +25,9 @@ new class extends Component {
                 @foreach (array_chunk($faqs, ceil(count($faqs) / 2)) as $faqColumn)
                     <div class="space-y-3.5">
                         @foreach ($faqColumn as $faq)
-                            <x-accordion :title="$faq['question']" :is-open="false">
+                            <x-common.accordion :title="$faq['question']" :is-open="false">
                                 {!! nl2br(e($faq['answer'])) !!}
-                            </x-accordion>
+                            </x-common.accordion>
                         @endforeach
                     </div>
                 @endforeach

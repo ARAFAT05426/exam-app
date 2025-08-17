@@ -69,11 +69,21 @@ new class extends Component {
             @php
                 $layout = $this->getBannerLayout($index);
             @endphp
-            <article class="{{ $layout['class'] }} {{ $layout['aspect'] }} relative overflow-hidden rounded-xs group">
+            <article class="{{ $layout['class'] }} {{ $layout['aspect'] }} relative overflow-hidden rounded-xs group"
+                role="group" aria-roledescription="slide" aria-label="Slide {{ $index + 1 }}">
+
+                {{-- Wrap the entire banner in link if button_text is empty --}}
+                @if ($banner->link && !$banner->button_text)
+                    <a href="{{ $banner->link }}" class="absolute inset-0 block w-full h-full" aria-label="Slide link">
+                @endif
+
+                {{-- Banner image --}}
                 <img src="{{ Storage::url($banner->bg_image) }}" alt="{{ $banner->heading }}"
                     class="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    loading="{{ $index === 0 ? 'eager' : 'lazy' }}" />
+                    loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
+                    @if ($index === 0) fetchpriority="high" decoding="sync" @endif>
 
+                {{-- Banner content --}}
                 <div
                     class="absolute inset-0 bg-gradient-to-r from-black/40 to-black/20 flex flex-col p-5 sm:p-8 xl:p-12 {{ $this->getContentAlignment($index) }}">
                     @if ($banner->sub_heading)
@@ -82,7 +92,7 @@ new class extends Component {
                         </h5>
                     @endif
 
-                    <h3 class="text-xl sm:text-2xl xl:text-3xl font-playfair font-bold leading-tight text-white mb-3">
+                    <h3 class="text-xl sm:text-2xl xl:text-3xl font-Open_Sans font-bold leading-tight text-white mb-3">
                         {{ $banner->heading }}
                     </h3>
 
@@ -102,10 +112,14 @@ new class extends Component {
                         </a>
                     @endif
                 </div>
+
+                @if ($banner->link && !$banner->button_text)
+                    </a>
+                @endif
             </article>
         @empty
             <div class="col-span-6 py-16 text-center">
-                <div class="max-w-md mx-auto">
+                <div class="aspect-3/2 mx-auto">
                     <p class="des italic">
                         No promotional banners are currently available.
                     </p>

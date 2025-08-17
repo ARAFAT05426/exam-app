@@ -82,7 +82,7 @@ class PageController extends Controller
             'canonical_url' => 'nullable|url',
             'og_title' => 'nullable|string|max:255',
             'og_description' => 'nullable|string|max:500',
-            'og_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'og_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
         ]);
 
         try {

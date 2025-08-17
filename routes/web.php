@@ -5,6 +5,7 @@ use App\Http\Controllers\admin\ProductCategoryController;
 use App\Http\Controllers\admin\EmailSettingController;
 use App\Http\Controllers\admin\ProductBrandController;
 use App\Http\Controllers\admin\BannerController;
+use App\Http\Controllers\admin\ContackController;
 use App\Http\Controllers\admin\CouponController;
 use App\Http\Controllers\SiteSettingController;
 use App\Http\Controllers\admin\OrderController;
@@ -12,8 +13,13 @@ use App\Http\Controllers\admin\FaqController;
 use App\Http\Controllers\admin\ReviewController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PageController;
+use App\Mail\OrderConfirmation;
+use App\Models\Order;
 use Illuminate\Support\Facades\Route;
 use App\Models\Page;
+use Illuminate\Support\Facades\Mail;
+
+require __DIR__ . '/auth.php';
 
 Route::get('/', function () {
 
@@ -40,18 +46,39 @@ Route::prefix('checkout')->name('checkout.')->group(function () {
     })->name('failed');
 });
 
+Route::get('/test-email', function () {
+    $order = Order::factory()->make([
+        'payment_status' => 'paid',
+        'subtotal' => 1500,
+        'discount' => 100,
+        'shipping_cost' => 50,
+        'tax' => 120,
+        'total' => 1570,
+    ]);
+
+    return view('emails.order-confirmation', compact('order'));
+});
+
+Route::get('/send-test-email', function () {
+    $order = Order::factory()->make(); // or fetch a real order
+
+    Mail::to('arafat05426@gmail.com')->send(new OrderConfirmation($order));
+
+    return 'Email sent!';
+});
+
 Route::get('/faqs', function () {
     return view('pages.guest.faqs');
 })->name('faqs');
 
 Route::get('/about-us', function () {
     $page = Page::where('slug', 'about-us')->firstOrFail();
-    return view('pages.guest.show', compact('page'));
+    return view('pages.guest.about-us', compact('page'));
 })->name('about');
 
-Route::get('/flash-deals', function () {
-    return view('pages.guest.flash-deal');
-})->name('flash-deal');
+Route::get('/contact-us', function () {
+    return view('pages.guest.contact');
+})->name('contact');
 
 Route::get('/track-order', function () {
     return view('pages.guest.track-order');
@@ -74,16 +101,24 @@ Route::get('/refund-and-return', function () {
     return view('pages.guest.show', compact('page'));
 })->name('refund');
 
-Route::get('/{slug}', function ($slug) {
-    $page = Page::where('slug', $slug)->firstOrFail();
+Route::prefix('/dashboard')->middleware('auth')->name('dashboard.')->group(function () {
+    Route::get('/', function () {
+        return view('pages.user.index');
+    })->name('index');
 
-    return view('pages.guest.show', compact('page'));
-})->name('page.show');
+    Route::get('/orders', function () {
+        return view('pages.user.orders');
+    })->name('orders');
+
+    Route::get('/profile', function () {
+        return view('pages.user.profile');
+    })->name('profile');
+});
 
 Route::prefix('/admin')->middleware('auth')->name('admin.')->group(function () {
 
     // Dashboard - Index route
-    Route::get('/dashboard', function () {
+    Route::get('/', function () {
         return view('pages.admin.index');
     })->name('index');
 
@@ -92,6 +127,7 @@ Route::prefix('/admin')->middleware('auth')->name('admin.')->group(function () {
     Route::resource('/brands', ProductBrandController::class);
     Route::resource('/coupons', CouponController::class);
     Route::resource('/reviews', ReviewController::class);
+    Route::resource('/contacts', ContackController::class);
 
     // Orders routes
     Route::prefix('/orders')->name('orders.')->group(function () {
@@ -117,7 +153,6 @@ Route::prefix('/admin')->middleware('auth')->name('admin.')->group(function () {
     })->name('uploads');
 });
 
-
 Route::prefix('/site')->name('site.')->group(function () {
     Route::resource('/banners', BannerController::class);
     Route::resource('/pages', PageController::class);
@@ -129,4 +164,8 @@ Route::prefix('/settings')->name('settings.')->group(function () {
     Route::get('/email', [EmailSettingController::class, 'edit'])->name('email.edit');
 });
 
-require __DIR__ . '/auth.php';
+// IMPORTANT: This catch-all route must be at the very end
+Route::get('/{slug}', function ($slug) {
+    $page = Page::where('slug', $slug)->firstOrFail();
+    return view('pages.guest.show', compact('page'));
+})->name('page.show');

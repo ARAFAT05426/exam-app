@@ -17,7 +17,7 @@
 
 <div class="flex flex-col gap-1.5 w-full {{ $class }}" wire:ignore>
     @if ($label)
-        <label for="{{ $textareaId }}" class="font-medium tracking-wide text-sm lg:text-base">
+        <label for="{{ $textareaId }}" class="font-medium tracking-wide text-base lg:text-lg">
             {{ $label }} @if ($required)
                 <span class="text-red-500">*</span>
             @endif
@@ -121,7 +121,7 @@
     /* Headings inside summernote content */
     .note-editor .note-editable h1 {
         font-size: 2rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 700;
         margin-top: 1.5rem;
         margin-bottom: 1rem;
@@ -130,7 +130,7 @@
 
     .note-editor .note-editable h2 {
         font-size: 1.75rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 1.25rem;
         margin-bottom: 0.75rem;
@@ -139,7 +139,7 @@
 
     .note-editor .note-editable h3 {
         font-size: 1.5rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 1rem;
         margin-bottom: 0.5rem;
@@ -148,7 +148,7 @@
 
     .note-editor .note-editable h4 {
         font-size: 1.25rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 0.75rem;
         margin-bottom: 0.5rem;
@@ -157,7 +157,7 @@
 
     .note-editor .note-editable h5 {
         font-size: 1.125rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 0.5rem;
         margin-bottom: 0.25rem;
@@ -166,7 +166,7 @@
 
     .note-editor .note-editable h6 {
         font-size: 1rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 0.5rem;
         margin-bottom: 0.25rem;

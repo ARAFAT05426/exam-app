@@ -10,7 +10,6 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-
             // Nullable if guest checkout is allowed
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
 

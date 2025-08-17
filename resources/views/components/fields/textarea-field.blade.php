@@ -22,7 +22,7 @@
 
 <div class="flex flex-col gap-1.5 w-full {{ $class }}">
     @if ($label)
-        <label for="{{ $textareaId }}" class="font-medium tracking-wide text-sm lg:text-base">
+        <label for="{{ $textareaId }}" class="font-medium tracking-wide text-base lg:text-lg">
             {{ $label }}
             @if ($required)
                 <span class="text-red-500">*</span>
@@ -32,7 +32,7 @@
 
     <textarea id="{{ $textareaId }}" name="{{ $name }}" rows="{{ $rows }}" placeholder="{{ $placeholder }}"
         {{ $required ? 'required' : '' }} {{ $autofocus ? 'autofocus' : '' }} {!! $bind !!}
-        class="w-full px-3.5 py-2.5 text-sm bg-transparent border rounded-xs outline-none resize-y focus:ring-0 focus:border-primary {{ $borderClass }}">{{ old($name, $value) }}</textarea>
+        class="w-full px-5 py-3.5 text-sm bg-transparent border rounded-xs outline-none resize-y focus:ring-0 focus:border-primary {{ $borderClass }}">{{ old($name, $value) }}</textarea>
 
     @if ($error)
         <p class="text-xs text-red-500 mt-1">{{ $error }}</p>

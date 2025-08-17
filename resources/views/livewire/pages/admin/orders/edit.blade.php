@@ -9,7 +9,7 @@
         {{-- Customer & Shipping Info --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Edit Order #{{ $order->id }}</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Edit Order #{{ $order->id }}</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -46,7 +46,7 @@
         {{-- Order Items --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Order Items</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Order Items</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -54,7 +54,7 @@
                     @forelse ($items as $index => $item)
                         <div class="flex flex-wrap md:flex-nowrap gap-2.5 items-end">
                             <div class="w-full">
-                                <label class="font-medium tracking-wide text-sm lg:text-base">#{{ $index + 1 }}
+                                <label class="font-medium tracking-wide text-base lg:text-lg">#{{ $index + 1 }}
                                     Product <span class="text-red-500">*</span></label>
                                 <select wire:model="items.{{ $index }}.product_id"
                                     wire:change="selectProduct({{ $index }}, $event.target.value)"
@@ -116,7 +116,7 @@
         {{-- Financial & Status --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Financial & Status</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Financial & Status</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -155,8 +155,8 @@
                 <x-fields.numeric-field name="tax" label="Tax" model="tax" step="0.01"
                     wire:model.live="tax" :error="$errors->first('tax')" />
 
-                <x-fields.numeric-field name="total" label="Total" model="total" step="0.01"
-                    wire:model.live="total" :error="$errors->first('total')" />
+                <x-fields.numeric-field class="md:col-span-2" name="total" label="Total" model="total"
+                    step="0.01" wire:model.live="total" :error="$errors->first('total')" />
 
             </div>
         </x-common.widget>

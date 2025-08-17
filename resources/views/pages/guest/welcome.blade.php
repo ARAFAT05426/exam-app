@@ -23,12 +23,13 @@
     @if (!empty($images) && count($images) > 0)
         <section class="py-6 sm:py-8 md:py-10 lg:py-12">
             <div class="container">
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 lg:gap-8">
+                <div
+                    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 place-items-center gap-5 lg:gap-8">
                     @foreach ($images as $index => $imagePath)
                         @if ($imagePath && Storage::disk('public')->exists($imagePath))
                             <img src="{{ Storage::disk('public')->url($imagePath) }}"
                                 alt="Guarantee & Warranty Certificate {{ $index + 1 }}"
-                                class="aspect-4/3 object-cover group-hover:scale-105 transition-transform duration-300">
+                                class="object-contain group-hover:scale-105 transition-transform duration-300">
                         @endif
                     @endforeach
                 </div>
@@ -44,7 +45,7 @@
 
     .prose h1 {
         font-size: 2rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 700;
         margin-top: 1.5rem;
         margin-bottom: 1rem;
@@ -53,7 +54,7 @@
 
     .prose h2 {
         font-size: 1.75rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 1.25rem;
         margin-bottom: 0.75rem;
@@ -62,7 +63,7 @@
 
     .prose h3 {
         font-size: 1.5rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 1rem;
         margin-bottom: 0.5rem;
@@ -71,7 +72,7 @@
 
     .prose h4 {
         font-size: 1.25rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 0.75rem;
         margin-bottom: 0.5rem;
@@ -80,7 +81,7 @@
 
     .prose h5 {
         font-size: 1.125rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 0.5rem;
         margin-bottom: 0.25rem;
@@ -89,7 +90,7 @@
 
     .prose h6 {
         font-size: 1rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 0.5rem;
         margin-bottom: 0.25rem;

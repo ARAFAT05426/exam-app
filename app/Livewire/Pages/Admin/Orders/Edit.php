@@ -2,12 +2,11 @@
 
 namespace App\Livewire\Pages\Admin\Orders;
 
-use App\Models\Order;
-use App\Models\User;
-use App\Models\Product;
+use App\Models\{Order, User, Product};
+use App\Services\OrderService;
 use Illuminate\Support\Facades\Log;
-use Livewire\Component;
 use Illuminate\Validation\Rule;
+use Livewire\Component;
 
 class Edit extends Component
 {
@@ -44,41 +43,18 @@ class Edit extends Component
     public array $users = [];
     public array $products = [];
 
-    public function mount(Order $order)
+    protected OrderService $orderService;
+
+    public function boot(OrderService $orderService): void
+    {
+        $this->orderService = $orderService;
+    }
+
+    public function mount(Order $order): void
     {
         $this->order = $order;
-        $this->users = User::select('id', 'name', 'email')->get()->toArray();
-        $this->products = Product::select('id', 'name', 'price')->get()->toArray();
-
-        // Populate fields from order
-        $this->user_id = $order->user_id;
-        $this->customer_name = $order->customer_name;
-        $this->customer_email = $order->customer_email;
-        $this->customer_phone = $order->customer_phone;
-        $this->shipping_address = $order->shipping_address;
-        $this->shipping_city = $order->shipping_city;
-        $this->shipping_state = $order->shipping_state;
-        $this->shipping_postcode = $order->shipping_postcode;
-        $this->shipping_country = $order->shipping_country;
-
-        // Parse JSON items to array
-        $this->items = json_decode($order->items, true) ?? [];
-
-        $this->subtotal = $order->subtotal;
-        $this->discount = $order->discount;
-        $this->shipping_cost = $order->shipping_cost;
-        $this->tax = $order->tax;
-        $this->total = $order->total;
-        $this->coupon_code = $order->coupon_code;
-        $this->status = $order->status;
-        $this->payment_method = $order->payment_method;
-        $this->payment_status = $order->payment_status;
-        $this->tracking_number = $order->tracking_number;
-
-        // Ensure we have at least one item for editing
-        if (empty($this->items)) {
-            $this->addItem();
-        }
+        $this->loadReferenceData();
+        $this->populateFromOrder();
     }
 
     protected function rules(): array
@@ -111,7 +87,7 @@ class Edit extends Component
         ];
     }
 
-    public function addItem()
+    public function addItem(): void
     {
         $this->items[] = [
             'product_id' => null,
@@ -121,7 +97,7 @@ class Edit extends Component
         ];
     }
 
-    public function removeItem($index)
+    public function removeItem(int $index): void
     {
         if (count($this->items) > 1) {
             unset($this->items[$index]);
@@ -130,27 +106,27 @@ class Edit extends Component
         $this->calculateTotals();
     }
 
-    public function updatedItems()
+    public function updatedItems(): void
     {
         $this->calculateTotals();
     }
 
-    public function updatedDiscount()
+    public function updatedDiscount(): void
     {
         $this->calculateTotals();
     }
 
-    public function updatedShippingCost()
+    public function updatedShippingCost(): void
     {
         $this->calculateTotals();
     }
 
-    public function updatedTax()
+    public function updatedTax(): void
     {
         $this->calculateTotals();
     }
 
-    public function selectProduct($index, $productId)
+    public function selectProduct(int $index, int $productId): void
     {
         $product = collect($this->products)->firstWhere('id', $productId);
         if ($product) {
@@ -160,30 +136,17 @@ class Edit extends Component
         $this->calculateTotals();
     }
 
-    private function calculateTotals()
-    {
-        $this->subtotal = collect($this->items)->sum(fn($item) => ($item['price'] ?? 0) * ($item['quantity'] ?? 1));
-        $this->total = $this->subtotal - ($this->discount ?? 0) + ($this->shipping_cost ?? 0) + ($this->tax ?? 0);
-    }
-
-    public function update()
+    public function update(): void
     {
         try {
             $validated = $this->validate();
 
-            // Convert items array to JSON
-            $validated['items'] = json_encode($this->items);
+            // Use OrderService for update with email notifications
+            $this->orderService->update($this->order, $validated, $this->items);
 
-            // Set default values
-            $validated['discount'] = $validated['discount'] ?? 0;
-            $validated['shipping_cost'] = $validated['shipping_cost'] ?? 0;
-            $validated['tax'] = $validated['tax'] ?? 0;
+            session()->flash('success', 'Order updated successfully! Customer has been notified via email if there were significant changes.');
 
-            $this->order->update($validated);
-
-            session()->flash('success', 'Order updated successfully!');
-
-            return redirect()->route('admin.orders.index');
+            redirect()->route('admin.orders.index');
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->dispatch('alert', [
                 'type' => 'warning',
@@ -192,7 +155,7 @@ class Edit extends Component
             throw $e;
         } catch (\Throwable $e) {
             Log::error('Order update failed', [
-                'id' => $this->order->id ?? null,
+                'order_id' => $this->order->id ?? null,
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -202,6 +165,54 @@ class Edit extends Component
                 'message' => 'Something went wrong. Please try again later.',
             ]);
         }
+    }
+
+    private function loadReferenceData(): void
+    {
+        $this->users = User::select('id', 'name', 'email')->get()->toArray();
+        $this->products = Product::select('id', 'name', 'price')->get()->toArray();
+    }
+
+    private function populateFromOrder(): void
+    {
+        // Customer info
+        $this->user_id = $this->order->user_id;
+        $this->customer_name = $this->order->customer_name;
+        $this->customer_email = $this->order->customer_email;
+        $this->customer_phone = $this->order->customer_phone;
+
+        // Shipping info
+        $this->shipping_address = $this->order->shipping_address;
+        $this->shipping_city = $this->order->shipping_city;
+        $this->shipping_state = $this->order->shipping_state;
+        $this->shipping_postcode = $this->order->shipping_postcode;
+        $this->shipping_country = $this->order->shipping_country;
+
+        // Order details
+        $this->items = $this->order->items ?? [];
+        $this->subtotal = $this->order->subtotal;
+        $this->discount = $this->order->discount;
+        $this->shipping_cost = $this->order->shipping_cost;
+        $this->tax = $this->order->tax;
+        $this->total = $this->order->total;
+        $this->coupon_code = $this->order->coupon_code;
+
+        // Status
+        $this->status = $this->order->status;
+        $this->payment_method = $this->order->payment_method;
+        $this->payment_status = $this->order->payment_status;
+        $this->tracking_number = $this->order->tracking_number;
+
+        // Ensure we have at least one item for editing
+        if (empty($this->items)) {
+            $this->addItem();
+        }
+    }
+
+    private function calculateTotals(): void
+    {
+        $this->subtotal = collect($this->items)->sum(fn($item) => ($item['price'] ?? 0) * ($item['quantity'] ?? 1));
+        $this->total = $this->subtotal - ($this->discount ?? 0) + ($this->shipping_cost ?? 0) + ($this->tax ?? 0);
     }
 
     public function render()

@@ -1,6 +1,6 @@
 <x-guest-layout>
     {{-- Breadcrumb --}}
-    <x-breadcrumb :title="'Order Successful'" :items="[
+    <x-common.breadcrumb :title="'Order Successful'" :items="[
         ['label' => 'Home', 'url' => route('home')],
         ['label' => 'Checkout', 'url' => route('checkout.index')],
         ['label' => 'Success'],

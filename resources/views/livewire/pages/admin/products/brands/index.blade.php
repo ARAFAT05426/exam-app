@@ -10,7 +10,7 @@ new class extends Component {
     public function with(): array
     {
         return [
-            'brands' => ProductBrand::latest()->paginate(10),
+            'brands' => ProductBrand::ordered()->latest()->paginate(10),
         ];
     }
 
@@ -52,6 +52,7 @@ new class extends Component {
                         <th class="py-6 px-5 border border-dashed text-left">Logo</th>
                         <th class="py-6 px-5 border border-dashed text-left">Name</th>
                         <th class="py-6 px-5 border border-dashed text-left">Website</th>
+                        <th class="py-6 px-5 border border-dashed text-left">Order</th>
                         <th class="py-6 px-5 border border-dashed text-center">Status</th>
                         <th class="py-6 px-5 border border-dashed text-center">Updated</th>
                         <th class="py-6 px-5 border border-dashed text-center">Actions</th>
@@ -76,6 +77,9 @@ new class extends Component {
                             </td>
                             <td class="px-5 py-2.5 border border-dashed font-mono lowercase text-xs">
                                 /{{ Str::limit(ltrim($brand->slug, '/'), 35) }}
+                            </td>
+                            <td class="px-5 py-2.5 border border-dashed font-mono lowercase text-xs">
+                                {{ $brand->sort_order }}
                             </td>
                             <td class="px-5 py-2.5 border border-dashed text-sm capitalize">
                                 <x-common.status-pill :variant="strtolower($brand->status)" :text="strtolower($brand->status)" />

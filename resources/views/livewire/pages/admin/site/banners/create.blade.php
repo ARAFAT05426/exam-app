@@ -28,7 +28,7 @@ new class extends Component {
             'heading' => ['nullable', 'string', 'max:255'],
             'sub_heading' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'bg_image' => ['nullable', 'mimes:avif,webp,jpeg,png,jpg', 'max:2048'],
+            'bg_image' => ['nullable', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584'],
             'button_text' => ['nullable', 'string', 'max:50'],
             'link' => ['required', 'url'],
             'status' => ['required', Rule::in(['draft', 'active'])],
@@ -92,7 +92,7 @@ new class extends Component {
         {{-- Banner Type and Basic Info --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Banner Information</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Banner Information</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -109,7 +109,8 @@ new class extends Component {
 
                 <x-fields.text-field name="heading" label="Heading" model="heading" :error="$errors->first('heading')" />
 
-                <x-fields.text-field name="sub_heading" label="Sub Heading" model="sub_heading" :error="$errors->first('sub_heading')" />
+                <x-fields.text-field class="md:col-span-2" name="sub_heading" label="Sub Heading" model="sub_heading"
+                    :error="$errors->first('sub_heading')" />
 
                 <x-fields.upload-field name="bg_image"
                     label="Background Image (Hero: 1920×1080px • Side: 720×480px • WebP preferred)" model="bg_image"
@@ -125,7 +126,7 @@ new class extends Component {
         {{-- Button & Link --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Button & Link</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Button & Link</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -133,14 +134,14 @@ new class extends Component {
                     :error="$errors->first('button_text')" />
 
                 <x-fields.text-field name="link" label="Button Link" type="url" model="link"
-                    placeholder="https://example.com" :error="$errors->first('link')" />
+                    placeholder="https://example.com" :error="$errors->first('link')" :required="true" />
             </div>
         </x-common.widget>
 
         {{-- Scheduling & Order --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Scheduling & Order</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Scheduling & Order</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">

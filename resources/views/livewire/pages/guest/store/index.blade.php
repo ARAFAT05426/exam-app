@@ -2,11 +2,11 @@
     <div class="relative container">
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
             {{-- Sidebar Filters --}}
-            <aside class="sticky top-40 h-fit space-y-5">
+            <aside class="static md:sticky top-40 h-fit space-y-5">
 
                 {{-- Brands Filter --}}
                 <div class="p-5 space-y-3 border-0.25 rounded-sm">
-                    <h4 class="h5 font-playfair">Brands</h4>
+                    <h4 class="h5 font-Open_Sans">Brands</h4>
                     <hr>
                     <ul class="space-y-1.5">
                         @foreach ($brands as $brand)
@@ -33,7 +33,7 @@
                                     {{-- Brand Name --}}
                                     <span class="flex-1 flex items-center gap-3.5 text-left">{{ $brand['name'] }}
                                         <span
-                                            class="text-sm tracking-[0.175em] font-playfair opacity-75">⟬{{ $brand['product_count'] }}⟭</span>
+                                            class="text-sm tracking-[0.175em] font-Open_Sans opacity-75">⟬{{ $brand['product_count'] }}⟭</span>
                                     </span>
                                 </button>
                             </li>
@@ -43,7 +43,7 @@
 
                 {{-- Categories Filter --}}
                 <div class="p-5 space-y-3 border-0.25 rounded-sm">
-                    <h4 class="h5 font-playfair">Categories</h4>
+                    <h4 class="h5 font-Open_Sans">Categories</h4>
                     <hr>
                     <ul class="space-y-1">
                         @foreach ($categories as $category)
@@ -62,7 +62,7 @@
 
                                     <span class="flex items-center gap-3.5 text-left">
                                         {{ $category['name'] }}
-                                        <span class="text-sm tracking-[0.175em] font-playfair opacity-75">
+                                        <span class="text-sm tracking-[0.175em] font-Open_Sans opacity-75">
                                             ⟬{{ $category['product_count'] }}⟭
                                         </span>
                                     </span>
@@ -74,7 +74,7 @@
 
                 {{-- Price Range Filter --}}
                 <div class="p-5 space-y-3 border-0.25 rounded-sm">
-                    <h4 class="h5 font-playfair">Price Range</h4>
+                    <h4 class="h5 font-Open_Sans">Price Range</h4>
                     <hr class="">
                     <div class="flex items-center gap-3.5">
                         <input type="number" wire:model.lazy="minPrice" min="0" step="0.01" placeholder="Min"

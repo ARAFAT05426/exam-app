@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <x-breadcrumb :title="$page->name" :items="[['label' => 'Home', 'url' => route('home')], ['label' => $page->name]]" />
+    <x-common.breadcrumb :title="$page->name" :items="[['label' => 'Home', 'url' => route('home')], ['label' => $page->name]]" />
 
     <section class="py-6 sm:py-8 md:py-10 lg:py-12 xl:py-16">
         <div class="container">
@@ -17,7 +17,7 @@
 
     .prose h1 {
         font-size: 2rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 700;
         margin-top: 1.5rem;
         margin-bottom: 1rem;
@@ -26,7 +26,7 @@
 
     .prose h2 {
         font-size: 1.75rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 1.25rem;
         margin-bottom: 0.75rem;
@@ -35,7 +35,7 @@
 
     .prose h3 {
         font-size: 1.5rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 1rem;
         margin-bottom: 0.5rem;
@@ -44,7 +44,7 @@
 
     .prose h4 {
         font-size: 1.25rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 0.75rem;
         margin-bottom: 0.5rem;
@@ -53,7 +53,7 @@
 
     .prose h5 {
         font-size: 1.125rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 0.5rem;
         margin-bottom: 0.25rem;
@@ -62,7 +62,7 @@
 
     .prose h6 {
         font-size: 1rem;
-        font-family: "Playfair Display", serif;
+        font-family: "Open Sans", serif;
         font-weight: 600;
         margin-top: 0.5rem;
         margin-bottom: 0.25rem;

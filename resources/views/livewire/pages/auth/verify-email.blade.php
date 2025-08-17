@@ -13,7 +13,7 @@ new #[Layout('layouts.guest')] class extends Component {
     public function sendVerification(): void
     {
         if (Auth::user()->hasVerifiedEmail()) {
-            $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+            $this->redirectIntended(default: route('dashboard.index', absolute: false), navigate: true);
             return;
         }
 
@@ -32,7 +32,7 @@ new #[Layout('layouts.guest')] class extends Component {
 }; ?>
 
 <main>
-    <x-breadcrumb :title="'Email Verification'" :items="[['label' => 'Home', 'url' => route('home')], ['label' => 'Verify Email']]" />
+    <x-common.breadcrumb :title="'Email Verification'" :items="[['label' => 'Home', 'url' => route('home')], ['label' => 'Verify Email']]" />
     <section class="py-8 md:py-12 xl:py-16">
         <div class="container flex-center">
             <div class="w-full max-w-md p-8 space-y-4 border-0.25 text-center">

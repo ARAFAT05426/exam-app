@@ -22,7 +22,7 @@
 
 <div class="flex flex-col gap-1.5 w-full {{ $class }}">
     @if ($label && empty($options))
-        <label class="font-medium tracking-wide text-sm lg:text-base">
+        <label class="font-medium tracking-wide text-base lg:text-lg">
             {{ $label }}
             @if ($required)
                 <span class="text-red-500">*</span>
@@ -32,7 +32,7 @@
 
     @if (!empty($options))
         @if ($label)
-            <p class="font-medium tracking-wide text-sm lg:text-base mb-2">
+            <p class="font-medium tracking-wide text-base lg:text-lg mb-2">
                 {{ $label }}
                 @if ($required)
                     <span class="text-red-500">*</span>

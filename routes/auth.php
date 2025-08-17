@@ -1,15 +1,14 @@
 <?php
 
 use App\Http\Controllers\Auth\VerifyEmailController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
 Route::middleware('guest')->group(function () {
 
-    Route::get('/register', function () {
-
-        return view('pages.auth.register');
-    })->name('register');
+    Volt::route('register', 'pages.auth.register')
+        ->name('register');
 
     Volt::route('login', 'pages.auth.login')
         ->name('login');
@@ -22,6 +21,15 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+
+    Route::post('/logout', function () {
+        Auth::logout();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
+
+        return redirect('/'); // Redirect wherever you want after logout
+    })->name('logout');
+
     Volt::route('verify-email', 'pages.auth.verify-email')
         ->name('verification.notice');
 

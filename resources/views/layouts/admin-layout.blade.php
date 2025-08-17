@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,100..700;1,100..700&family=playfair:ital,wght@0,400..700;1,400..700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap"
         rel="stylesheet">
 
     <!-- Scripts -->
@@ -31,10 +31,10 @@
 </head>
 
 @php
-    $sections = require resource_path('views/items/sidebar-items.php');
+    $sections = require resource_path('views/items/admin-sidebar-items.php');
 @endphp
 
-<body x-data="{ sidebarOpen: false }" class="flex h-screen bg-accent font-josefin">
+<body x-data="{ sidebarOpen: false }" class="flex h-screen bg-accent font-inter">
     <x-side-bar :sections="$sections" />
     <div class="flex-1 flex flex-col gap-1.5 mx-2.5 overflow-hidden">
         <header class="bg-light border-b px-5 py-3.5 flex items-center gap-2.5">

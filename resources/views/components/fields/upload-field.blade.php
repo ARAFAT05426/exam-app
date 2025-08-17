@@ -35,7 +35,7 @@
 }" class="flex flex-col gap-1.5 w-full {{ $class }}">
 
     @if ($label)
-        <label for="{{ $inputId }}" class="font-medium tracking-wide text-sm lg:text-base">
+        <label for="{{ $inputId }}" class="font-medium tracking-wide text-base lg:text-lg">
             {{ $label }}
             @if ($required)
                 <span class="text-red-500">*</span>
@@ -47,7 +47,7 @@
         {{ $required ? 'required' : '' }} {{ $accept ? "accept={$accept}" : '' }} {{ $multiple ? 'multiple' : '' }}
         {!! $bind !!} x-ref="fileInput" x-on:change="update($event)"
         class="w-full text-sm bg-transparent border-0.25 rounded-xs focus:outline-none focus:ring-0
-               file:mr-3.5 file:px-3.5 file:py-2.5 file:rounded-xs file:border-0
+               file:mr-3.5 file:px-3.5 file:py-3.5 file:rounded-xs file:border-0
                file:bg-primary file:text-white file:font-semibold file:transition file:duration-150 file:ease-in-out
                file:hover:bg-primary file:focus:outline-none cursor-pointer {{ $borderClass }}" />
 

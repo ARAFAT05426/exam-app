@@ -22,7 +22,7 @@
 
 <div class="flex flex-col gap-1.5 w-full {{ $class }}">
     @if ($label)
-        <label for="{{ $inputId }}" class="font-medium tracking-wide text-sm lg:text-base">
+        <label for="{{ $inputId }}" class="font-medium tracking-wide text-base lg:text-lg">
             {{ $label }}
             @if ($required)
                 <span class="text-red-500">*</span>
@@ -33,7 +33,7 @@
     <input id="{{ $inputId }}" name="{{ $name }}" type="{{ $type }}" placeholder="{{ $placeholder }}"
         {{ $required ? 'required' : '' }} {{ $autofocus ? 'autofocus' : '' }}
         {{ $autocomplete ? "autocomplete={$autocomplete}" : '' }} {!! $bind !!}
-        class="w-full px-3.5 py-2.5 text-sm bg-transparent border rounded-xs outline-none focus:ring-0 focus:border-primary {{ $borderClass }}" />
+        class="w-full px-5 py-3.5 text-sm bg-transparent border rounded-xs outline-none focus:ring-0 focus:border-primary {{ $borderClass }}" />
 
     @if ($error)
         <p class="text-xs text-red-500 mt-1">{{ $error }}</p>

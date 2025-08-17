@@ -42,7 +42,7 @@ new class extends Component {
                             {!! $feature['icon'] !!}
                         </div>
                         <div class="px-5 space-y-1.5">
-                            <h3 class="h5 font-playfair">
+                            <h3 class="h5 font-Open_Sans">
                                 {{ $feature['title'] }}
                             </h3>
                             <p class="des">

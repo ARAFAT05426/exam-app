@@ -56,7 +56,7 @@
                                 'id' => 'store_pickup',
                                 'name' => 'Cash On Store Pickup',
                                 'description' => 'Pay with cash upon collecting product from our store.',
-                                'image' => '/images/store-pickup.png',
+                                'image' => '/images/cash-pick-up.png',
                             ],
                             [
                                 'id' => 'sslcommerz',
@@ -81,8 +81,7 @@
                                 'id' => 'cod',
                                 'name' => 'Cash On Delivery',
                                 'description' => 'Pay with cash upon product delivery.',
-                                'image' =>
-                                    'https://images.vexels.com/media/users/3/199964/isolated/preview/ae782cab8ae7e722febb5869c09574cc-happy-delivery-boy-character.png',
+                                'image' => '/images/cash-on-delivary.png',
                             ],
                         ];
                     @endphp
@@ -108,7 +107,7 @@
                                         @endif
 
                                         <div class="space-y-2">
-                                            <h4 class="h7 font-playfair">{{ $method['name'] }}</h4>
+                                            <h4 class="h7 font-Open_Sans">{{ $method['name'] }}</h4>
                                             <span class="des">{{ $method['description'] }}</span>
                                         </div>
                                     </div>
@@ -158,10 +157,10 @@
                     <div class="grid gap-4 justify-items-center">
                         <x-icons.bag class="size-20 text-gray-300" />
                         <div class="space-y-2">
-                            <h3 class="h5 text-gray-900">Your cart is empty</h3>
-                            <p class="text-gray-600">Looks like you haven't added any items to your cart yet.</p>
+                            <h3 class="h5">Your cart is empty</h3>
+                            <p class="des">Looks like you haven't added any items to your cart yet.</p>
                         </div>
-                        <a href="{{ route('home') }}" class="px-6 py-3 btn-primary mt-2">
+                        <a href="{{ route('products.index') }}" class="px-6 py-3 btn-primary mt-2">
                             Continue Shopping
                         </a>
                     </div>

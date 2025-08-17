@@ -29,7 +29,7 @@
     }
 }" x-init="colorValue = '{{ old($name, $value) }}'">
     @if ($label)
-        <label for="{{ $inputId }}" class="font-medium tracking-wide text-sm lg:text-base">
+        <label for="{{ $inputId }}" class="font-medium tracking-wide text-base lg:text-lg">
             {{ $label }}
             @if ($required)
                 <span class="text-red-500">*</span>
@@ -52,7 +52,7 @@
         @if ($withInput)
             <input id="{{ $textInputId }}" type="text" x-model="colorValue"
                 @input.debounce.300ms="updateColor($event.target.value)" placeholder="#RRGGBB"
-                class="flex-1 text-sm bg-transparent border rounded-xs px-3.5 py-2.5 outline-none focus:ring-0 focus:border-primary
+                class="flex-1 text-sm bg-transparent border rounded-xs px-5 py-3.5 outline-none focus:ring-0 focus:border-primary
                     {{ $error ? 'border-red-500 text-red-500' : 'border-[hsl(240_5.9%_90%)]' }}" />
         @endif
     </div>

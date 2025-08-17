@@ -19,19 +19,16 @@ new #[Layout('layouts.guest')] class extends Component {
 
         Session::regenerate();
 
-        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+        $this->redirectIntended(default: route('dashboard.index', absolute: false), navigate: true);
     }
 };
 ?>
 
 <main>
-    <x-breadcrumb :title="'Login'" :items="[['label' => 'Home', 'url' => route('home')], ['label' => 'Sign In']]" />
-    <section class="py-8 md:py-12 xl:py-16">
+    <x-common.breadcrumb :title="'Login'" :items="[['label' => 'Home', 'url' => route('home')], ['label' => 'Sign In']]" />
+    <section class="bg-gray-50 py-8 md:py-12 xl:py-16">
         <div class="container flex-center">
-            <form class="w-full max-w-md p-8 space-y-3.5 border-0.25" wire:submit="login">
-                <!-- Session Status -->
-                <x-auth-session-status :status="session('status')" />
-
+            <form class="bg-light w-full max-w-lg p-8 md:p-12 lg:p-14 space-y-3.5 border-0.25" wire:submit="login">
                 <!-- Email Address -->
                 <x-fields.text-field model="form.email" type="email" name="email" label="{{ __('Email') }}"
                     placeholder="{{ __('Enter your email') }}" required autofocus autocomplete="username"

@@ -25,7 +25,7 @@
             @if (!empty($section['title']))
                 <div class="flex-center text-muted-foreground">
                     <hr class="w-full border-dashed">
-                    <span class="h7 font-playfair px-1.5 whitespace-nowrap">{{ $section['title'] }}</span>
+                    <span class="h7 font-Open_Sans px-1.5 whitespace-nowrap">{{ $section['title'] }}</span>
                     <hr class="w-full border-dashed">
                 </div>
             @endif

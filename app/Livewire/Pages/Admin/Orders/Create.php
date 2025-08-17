@@ -5,6 +5,7 @@ namespace App\Livewire\Pages\Admin\Orders;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\Product;
+use App\Services\OrderService;
 use Illuminate\Support\Facades\Log;
 use Livewire\Component;
 use Illuminate\Validation\Rule;
@@ -38,6 +39,10 @@ class Create extends Component
     public string $payment_status = 'unpaid';
     public ?string $tracking_number = null;
 
+    // Additional fields for OrderService
+    public ?string $coupon_code = null;
+    public ?array $payment_details = null;
+
     public array $users = [];
     public array $products = [];
 
@@ -67,13 +72,14 @@ class Create extends Component
             'payment_method' => ['nullable', 'string', 'max:50'],
             'payment_status' => ['required', Rule::in(['unpaid', 'paid', 'partial', 'refunded'])],
             'tracking_number' => ['nullable', 'string', 'max:255'],
+            'coupon_code' => ['nullable', 'string', 'max:50'],
         ];
     }
 
     public function mount()
     {
         $this->users = User::select('id', 'name', 'email')->get()->toArray();
-        $this->products = Product::active()->select('id', 'name', 'price')->get()->toArray();
+        $this->products = Product::active()->inStock()->select('id', 'name', 'price')->get()->toArray();
         $this->addItem();
     }
 
@@ -134,21 +140,32 @@ class Create extends Component
 
     public function save()
     {
-        $validated = [];
-
         try {
             $validated = $this->validate();
 
-            // Convert items array to JSON
-            $validated['items'] = json_encode($this->items);
+            // Prepare data for OrderService
+            $orderData = [
+                'customer_name' => $validated['customer_name'],
+                'customer_email' => $validated['customer_email'],
+                'customer_phone' => $validated['customer_phone'],
+                'shipping_address' => $validated['shipping_address'],
+                'shipping_city' => $validated['shipping_city'],
+                'shipping_state' => $validated['shipping_state'],
+                'shipping_postcode' => $validated['shipping_postcode'],
+                'shipping_country' => $validated['shipping_country'],
+                'subtotal' => $validated['subtotal'],
+                'discount' => $validated['discount'] ?? 0,
+                'shipping_cost' => $validated['shipping_cost'] ?? 0,
+                'tax' => $validated['tax'] ?? 0,
+                'total' => $validated['total'],
+                'coupon_code' => $this->coupon_code,
+                'payment_method' => $validated['payment_method'],
+                'payment_details' => $this->payment_details,
+            ];
 
-            // Set default values
-            $validated['discount'] = $validated['discount'] ?? 0;
-            $validated['shipping_cost'] = $validated['shipping_cost'] ?? 0;
-            $validated['tax'] = $validated['tax'] ?? 0;
-            $validated['payment_details'] = null;
-
-            Order::create($validated);
+            // Use OrderService to create the order
+            $orderService = new OrderService();
+            $orderService->create($orderData, $this->items);
 
             session()->flash('success', 'Order created successfully!');
             return redirect()->route('admin.orders.index');

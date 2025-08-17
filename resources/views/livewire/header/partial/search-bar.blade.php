@@ -66,23 +66,25 @@ new class extends Component {
     }
 }; ?>
 
-<div class="relative w-full max-w-screen-sm z-5">
+<div class="relative w-full max-w-screen-md z-5">
     <!-- Search Input -->
-    <form wire:submit.prevent="search" class="flex items-center border-0.25 rounded-xs relative">
+    <form wire:submit.prevent="search" class="bg-light text-dark flex items-center border-0.25 rounded-lg relative">
         <input wire:model.live.debounce.300ms="search" wire:focus="searchProducts" type="text" name="search"
             placeholder="Search for product..." autocomplete="off"
-            class="w-full pl-5 py-1.5 md:py-2 text-sm md:text-base bg-transparent outline-none border-none focus:ring-0" />
+            class="w-full pl-5 md:pl-8 py-3 md:py-4 text-sm md:text-base bg-transparent outline-none border-none focus:ring-0" />
 
         @if ($search)
-            <button type="button" wire:click="clear" class="px-2.5 hover:text-primary" aria-label="Clear search">
+            <button type="button" wire:click="clear" class="px-0.5 hover:text-primary" aria-label="Clear search">
                 <svg class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
         @endif
 
-        <button type="submit" class="px-2.5 border-l-0.25 hover:text-primary" aria-label="Search">
-            <svg class="w-8 h-5 -ml-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <button type="submit" class="px-1.5 md:px-3.5 border-l-0.25 text-dark/75 hover:text-primary"
+            aria-label="Search">
+            <svg class="w-6 md:w-8 h-4 md:h-5 lg:h-7 -ml-1" fill="none" stroke="currentColor" stroke-width="1.5"
+                viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round"
                     d="M21 21l-4.35-4.35m1.68-5.4a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
@@ -91,12 +93,12 @@ new class extends Component {
 
     <!-- Dropdown Results -->
     @if ($open)
-        <div class="absolute top-full left-0 right-0 mt-1.5 bg-light max-h-80 border-0.25 rounded-xs overflow-y-auto"
+        <div class="absolute top-full left-0 right-0 mt-1.5 bg-light text-dark max-h-80 border-0.25 rounded overflow-y-auto"
             wire:click.outside="close">
             @if ($results->count())
                 @foreach ($results as $product)
                     <div wire:click="select({{ $product->id }})"
-                        class="flex items-center px-3.5 py-2.5 hover:bg-gray-50 cursor-pointer border-b-0.25 last:border-0">
+                        class="flex items-center px-5 py-3.5 hover:bg-gray-50 cursor-pointer border-b-0.25 last:border-0">
                         <!-- Product Image -->
                         <div
                             class="w-10 md:w-14 h-8 md:h-12 mr-2.5 border-0.25 rounded-sm overflow-hidden flex-shrink-0">
@@ -118,10 +120,11 @@ new class extends Component {
                         <div class="flex-1 min-w-0">
                             <h4 class="h8 capitalize line-clamp-1">{{ Str::limit($product->name, 25) }}</h4>
                             <div class="flex mt-0.5 gap-2.5">
-                                <span class="text-sm font-semibold">${{ number_format($product->price, 2) }}</span>
+                                <span
+                                    class="text-xs md:text-sm font-semibold">${{ number_format($product->price, 2) }}</span>
                                 @if ($product->discount > 0)
                                     <span
-                                        class="text-xs line-through opacity-75">${{ number_format($product->price + $product->discount, 2) }}</span>
+                                        class="text-xsm md:text-xs line-through opacity-75">${{ number_format($product->price + $product->discount, 2) }}</span>
                                 @endif
                             </div>
                         </div>

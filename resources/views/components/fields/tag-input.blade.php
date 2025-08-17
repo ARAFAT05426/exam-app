@@ -19,7 +19,7 @@
 
 <div class="w-full flex flex-col gap-2.5 {{ $class }}">
     @if ($label)
-        <label for="{{ $inputId }}" class="font-medium tracking-wide text-sm lg:text-base">
+        <label for="{{ $inputId }}" class="font-medium tracking-wide text-base lg:text-lg">
             {{ $label }}
             @if ($required)
                 <span class="text-red-500">*</span>

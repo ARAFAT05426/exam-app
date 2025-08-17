@@ -25,7 +25,7 @@ new class extends Component {
         $this->min_purchase = $coupon->min_purchase;
         $this->usage_limit = $coupon->usage_limit;
         $this->status = $coupon->status;
-        $this->expires_at = $coupon->expires_at->toDateString();
+        $this->expires_at = optional($coupon->expires_at)->toDateString();
     }
 
     protected function rules(): array
@@ -89,7 +89,7 @@ new class extends Component {
     <form wire:submit.prevent="update">
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Edit Coupon</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Edit Coupon</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">

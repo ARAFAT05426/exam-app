@@ -1,32 +1,28 @@
 <?php
 
-use App\Models\Review;
+use App\Models\Coupon;
 use Livewire\Volt\Component;
 use Illuminate\Validation\Rule;
 
 new class extends Component {
-    public ?int $user_id = null;
-    public int $product_id;
-    public string $first_name = '';
-    public string $last_name = '';
-    public string $email = '';
-    public int $rating = 0;
-    public string $comment = '';
-    public string $status = 'pending';
-    public ?string $ip_address = null;
+    public string $code = '';
+    public string $type = 'fixed';
+    public string $value = '';
+    public ?string $min_purchase = null;
+    public ?int $usage_limit = null;
+    public string $status = 'active';
+    public ?string $expires_at = null;
 
     protected function rules(): array
     {
         return [
-            'user_id' => ['nullable', 'exists:users,id'],
-            'product_id' => ['required', 'exists:products,id'],
-            'first_name' => ['nullable', 'string', 'max:100'],
-            'last_name' => ['nullable', 'string', 'max:100'],
-            'email' => ['nullable', 'email', 'max:150'],
-            'rating' => ['required', 'integer', 'between:1,5'],
-            'comment' => ['required', 'string'],
-            'status' => ['required', Rule::in(['pending', 'approved', 'rejected'])],
-            'ip_address' => ['nullable', 'string', 'max:45'],
+            'code' => ['required', 'string', 'max:50', 'unique:coupons,code'],
+            'type' => ['required', Rule::in(['fixed', 'percentage'])],
+            'value' => ['required', 'numeric', 'min:0'],
+            'min_purchase' => ['nullable', 'numeric', 'min:0'],
+            'usage_limit' => ['nullable', 'integer', 'min:1'],
+            'status' => ['required', Rule::in(['active', 'inactive'])],
+            'expires_at' => ['nullable', 'date'],
         ];
     }
 
@@ -35,10 +31,10 @@ new class extends Component {
         try {
             $validated = $this->validate();
 
-            Review::create($validated);
+            Coupon::create($validated);
 
-            session()->flash('success', 'Review created successfully!');
-            redirect()->route('admin.reviews.index');
+            session()->flash('success', 'Coupon created successfully!');
+            redirect()->route('admin.coupons.index');
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->dispatch('alert', [
                 'type' => 'warning',
@@ -46,7 +42,7 @@ new class extends Component {
             ]);
             throw $e;
         } catch (\Throwable $e) {
-            \Log::error('Review creation failed', [
+            \Log::error('Coupon creation failed', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -56,7 +52,8 @@ new class extends Component {
             ]);
         }
     }
-}; ?>
+};
+?>
 
 <section>
     @foreach (['success', 'error', 'info', 'warning'] as $msg)
@@ -68,42 +65,50 @@ new class extends Component {
     <form wire:submit.prevent="save">
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Create New Review</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Create New Coupon</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
 
-                <x-fields.select-field name="user_id" label="User" model="user_id" :options="$users ?? []" :error="$errors->first('user_id')"
-                    placeholder="Select user (optional)" />
+                {{-- Code --}}
+                <x-fields.text-field name="code" label="Coupon Code" model="code" :required="true"
+                    :error="$errors->first('code')" />
 
-                <x-fields.select-field name="product_id" label="Product" model="product_id" :options="$products ?? []"
-                    :required="true" :error="$errors->first('product_id')" />
-
-                <x-fields.text-field name="first_name" label="First Name" model="first_name" :error="$errors->first('first_name')" />
-
-                <x-fields.text-field name="last_name" label="Last Name" model="last_name" :error="$errors->first('last_name')" />
-
-                <x-fields.text-field name="email" label="Email" model="email" :error="$errors->first('email')" />
-
-                <x-fields.numeric-field name="rating" label="Rating (1-5)" min="1" max="5" model="rating"
-                    :required="true" :error="$errors->first('rating')" />
-
-                <x-fields.text-area-field name="comment" label="Comment" model="comment" :required="true"
-                    :error="$errors->first('comment')" />
-
-                <x-fields.select-field name="status" label="Status" model="status" :options="[
-                    ['value' => 'pending', 'label' => 'Pending'],
-                    ['value' => 'approved', 'label' => 'Approved'],
-                    ['value' => 'rejected', 'label' => 'Rejected'],
+                {{-- Type --}}
+                <x-fields.select-field name="type" label="Discount Type" model="type" :options="[
+                    ['value' => 'fixed', 'label' => 'Fixed'],
+                    ['value' => 'percentage', 'label' => 'Percentage'],
                 ]"
-                    :required="true" :error="$errors->first('status')" />
+                    :required="true" :error="$errors->first('type')" />
 
-                <x-fields.text-field name="ip_address" label="IP Address" model="ip_address" :error="$errors->first('ip_address')" />
+                {{-- Value --}}
+                <x-fields.numeric-field name="value" label="Discount Value" model="value" :required="true"
+                    min="0" step="0.01" :error="$errors->first('value')" />
+
+                {{-- Min Purchase --}}
+                <x-fields.numeric-field name="min_purchase" label="Minimum Purchase (optional)" model="min_purchase"
+                    min="0" step="0.01" :error="$errors->first('min_purchase')" />
+
+                {{-- Usage Limit --}}
+                <x-fields.numeric-field name="usage_limit" label="Usage Limit (optional)" model="usage_limit"
+                    min="1" :error="$errors->first('usage_limit')" />
+
+                {{-- Expiry --}}
+                <x-fields.text-field name="expires_at" label="Expiry Date (YYYY-MM-DD HH:MM)" model="expires_at"
+                    :error="$errors->first('expires_at')" />
+
+                {{-- Status --}}
+                <x-fields.select-field class="md:col-span-2" name="status" label="Status" model="status"
+                    :options="[
+                        ['value' => 'active', 'label' => 'Active'],
+                        ['value' => 'inactive', 'label' => 'Inactive'],
+                    ]" :required="true" :error="$errors->first('status')" />
             </div>
         </x-common.widget>
 
         <button type="submit" class="w-full btn-primary px-5 py-2.5">
-            Create Review
+            Create Coupon
         </button>
     </form>
+
 </section>

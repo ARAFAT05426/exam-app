@@ -2,7 +2,7 @@
     <form wire:submit.prevent="save" enctype="multipart/form-data">
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Product Info</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Product Info</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -21,9 +21,15 @@
                     :error="$errors->first('product_brand_id')" change="loadSeries" />
 
                 @if (!empty($available_series))
-                    <x-fields.select-field name="series" label="Series" model="series" :options="collect($available_series)->map(fn($s) => ['value' => $s, 'label' => $s])->toArray()"
-                        placeholder="Select Series" :error="$errors->first('series')"
-                        wire:key="series-select-{{ count($available_series) }}" />
+                    <x-fields.select-field name="series" label="Series" model="series" :value="$series"
+                        :options="collect($available_series)
+                            ->map(
+                                fn($s) => [
+                                    'value' => Str::of($s)->lower()->replace(' ', ''), // lowercase + no spaces
+                                    'label' => $s, // keep original label
+                                ],
+                            )
+                            ->toArray()" placeholder="Select Series" :error="$errors->first('series')" />
                 @else
                     <x-fields.text-field name="series" label="Series" model="series"
                         placeholder="Enter series (optional)" :error="$errors->first('series')" wire:key="series-text" />
@@ -52,7 +58,7 @@
 
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Pricing & Inventory</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Pricing & Inventory</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -86,7 +92,7 @@
 
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Dimensions (optional)</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Dimensions (optional)</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -106,7 +112,7 @@
 
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Product Attributes</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Product Attributes</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -149,7 +155,7 @@
 
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">SEO</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">SEO</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">

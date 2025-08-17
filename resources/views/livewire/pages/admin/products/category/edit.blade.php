@@ -41,7 +41,7 @@ new class extends Component {
         return [
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('product_categories', 'slug')->ignore($this->category->id)],
-            'image' => ['nullable', 'image', 'max:2048'],
+            'image' => ['nullable', 'image', 'max:3584'],
             'description' => ['nullable', 'string'],
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string'],
@@ -102,7 +102,7 @@ new class extends Component {
         {{-- Basic Info --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Category Info</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Category Info</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -129,7 +129,7 @@ new class extends Component {
         {{-- SEO & Settings --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">SEO & Status</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">SEO & Status</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">

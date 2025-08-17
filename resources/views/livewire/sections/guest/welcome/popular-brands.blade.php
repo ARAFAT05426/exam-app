@@ -29,7 +29,7 @@ new class extends Component {
                         @foreach ($brands as $brand)
                             <div class="flex-shrink-0 px-2.5" :style="`width: ${width}px`">
                                 <a href="{{ route('products.index', ['brand' => $brand->id]) }}"
-                                    class="h-full flex-center aspect-3/2 pointer-events-none"
+                                    class="h-full flex-center p-1.5 aspect-4/3 pointer-events-none"
                                     :class="{ 'pointer-events-auto': !isDragging }">
                                     @if ($brand['logo'])
                                         <img src="{{ Storage::url($brand['logo']) }}" alt="{{ $brand['name'] }}"

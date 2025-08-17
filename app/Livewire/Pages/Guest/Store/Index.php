@@ -20,6 +20,7 @@ class Index extends Component
     public string $search = '';
     public ?float $minPrice = null;
     public ?float $maxPrice = null;
+    public ?string $series = null; // <-- new property
 
     public int $perPage = 6;
     public bool $isLoaded = false;
@@ -27,6 +28,7 @@ class Index extends Component
     protected $queryString = [
         'category' => ['except' => null],
         'brand' => ['except' => null],
+        'series' => ['except' => null], // <-- new query string
         'search' => ['except' => ''],
         'minPrice' => ['except' => null],
         'maxPrice' => ['except' => null],
@@ -48,6 +50,7 @@ class Index extends Component
         // Normalize empty string query params to null or default values
         $this->category = $this->category === '' ? null : $this->category;
         $this->brand = $this->brand === '' ? null : $this->brand;
+        $this->series = $this->series === '' ? null : $this->series;
         $this->minPrice = $this->minPrice === '' ? null : $this->minPrice;
         $this->maxPrice = $this->maxPrice === '' ? null : $this->maxPrice;
         $this->search = $this->search === null ? '' : $this->search;
@@ -55,14 +58,14 @@ class Index extends Component
 
     public function updated($property): void
     {
-        if (in_array($property, ['category', 'brand', 'search', 'minPrice', 'maxPrice'])) {
+        if (in_array($property, ['category', 'brand', 'series', 'search', 'minPrice', 'maxPrice'])) {
             $this->resetPage();
         }
     }
 
     public function resetFilters(): void
     {
-        $this->reset(['category', 'brand', 'search', 'minPrice', 'maxPrice']);
+        $this->reset(['category', 'brand', 'series', 'search', 'minPrice', 'maxPrice']);
     }
 
     public function loadCategories(): void
@@ -90,6 +93,9 @@ class Index extends Component
                 'name' => $brand->name,
                 'product_count' => $brand->products_count,
                 'logo' => $brand->logo_url,
+                'series' => collect(explode(',', $brand->series ?? []))
+                    ->map(fn($s) => strtolower(str_replace(' ', '', $s)))
+                    ->toArray(),
             ])
             ->toArray();
     }
@@ -104,6 +110,11 @@ class Index extends Component
         $this->brand = $this->brand === $id ? null : $id;
     }
 
+    public function toggleSeries(?string $series): void
+    {
+        $this->series = $this->series === $series ? null : $series;
+    }
+
     public function getProducts()
     {
         if (!$this->isLoaded) {
@@ -113,6 +124,10 @@ class Index extends Component
         return Product::active()
             ->when($this->category, fn($q) => $q->where('product_category_id', $this->category))
             ->when($this->brand, fn($q) => $q->where('product_brand_id', $this->brand))
+            ->when($this->series, fn($q) => $q->whereRaw(
+                "REPLACE(LOWER(series), ' ', '') = ?",
+                [$this->series]
+            ))
             ->when($this->search, fn($q) => $q->where('name', 'like', "%{$this->search}%"))
             ->when(is_numeric($this->minPrice), fn($q) => $q->where('price', '>=', $this->minPrice))
             ->when(is_numeric($this->maxPrice), fn($q) => $q->where('price', '<=', $this->maxPrice))

@@ -65,7 +65,7 @@
 
 <x-guest-layout :meta="$meta">
     {{-- Breadcrumb --}}
-    <x-breadcrumb :title="'Product Details'" :items="$items" />
+    <x-common.breadcrumb :title="'Product Details'" :items="$items" />
 
     {{-- Schema.org markup --}}
     <script type="application/ld+json">

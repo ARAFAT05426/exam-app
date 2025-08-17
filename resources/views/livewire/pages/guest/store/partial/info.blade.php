@@ -44,7 +44,7 @@ new class extends Component {
 
 <div class="space-y-5">
     <div class="space-y-1.5">
-        <h1 class="h4 font-playfair capitalize">
+        <h1 class="h4 font-Open_Sans capitalize">
             {{ $product->name }}
         </h1>
 
@@ -116,7 +116,7 @@ new class extends Component {
     </div>
 
     <!-- Add to Cart -->
-    <livewire:add-to-cart class="w-full md:w-3/5 flex items-center gap-2.5" :product="$product" />
+    <livewire:add-to-cart class="w-full flex items-center gap-2.5" :product="$product" />
 
     <div class="space-y-2.5 pt-1.5">
         @foreach ($this->features as $feature)
