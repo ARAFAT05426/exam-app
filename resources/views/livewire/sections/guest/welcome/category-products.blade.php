@@ -37,7 +37,7 @@ $select = action(function ($id) {
 
 <section class="py-8 md:py-12 xl:py-16">
     <div class="container space-y-8">
-        <x-sections.section-header title="Exclusive Products"
+        <x-sections.section-header title="Get Yout Category"
             actionItem="
                 <a href='/products' class='inline-flex items-center gap-1.5 text-sm md:text-base font-medium hover:text-primary transition-colors'>
                     Explore more
@@ -48,7 +48,7 @@ $select = action(function ($id) {
                 </a>" />
 
         {{-- Category Tabs --}}
-        <div class="pb-1.5 flex flex-wrap gap-2 md:gap-3.5 border-b-0.25">
+        <div class="pb-0.5 md:pb-1.5 flex flex-wrap gap-2 md:gap-3.5 border-b-0.25">
             @foreach ($this->categories as $category)
                 <button wire:click="select({{ $category->id }})" @class([
                     'text-sm md:text-base font-semibold px-1.5 py-0.5 transition-all relative',

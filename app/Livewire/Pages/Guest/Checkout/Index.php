@@ -76,8 +76,8 @@ class Index extends Component
 
             $cartService->clear();
 
-            $this->redirect(route('checkout.success', ['order' => $order->id]));
             session()->flash('checkout_message', 'Order placed successfully!');
+            $this->redirect(route('checkout.success', ['order' => $order->id]));
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->dispatch('alert', [
                 'type' => 'warning',

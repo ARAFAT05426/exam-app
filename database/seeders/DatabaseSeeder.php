@@ -24,9 +24,10 @@ class DatabaseSeeder extends Seeder
     {
         // Create a default test user
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => 'Pa$$w0rd!'
+            'name' => 'Admin',
+            'email' => 'admin@admin.com',
+            'password' => 'Pa$$w0rd!',
+            'role' => 'admin'
         ]);
 
         SiteSetting::factory()->create();

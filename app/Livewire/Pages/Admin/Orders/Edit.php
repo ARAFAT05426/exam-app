@@ -189,7 +189,7 @@ class Edit extends Component
         $this->shipping_country = $this->order->shipping_country;
 
         // Order details
-        $this->items = $this->order->items ?? [];
+        $this->items = $this->order->items ? json_decode($this->order->items, true) : [];
         $this->subtotal = $this->order->subtotal;
         $this->discount = $this->order->discount;
         $this->shipping_cost = $this->order->shipping_cost;

@@ -4,7 +4,10 @@ use App\Models\SiteSetting;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 
 new class extends Component {
     use WithFileUploads;
@@ -25,8 +28,9 @@ new class extends Component {
     public ?string $instagram_url = null;
     public ?string $youtube_url = null;
 
-    public $logo_path = null;
-    public $favicon_path = null;
+    // Remove initial null values for file uploads
+    public $logo_path;
+    public $favicon_path;
     public ?string $existing_logo = null;
     public ?string $existing_favicon = null;
 
@@ -56,26 +60,26 @@ new class extends Component {
     {
         return [
             'site_name' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email'],
-            'phone' => ['required', 'string', 'regex:/^[\+0-9\s\-\(\)]{7,}$/'],
-            'customer_care_phone' => ['nullable', 'string', 'regex:/^[\+0-9\s\-\(\)]{7,}$/'],
-            'hotline_number' => ['nullable', 'string', 'regex:/^[\+0-9\s\-\(\)]{7,}$/'],
-            'whatsapp_number' => ['nullable', 'string', 'regex:/^[\+0-9\s\-\(\)]{7,}$/'],
-            'address' => ['required', 'string'],
-            'working_hours' => ['nullable', 'string'],
-            'facebook_url' => ['nullable', 'url'],
-            'twitter_url' => ['nullable', 'url'],
-            'instagram_url' => ['nullable', 'url'],
-            'youtube_url' => ['nullable', 'url'],
-            'logo_path' => ['nullable', 'image', 'max:3584'],
-            'favicon_path' => ['nullable', 'file', 'mimes:ico,png,svg', 'max:512'],
+            'description' => ['required', 'string', 'max:1000'], // Increased limit
+            'email' => ['required', 'email', 'max:255'],
+            'phone' => ['required', 'string', 'min:6', 'max:20'],
+            'customer_care_phone' => ['nullable', 'string', 'min:6', 'max:20'],
+            'hotline_number' => ['nullable', 'string', 'min:6', 'max:20'],
+            'whatsapp_number' => ['nullable', 'string', 'min:6', 'max:20'],
+            'address' => ['required', 'string', 'max:500'],
+            'working_hours' => ['nullable', 'string', 'max:255'],
+            'facebook_url' => ['nullable', 'url', 'max:255'],
+            'twitter_url' => ['nullable', 'url', 'max:255'],
+            'instagram_url' => ['nullable', 'url', 'max:255'],
+            'youtube_url' => ['nullable', 'url', 'max:255'],
+            'logo_path' => ['nullable', 'image', 'max:3584'], // 3.5MB
+            'favicon_path' => ['nullable', 'file', 'mimes:ico,png,svg', 'max:512'], // 512KB
         ];
     }
 
     public function update()
     {
-        $validated = [];
+        $uploadedFiles = [];
 
         try {
             $validated = $this->validate();
@@ -83,53 +87,155 @@ new class extends Component {
             // Handle logo upload
             if ($this->logo_path instanceof UploadedFile) {
                 // Delete old logo if exists
-                if ($this->siteSetting->logo_path && Storage::disk('public')->exists($this->siteSetting->logo_path)) {
+                if ($this->siteSetting->logo_path || Storage::disk('public')->exists($this->siteSetting->logo_path)) {
                     Storage::disk('public')->delete($this->siteSetting->logo_path);
                 }
                 $validated['logo_path'] = $this->logo_path->store('logos', 'public');
+                $uploadedFiles[] = $validated['logo_path'];
             } else {
-                // Prevent overwriting logo with null if no new upload
                 unset($validated['logo_path']);
             }
 
             // Handle favicon upload
             if ($this->favicon_path instanceof UploadedFile) {
                 // Delete old favicon if exists
-                if ($this->siteSetting->favicon_path && Storage::disk('public')->exists($this->siteSetting->favicon_path)) {
+                if ($this->siteSetting->favicon_path || Storage::disk('public')->exists($this->siteSetting->favicon_path)) {
                     Storage::disk('public')->delete($this->siteSetting->favicon_path);
                 }
                 $validated['favicon_path'] = $this->favicon_path->store('favicons', 'public');
+                $uploadedFiles[] = $validated['favicon_path'];
             } else {
-                // Prevent overwriting favicon with null if no new upload
                 unset($validated['favicon_path']);
             }
 
+            <?php
+
+// Handle logo upload
+if ($this->logo_path instanceof UploadedFile) {
+    // Delete old logo if exists
+    if ($this->siteSetting->logo_path && Storage::disk('public')->exists($this->siteSetting->logo_path)) {
+        Storage::disk('public')->delete($this->siteSetting->logo_path);
+    }
+
+    // Store the file and get the path
+    $logoPath = $this->logo_path->store('logos', 'public');
+    $validated['logo_path'] = $logoPath;
+    $uploadedFiles[] = $logoPath;
+
+    // The file will be accessible via /storage/logos/filename.ext
+    // due to your .htaccess rule: RewriteRule ^storage/(.*)$ public/storage/$1 [L]
+
+} else {
+    unset($validated['logo_path']);
+}
+
+// Handle favicon upload
+if ($this->favicon_path instanceof UploadedFile) {
+    // Delete old favicon if exists
+    if ($this->siteSetting->favicon_path && Storage::disk('public')->exists($this->siteSetting->favicon_path)) {
+        Storage::disk('public')->delete($this->siteSetting->favicon_path);
+    }
+
+    // Store the file and get the path
+    $faviconPath = $this->favicon_path->store('favicons', 'public');
+    $validated['favicon_path'] = $faviconPath;
+    $uploadedFiles[] = $faviconPath;
+
+    // The file will be accessible via /storage/favicons/filename.ext
+    // due to your .htaccess rule: RewriteRule ^storage/(.*)$ public/storage/$1 [L]
+
+} else {
+    unset($validated['favicon_path']);
+}
+
+// Helper method to get the public URL for images
+// This works with your .htaccess redirect rule
+public function getImageUrl($storagePath)
+{
+    if (!$storagePath) {
+        return null;
+    }
+
+    // Your .htaccess redirects /storage/* to /public/storage/*
+    // So we can use /storage/ prefix for public URLs
+    return url('/storage/' . $storagePath);
+}
+
+// Usage examples:
+// Logo URL: $this->getImageUrl($siteSetting->logo_path)
+// Output: https://yourdomain.com/storage/logos/filename.jpg
+// This gets redirected to: public/storage/logos/filename.jpg by .htaccess
+
+// Favicon URL: $this->getImageUrl($siteSetting->favicon_path)
+// Output: https://yourdomain.com/storage/favicons/filename.ico
+// This gets redirected to: public/storage/favicons/filename.ico by .htaccess
+
+            // Update the model
             $this->siteSetting->update($validated);
 
-            // Update cache
-            \Cache::forget('site_settings');
-            \Cache::rememberForever('site_settings', function () {
-                return SiteSetting::firstOrCreate();
+            // Refresh the model to get updated data
+            $this->siteSetting->refresh();
+
+            // Update existing file paths for display
+            if (isset($validated['logo_path'])) {
+                $this->existing_logo = $validated['logo_path'];
+            }
+            if (isset($validated['favicon_path'])) {
+                $this->existing_favicon = $validated['favicon_path'];
+            }
+
+            // Update cache with fresh data
+            Cache::forget('site_settings');
+            Cache::rememberForever('site_settings', function () {
+                return $this->siteSetting->fresh();
             });
 
+            // Reset file upload properties
+            $this->reset(['logo_path', 'favicon_path']);
+
             session()->flash('success', 'Site settings updated successfully!');
+
             return redirect()->route('settings.edit');
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
+            // Clean up any uploaded files on validation failure
+            foreach ($uploadedFiles as $file) {
+                if (Storage::disk('public')->exists($file)) {
+                    Storage::disk('public')->delete($file);
+                }
+            }
+
             $this->dispatch('alert', [
                 'type' => 'warning',
                 'message' => 'Please fix the validation errors and try again.',
             ]);
+
             throw $e;
-        } catch (\Throwable $e) {
-            // Delete uploaded files if they exist and an error occurs
-            if (!empty($validated['logo_path'] ?? null)) {
-                Storage::disk('public')->delete($validated['logo_path']);
-            }
-            if (!empty($validated['favicon_path'] ?? null)) {
-                Storage::disk('public')->delete($validated['favicon_path']);
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Clean up uploaded files
+            foreach ($uploadedFiles as $file) {
+                if (Storage::disk('public')->exists($file)) {
+                    Storage::disk('public')->delete($file);
+                }
             }
 
-            \Log::error('Site settings update failed', [
+            Log::error('Database error while updating site settings', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            $this->dispatch('alert', [
+                'type' => 'error',
+                'message' => 'Database error occurred. Please try again.',
+            ]);
+        } catch (\Exception $e) {
+            // Clean up uploaded files
+            foreach ($uploadedFiles as $file) {
+                if (Storage::disk('public')->exists($file)) {
+                    Storage::disk('public')->delete($file);
+                }
+            }
+
+            Log::error('Site settings update failed', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -154,7 +260,7 @@ new class extends Component {
         {{-- General Settings --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">General Settings</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">General Settings</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -178,7 +284,7 @@ new class extends Component {
         {{-- Contact Information --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Contact Information</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Contact Information</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -199,7 +305,7 @@ new class extends Component {
         {{-- Brand Assets --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Brand Assets</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Brand Assets</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -224,7 +330,7 @@ new class extends Component {
         {{-- Social Media Links --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Social Media Links</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Social Media Links</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">

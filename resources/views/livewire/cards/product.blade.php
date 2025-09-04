@@ -70,7 +70,8 @@ new class extends Component {
     <div class="relative h-full max-h-60 overflow-hidden rounded-xs">
         <a href="{{ route('products.show', $product->slug) }}" class="h-full block" aria-label="View {{ $product->name }}">
             {{-- Storage::url( --}}
-            <img src="{{ $product->image ? $product->image : asset('images/404-image.png') }}" alt="{{ $product->name }}"
+            <img src="{{ $product->image ? Storage::url($product->image) : asset('images/404-image.png') }}"
+                alt="{{ $product->name }}"
                 class="size-full object-cover group-hover:scale-110 transition-all duration-300" loading="lazy"
                 onerror="this.onerror=null; this.src='{{ asset('images/404-image.png') }}'" />
         </a>
@@ -113,7 +114,7 @@ new class extends Component {
             @endif
             <a href="{{ route('products.show', $product->slug) }}">
                 <h3
-                    class="h7 font-Open_Sans capitalize hover:text-primary group-hover:underline line-clamp-1 transition-all">
+                    class="h7 font-open_Sans capitalize hover:text-primary group-hover:underline line-clamp-1 transition-all">
                     {{ $product->name }}
                 </h3>
             </a>
@@ -121,9 +122,9 @@ new class extends Component {
 
         <!-- Pricing -->
         <div class="flex gap-1.5 h6">
-            <span class="text-dark font-semibold">${{ number_format($product->price, 2) }}</span>
+            <span class="text-dark font-semibold">৳ {{ number_format($product->price, 2) }}</span>
             @if ($this->hasDiscount())
-                <span class="line-through text-sm opacity-75">${{ number_format($product->original_price, 2) }}</span>
+                <span class="line-through text-sm opacity-75">৳{{ number_format($product->original_price, 2) }}</span>
             @endif
         </div>
     </div>

@@ -73,7 +73,7 @@ new class extends Component {
                                 @endif
                             </td>
                             <td class="px-5 py-3.5 border border-dashed">
-                                {{ number_format($order->total, 2) }}
+                                ৳{{ number_format($order->total, 2) }}
                             </td>
                             <td class="px-5 py-3.5 border border-dashed text-center">
                                 @if ($order->payment_method)

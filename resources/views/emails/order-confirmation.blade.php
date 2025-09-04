@@ -122,7 +122,7 @@
     <div class="container">
         <!-- Header -->
         <div class="header">
-            <img src="{{ asset('storage/logos/' . $site_setting->logo_path) }}" alt="Logo" class="logo">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo" class="logo">
             <h1 style="text-align: center;">Thank you for your order, {{ $order->customer_name }}!</h1>
             <p class="subtitle">
                 Your order has been successfully placed. Our executive will contact you soon for final confirmation.

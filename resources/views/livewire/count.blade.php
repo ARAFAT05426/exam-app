@@ -19,17 +19,18 @@ new class extends Component {
 
 ?>
 
-<button x-data @click="$store.cart.toggle()" class="relative space-y-0.5 hover:text-primary transition-all">
-    <x-icons.bag class="size-8 md:size-12" />
+<button x-data @click="$store.cart.toggle()"
+    class="relative flex-center flex-col space-y-0.5 hover:text-primary transition-all">
+    <x-icons.bag class="size-5 md:size-8 lg:size-12" />
 
     <!-- Item count badge -->
-    <div class="absolute -top-2 -right-2 bg-primary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center"
+    <div class="absolute -top-2 -right-2 size-3.5 md:size-5 flex-center bg-primary text-white text-xsm md:text-xs rounded-full"
         aria-label="{{ $this->count }} items in cart">
         {{ $this->count ?? 0 }}
     </div>
 
     <!-- Total price -->
-    <div class="text-xs text-center font-medium opacity-85">
+    <div class="text-xsm md:text-xs text-center font-medium opacity-85">
         ৳ {{ number_format($this->total, 2) }}
     </div>
 </button>

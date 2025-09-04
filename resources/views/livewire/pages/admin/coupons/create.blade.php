@@ -65,7 +65,7 @@ new class extends Component {
     <form wire:submit.prevent="save">
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Create New Coupon</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Create New Coupon</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -94,7 +94,7 @@ new class extends Component {
                     min="1" :error="$errors->first('usage_limit')" />
 
                 {{-- Expiry --}}
-                <x-fields.text-field name="expires_at" label="Expiry Date (YYYY-MM-DD HH:MM)" model="expires_at"
+                <x-fields.date-time-field name="expires_at" label="Expiration Date" model="expires_at"
                     :error="$errors->first('expires_at')" />
 
                 {{-- Status --}}

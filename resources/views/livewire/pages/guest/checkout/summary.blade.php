@@ -18,7 +18,8 @@
 
                         <div class="flex-1 min-w-0">
                             <h4 class="text-sm truncate font-medium capitalize">{{ $item['name'] }}</h4>
-                            <p class="des">Qty: {{ $item['quantity'] }} × ${{ number_format($item['price'], 2) }}</p>
+                            <p class="des">Qty: {{ $item['quantity'] }} × ৳ {{ number_format($item['price'], 2) }}
+                            </p>
                             @if (!empty($item['variant']))
                                 <p class="des">{{ $item['variant'] }}</p>
                             @endif
@@ -26,7 +27,7 @@
 
                         <div class="flex-shrink-0 text-right">
                             <span class="font-semibold">
-                                ${{ number_format($item['price'] * $item['quantity'], 2) }}
+                                ৳ {{ number_format($item['price'] * $item['quantity'], 2) }}
                             </span>
                         </div>
                     </div>
@@ -79,20 +80,20 @@
         <div class="space-y-2 border-t pt-3.5">
             <div class="flex-between">
                 <span>Subtotal</span>
-                <span class="font-medium">${{ number_format($orderSummary['subtotal'] ?? 0, 2) }}</span>
+                <span class="font-medium">৳ {{ number_format($orderSummary['subtotal'] ?? 0, 2) }}</span>
             </div>
 
             @if (($orderSummary['discount'] ?? 0) > 0)
                 <div class="flex-between text-green-600">
                     <span>Discount</span>
-                    <span>-${{ number_format($orderSummary['discount'], 2) }}</span>
+                    <span>-৳ {{ number_format($orderSummary['discount'], 2) }}</span>
                 </div>
             @endif
 
             <div class="pt-2.5 flex-between h7 border-t-0.25">
                 <span class="font-semibold">Total</span>
                 <span class="text-primary font-bold text-lg">
-                    ${{ number_format($orderSummary['total'] ?? 0, 2) }}
+                    ৳ {{ number_format($orderSummary['total'] ?? 0, 2) }}
                 </span>
             </div>
         </div>

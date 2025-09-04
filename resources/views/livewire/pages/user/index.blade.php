@@ -58,7 +58,7 @@ new class extends Component {
         <div class="p-5 bg-gradient-to-r from-blue-50 to-blue-100 rounded-xs border-0.25 border-blue-200">
             <div class="flex items-center justify-between">
                 <div>
-                    <h3 class="text-2xl font-bold text-blue-700">৳{{ number_format($totalOrderAmount, 2) }}</h3>
+                    <h3 class="text-2xl font-bold text-blue-700">৳ {{ number_format($totalOrderAmount, 2) }}</h3>
                     <p class="text-sm text-blue-600">Total Spent</p>
                 </div>
                 <div class="text-blue-500">
@@ -92,7 +92,7 @@ new class extends Component {
         <div class="p-5 bg-gradient-to-r from-orange-50 to-orange-100 rounded-xs border-0.25 border-orange-200">
             <div class="flex items-center justify-between">
                 <div>
-                    <h3 class="text-2xl font-bold text-orange-700">৳{{ number_format($averageOrderValue, 2) }}</h3>
+                    <h3 class="text-2xl font-bold text-orange-700">৳ {{ number_format($averageOrderValue, 2) }}</h3>
                     <p class="text-sm text-orange-600">Average Order</p>
                 </div>
                 <div class="text-orange-500">

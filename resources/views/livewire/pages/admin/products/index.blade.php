@@ -97,7 +97,7 @@ new class extends Component {
                                 {{ $product->brand->name ?? '—' }}
                             </td>
                             <td class="px-5 py-2.5 border border-dashed">
-                                ${{ number_format($product->price, 2) }}
+                                ৳ {{ number_format($product->price, 2) }}
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ $product->stock }}

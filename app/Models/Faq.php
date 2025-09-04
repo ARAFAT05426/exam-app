@@ -9,8 +9,6 @@ class Faq extends Model
 {
     use HasFactory;
 
-    // Table name is inferred as 'faqs' by default, no need to specify unless different
-
     protected $fillable = [
         'question',
         'answer',

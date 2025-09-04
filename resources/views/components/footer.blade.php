@@ -140,7 +140,7 @@
             {{-- Links --}}
             @foreach ($links as $title => $items)
                 <div class="space-y-3.5">
-                    <h3 class="h4 font-Open_Sans">{{ $title }}</h3>
+                    <h3 class="h4 font-open_Sans">{{ $title }}</h3>
                     <ul class="space-y-2 text-sm">
                         @foreach ($items as $item)
                             <li>
@@ -157,7 +157,7 @@
                 </div>
             @endforeach
             <div class="space-y-3.5">
-                <h3 class="h4 font-Open_Sans">We Accept</h3>
+                <h3 class="h4 font-open_Sans">We Accept</h3>
                 <div class="flex flex-wrap gap-1.5 text-sm">
                     @foreach ($payments as $payment)
                         <div class="bg-light/90 text-black px-3.5 py-0.5 rounded-xs text-xs">{{ $payment }}</div>
@@ -170,7 +170,7 @@
         {{-- Brand / Partners --}}
         <div class="border-y-0.25 border-carbon py-5 my-5">
             <div class="space-y-3.5">
-                <h4 class="h6 font-Open_Sans">Our Brand / Partners</h4>
+                <h4 class="h6 font-open_Sans">Our Brand / Partners</h4>
                 <div
                     class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-2.5 sm:gap-3.5 md:gap-5">
                     @foreach (\App\Models\ProductBrand::active()->orderBy('sort_order')->take(8)->get() as $brand)

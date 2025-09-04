@@ -234,7 +234,7 @@ new class extends Component {
         <!-- Basic Page Information -->
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Basic Information</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Basic Information</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -251,7 +251,7 @@ new class extends Component {
         @if ($slug === '/')
             <x-common.widget class="bg-light pb-5 mb-3.5">
                 <x-slot name="title">
-                    <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Guarantee/Warranty Images</h3>
+                    <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Guarantee/Warranty Images</h3>
                 </x-slot>
 
                 <div class="px-5 md:px-8 py-3.5">
@@ -305,7 +305,7 @@ new class extends Component {
         <!-- SEO Core Settings -->
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">SEO Settings</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">SEO Settings</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -332,7 +332,7 @@ new class extends Component {
         <!-- Open Graph Meta -->
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Open Graph Meta</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Open Graph Meta</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -367,7 +367,7 @@ new class extends Component {
         <!-- Twitter Meta -->
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Twitter Meta</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Twitter Meta</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -403,7 +403,7 @@ new class extends Component {
         <!-- Scripts / Tracking -->
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Custom Scripts</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Custom Scripts</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 gap-3.5">

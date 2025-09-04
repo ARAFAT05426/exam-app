@@ -91,11 +91,11 @@ new class extends Component {
                                 @if ($coupon->type === 'percentage')
                                     {{ $coupon->value }}%
                                 @else
-                                    ${{ number_format($coupon->value, 2) }}
+                                    ৳ {{ number_format($coupon->value, 2) }}
                                 @endif
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed">
-                                {{ $coupon->min_purchase ? '$' . number_format($coupon->min_purchase, 2) : '-' }}
+                                {{ $coupon->min_purchase ? '৳' . number_format($coupon->min_purchase, 2) : '-' }}
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ $coupon->usage_limit ?? '-' }}

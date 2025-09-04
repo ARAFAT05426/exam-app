@@ -2,7 +2,7 @@
 
 <header class="flex items-center justify-between gap-1.5 {{ $class }}" aria-label="Section: {{ $title }}">
     <div class="space-y-1.5">
-        <h2 class="{{ $titleClass ?: 'h4 font-Open_Sans capitalize' }}">
+        <h2 class="{{ $titleClass ?: 'h4 font-open_Sans capitalize' }}">
             {{ $title }}
         </h2>
     </div>

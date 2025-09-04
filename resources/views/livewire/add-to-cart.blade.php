@@ -76,18 +76,18 @@ new class extends Component {
     @if ($inCart)
         <div class="w-full max-w-xs">
             <div class="px-3.5 py-2 bg-green-100 text-green-700 border-0.25 border-green-500 rounded-sm">
-                Already <b class="mx-0.5 font-Open_Sans">{{ $cartQuantity }}</b> product added to cart successfully!
+                Already <b class="mx-0.5 font-open_Sans">{{ $cartQuantity }}</b> product added to cart successfully!
             </div>
         </div>
     @else
         <div class="w-4/5 flex items-center border-0.25 rounded-xs">
-            <button wire:click="decrement" class="px-3.5 py-1.5 text-xl font-Open_Sans border-r-0.25"
+            <button wire:click="decrement" class="px-3.5 py-1.5 text-xl font-open_Sans border-r-0.25"
                 @disabled($product->stock < 1)>
                 <p class="-translate-y-0.5">-</p>
             </button>
             <input type="number" wire:model="quantity" min="1" max="{{ $product->stock }}"
                 class="w-full text-center border-none focus:ring-0" @disabled($product->stock < 1)>
-            <button wire:click="increment" class="px-3.5 py-1.5 text-xl font-Open_Sans border-l-0.25"
+            <button wire:click="increment" class="px-3.5 py-1.5 text-xl font-open_Sans border-l-0.25"
                 @disabled($product->stock < 1)>+</button>
         </div>
     @endif

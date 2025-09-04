@@ -199,12 +199,29 @@ class OrderService
 
             $product = \App\Models\Product::find($newItem['product_id']);
             if ($product && $diff != 0) {
-                $product->decrement('stock', max($diff, 0));
-                $product->increment('stock', max(-$diff, 0));
+                if ($diff > 0) {
+                    // Need to reduce stock (new quantity is higher)
+                    $decrementAmount = min($diff, $product->stock);
+                    if ($decrementAmount > 0) {
+                        $product->decrement('stock', $decrementAmount);
+                    }
+
+                    // Log if we couldn't fulfill the full request
+                    if ($diff > $product->stock) {
+                        Log::warning('Insufficient stock for order update', [
+                            'product_id' => $newItem['product_id'],
+                            'requested_decrease' => $diff,
+                            'available_stock' => $product->stock,
+                            'actual_decrease' => $decrementAmount
+                        ]);
+                    }
+                } else {
+                    // Need to increase stock (new quantity is lower)
+                    $product->increment('stock', abs($diff));
+                }
             }
         }
     }
-
 
     /**
      * Capture original data for comparison

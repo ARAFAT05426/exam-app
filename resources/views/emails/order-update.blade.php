@@ -202,7 +202,7 @@
     <div class="container">
         <!-- Header -->
         <div class="header">
-            <img src="{{ Storage::url($site_setting->logo_path ?? '') }}" alt="Logo" class="logo">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo" class="logo">
             <h1>Order Update</h1>
             <p class="subtitle">
                 Your order #{{ $order->tracking_number }} has been updated.

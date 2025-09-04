@@ -2,7 +2,7 @@
     <form wire:submit.prevent="update" enctype="multipart/form-data">
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Product Info</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Product Info</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -84,7 +84,7 @@
         <!-- Pricing & Inventory -->
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Pricing & Inventory</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Pricing & Inventory</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -119,7 +119,7 @@
         <!-- Dimensions -->
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Dimensions (optional)</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Dimensions (optional)</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -140,7 +140,7 @@
         <!-- Product Attributes -->
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">Product Attributes</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Product Attributes</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -183,7 +183,7 @@
         <!-- SEO -->
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-Open_Sans">SEO</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">SEO</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">

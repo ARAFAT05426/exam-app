@@ -107,7 +107,7 @@
                                         @endif
 
                                         <div class="space-y-2">
-                                            <h4 class="h7 font-Open_Sans">{{ $method['name'] }}</h4>
+                                            <h4 class="h7 font-open_Sans">{{ $method['name'] }}</h4>
                                             <span class="des">{{ $method['description'] }}</span>
                                         </div>
                                     </div>

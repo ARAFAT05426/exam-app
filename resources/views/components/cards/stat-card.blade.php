@@ -39,7 +39,7 @@
     @endif
 
     <div class="flex-1 space-y-0.5">
-        <h3 class="h7 font-Open_Sans">{{ $title }}</h3>
+        <h3 class="h7 font-open_Sans">{{ $title }}</h3>
         <p class="flex items-center h6">
             <span x-text="currentValue.toLocaleString()"></span>
         </p>

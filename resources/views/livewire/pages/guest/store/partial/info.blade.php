@@ -44,12 +44,12 @@ new class extends Component {
 
 <div class="space-y-5">
     <div class="space-y-1.5">
-        <h1 class="h4 font-Open_Sans capitalize">
+        <h1 class="h4 font-open_Sans capitalize">
             {{ $product->name }}
         </h1>
 
         <!-- Brand & Category -->
-        <div class="flex flex-wrap md:flex-nowrap gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
             @if ($product->category)
                 <div class="flex items-center gap-2.5 des">
                     <span>Category :</span>

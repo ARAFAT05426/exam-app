@@ -74,4 +74,25 @@
 
     {{-- Main Content --}}
     <livewire:pages.guest.store.show :product="$product" :related="$related" />
+
+
+    {{-- Related Products --}}
+    <section class="py-5 sm:py-6 md:py-8 lg:py-10 xl:py-12">
+        <div class="container space-y-5 md:space-y-5">
+            <h3 class="h4 font-open_Sans">Related products</h3>
+            <div>
+                <div wire:loading.remove class="contents">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+                        @forelse ($related as $product)
+                            <livewire:cards.product :product="$product" :wire:key="'related-'.$product->id" />
+                        @empty
+                            <div class="col-span-full min-h-40 flex-center">
+                                <p class="text-center opacity-75">No related products found.</p>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 </x-guest-layout>
