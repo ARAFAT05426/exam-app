@@ -4,8 +4,10 @@ use App\Models\Page;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Validation\Rule;
+use App\Services\ImageService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 
 new class extends Component {
     use WithFileUploads;
@@ -29,12 +31,14 @@ new class extends Component {
     public ?string $og_title = null;
     public ?string $og_description = null;
     public $og_image = null; // file upload object
+    public ?string $existing_og_image = null;
 
     // SEO: Twitter
     public string $twitter_card = 'summary_large_image';
     public ?string $twitter_title = null;
     public ?string $twitter_description = null;
     public $twitter_image = null; // file upload object
+    public ?string $existing_twitter_image = null;
 
     // Scripts / Tracking
     public ?string $head_scripts = null;
@@ -43,6 +47,13 @@ new class extends Component {
     // Guarantee/Warranty Images
     public $guarantee_warranty_images = [];
     public $existing_guarantee_warranty_images = [];
+
+    protected ImageService $imageService;
+
+    public function boot(ImageService $imageService): void
+    {
+        $this->imageService = $imageService;
+    }
 
     public function mount(Page $page)
     {
@@ -64,13 +75,13 @@ new class extends Component {
         $this->og_type = $page->og_type ?? 'website';
         $this->og_title = $page->og_title;
         $this->og_description = $page->og_description;
-        $this->og_image = null; // for upload only
+        $this->existing_og_image = $page->og_image;
 
         // SEO: Twitter
         $this->twitter_card = $page->twitter_card ?? 'summary_large_image';
         $this->twitter_title = $page->twitter_title;
         $this->twitter_description = $page->twitter_description;
-        $this->twitter_image = null; // for upload only
+        $this->existing_twitter_image = $page->twitter_image;
 
         // Scripts
         $this->head_scripts = $page->head_scripts;
@@ -98,43 +109,147 @@ new class extends Component {
             'og_type' => ['required', 'string', 'max:255'],
             'og_title' => ['nullable', 'string', 'max:255'],
             'og_description' => ['nullable', 'string'],
-            'og_image' => ['nullable', 'image', 'max:3584'],
+            'og_image' => ['nullable', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584'],
 
             // SEO: Twitter
             'twitter_card' => ['required', 'string', 'max:255'],
             'twitter_title' => ['nullable', 'string', 'max:255'],
             'twitter_description' => ['nullable', 'string'],
-            'twitter_image' => ['nullable', 'image', 'max:3584'],
+            'twitter_image' => ['nullable', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584'],
 
             // Scripts
             'head_scripts' => ['nullable', 'string'],
             'body_scripts' => ['nullable', 'string'],
 
             // Guarantee/Warranty Images
-            'guarantee_warranty_images.*' => ['nullable', 'image', 'max:3584'],
+            'guarantee_warranty_images.*' => ['nullable', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584'],
             'existing_guarantee_warranty_images' => ['nullable', 'array'],
         ];
     }
 
+    /**
+     * Instant OG image update
+     */
+    public function updatedOgImage(): void
+    {
+        if ($this->og_image instanceof UploadedFile) {
+            try {
+                $this->validate(['og_image' => ['required', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584']]);
+
+                $path = $this->imageService->update($this->og_image, $this->page->og_image, 'og_images');
+
+                $this->page->update(['og_image' => $path]);
+                $this->existing_og_image = $path;
+
+                $this->reset(['og_image']);
+            } catch (\Throwable $e) {
+                Log::error('Instant OG image update failed', [
+                    'page_id' => $this->page->id,
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString(),
+                ]);
+                $this->reset(['og_image']);
+            }
+        }
+    }
+
+    /**
+     * Instant Twitter image update
+     */
+    public function updatedTwitterImage(): void
+    {
+        if ($this->twitter_image instanceof UploadedFile) {
+            try {
+                $this->validate(['twitter_image' => ['required', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584']]);
+
+                $path = $this->imageService->update($this->twitter_image, $this->page->twitter_image, 'twitter_images');
+
+                $this->page->update(['twitter_image' => $path]);
+                $this->existing_twitter_image = $path;
+
+                $this->reset(['twitter_image']);
+            } catch (\Throwable $e) {
+                Log::error('Instant Twitter image update failed', [
+                    'page_id' => $this->page->id,
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString(),
+                ]);
+                $this->reset(['twitter_image']);
+            }
+        }
+    }
+
+    /**
+     * Instant guarantee/warranty image update
+     */
+    public function updatedGuaranteeWarrantyImages(): void
+    {
+        if (!empty($this->guarantee_warranty_images) && is_array($this->guarantee_warranty_images)) {
+            try {
+                $this->validate(['guarantee_warranty_images.*' => ['required', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584']]);
+
+                $newImages = [];
+                foreach ($this->guarantee_warranty_images as $image) {
+                    if ($image instanceof UploadedFile) {
+                        $path = $this->imageService->store($image, 'guarantee_warranty_images');
+                        $newImages[] = $path;
+                    }
+                }
+
+                if (!empty($newImages)) {
+                    // Merge with existing images
+                    $allImages = array_merge($this->existing_guarantee_warranty_images, $newImages);
+
+                    $this->page->update(['guarantee_warranty_images' => $allImages]);
+                    $this->existing_guarantee_warranty_images = $allImages;
+
+                    $this->reset(['guarantee_warranty_images']);
+                }
+            } catch (\Throwable $e) {
+                Log::error('Instant guarantee/warranty images update failed', [
+                    'page_id' => $this->page->id,
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString(),
+                ]);
+                $this->reset(['guarantee_warranty_images']);
+            }
+        }
+    }
+
     public function removeGuaranteeWarrantyImage($index): void
     {
-        // Remove from existing images array
-        if (isset($this->existing_guarantee_warranty_images[$index])) {
-            $imagePath = $this->existing_guarantee_warranty_images[$index];
+        try {
+            // Remove from existing images array
+            if (isset($this->existing_guarantee_warranty_images[$index])) {
+                $imagePath = $this->existing_guarantee_warranty_images[$index];
 
-            // Delete the file from storage
-            if (Storage::disk('public')->exists($imagePath)) {
-                Storage::disk('public')->delete($imagePath);
+                // Delete the file using ImageService if available, or fallback to Storage
+                if (method_exists($this->imageService, 'delete')) {
+                    $this->imageService->delete($imagePath);
+                } else {
+                    if (Storage::disk('public')->exists($imagePath)) {
+                        Storage::disk('public')->delete($imagePath);
+                    }
+                }
+
+                // Remove from array and reindex
+                unset($this->existing_guarantee_warranty_images[$index]);
+                $this->existing_guarantee_warranty_images = array_values($this->existing_guarantee_warranty_images);
+
+                // Update the page immediately
+                $this->page->update(['guarantee_warranty_images' => $this->existing_guarantee_warranty_images]);
             }
-
-            // Remove from array and reindex
-            unset($this->existing_guarantee_warranty_images[$index]);
-            $this->existing_guarantee_warranty_images = array_values($this->existing_guarantee_warranty_images);
-        }
-        // Remove from new uploads array
-        elseif (isset($this->guarantee_warranty_images[$index])) {
-            unset($this->guarantee_warranty_images[$index]);
-            $this->guarantee_warranty_images = array_values($this->guarantee_warranty_images);
+            // Remove from new uploads array
+            elseif (isset($this->guarantee_warranty_images[$index])) {
+                unset($this->guarantee_warranty_images[$index]);
+                $this->guarantee_warranty_images = array_values($this->guarantee_warranty_images);
+            }
+        } catch (\Throwable $e) {
+            Log::error('Failed to remove guarantee/warranty image', [
+                'page_id' => $this->page->id,
+                'index' => $index,
+                'message' => $e->getMessage(),
+            ]);
         }
     }
 
@@ -143,44 +258,11 @@ new class extends Component {
         try {
             $validated = $this->validate();
 
-            // Handle guarantee/warranty images
-            $allGuaranteeImages = $this->existing_guarantee_warranty_images;
+            // Remove image fields from validation since they're handled instantly
+            unset($validated['og_image'], $validated['twitter_image'], $validated['guarantee_warranty_images']);
 
-            // Process new uploads
-            if (!empty($this->guarantee_warranty_images) && is_array($this->guarantee_warranty_images)) {
-                $newGuaranteeImages = collect($this->guarantee_warranty_images)->filter(fn($img) => $img instanceof UploadedFile)->map(fn($img) => $img->store('guarantee_warranty_images', 'public'))->all();
-
-                $allGuaranteeImages = array_merge($allGuaranteeImages, $newGuaranteeImages);
-            }
-
-            // Store as JSON in the database (since migration defines it as JSON field)
-            $validated['guarantee_warranty_images'] = $allGuaranteeImages;
-
-            // Handle OG image upload
-            if ($this->og_image instanceof UploadedFile) {
-                // Delete old image if it exists
-                if ($this->page->og_image && Storage::disk('public')->exists($this->page->og_image)) {
-                    Storage::disk('public')->delete($this->page->og_image);
-                }
-                // Store new image
-                $validated['og_image'] = $this->og_image->store('og_images', 'public');
-            } else {
-                // Don't overwrite existing image if none is uploaded
-                unset($validated['og_image']);
-            }
-
-            // Handle Twitter image upload
-            if ($this->twitter_image instanceof UploadedFile) {
-                // Delete old image if it exists
-                if ($this->page->twitter_image && Storage::disk('public')->exists($this->page->twitter_image)) {
-                    Storage::disk('public')->delete($this->page->twitter_image);
-                }
-                // Store new image
-                $validated['twitter_image'] = $this->twitter_image->store('twitter_images', 'public');
-            } else {
-                // Don't overwrite existing image if none is uploaded
-                unset($validated['twitter_image']);
-            }
+            // Keep existing guarantee/warranty images as they are (already updated instantly)
+            $validated['guarantee_warranty_images'] = $this->existing_guarantee_warranty_images;
 
             $this->page->update($validated);
 
@@ -193,24 +275,8 @@ new class extends Component {
             ]);
             throw $e;
         } catch (\Throwable $e) {
-            // Clean up newly uploaded images if error occurred after upload
-            if (isset($newGuaranteeImages)) {
-                foreach ($newGuaranteeImages as $image) {
-                    if (Storage::disk('public')->exists($image)) {
-                        Storage::disk('public')->delete($image);
-                    }
-                }
-            }
-
-            if (isset($validated['og_image']) && Storage::disk('public')->exists($validated['og_image'])) {
-                Storage::disk('public')->delete($validated['og_image']);
-            }
-            if (isset($validated['twitter_image']) && Storage::disk('public')->exists($validated['twitter_image'])) {
-                Storage::disk('public')->delete($validated['twitter_image']);
-            }
-
-            \Log::error('Failed to update page', [
-                'id' => $this->page->id,
+            Log::error('Failed to update page', [
+                'page_id' => $this->page->id,
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -355,7 +421,7 @@ new class extends Component {
                     @if ($page?->og_image)
                         <div class="relative">
                             <img src="{{ Storage::url($page->og_image) }}" alt="Current OG Image" loading="lazy"
-                                class="w-full max-h-96 rounded-sm object-cover" />
+                                class="w-auto h-20 mt-1.5" />
                         </div>
                     @endif
                     <x-fields.textarea-field name="og_description" label="OG Description" model="og_description"
@@ -391,7 +457,7 @@ new class extends Component {
                     @if ($page?->twitter_image)
                         <div class="relative">
                             <img src="{{ Storage::url($page->twitter_image) }}" alt="Current Twitter Image"
-                                loading="lazy" class="w-full max-h-96 rounded-sm object-cover" />
+                                loading="lazy" class="w-auto h-20 mt-1.5" />
                         </div>
                     @endif
                     <x-fields.textarea-field name="twitter_description" label="Twitter Description"

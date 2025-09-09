@@ -4,7 +4,8 @@ use App\Models\Banner;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Storage;
+use App\Services\ImageService;
+use Illuminate\Support\Facades\Log;
 
 new class extends Component {
     use WithFileUploads;
@@ -20,6 +21,13 @@ new class extends Component {
     public int $sort_order = 0;
     public ?string $start_date = null;
     public ?string $end_date = null;
+
+    protected ImageService $imageService;
+
+    public function boot(ImageService $imageService): void
+    {
+        $this->imageService = $imageService;
+    }
 
     protected function rules(): array
     {
@@ -43,20 +51,19 @@ new class extends Component {
         try {
             $validated = $this->validate();
 
-            $validated['bg_image'] = $this->bg_image->store('banners', 'public');
+            // ✅ Use ImageService for storing bg_image
+            if ($this->bg_image) {
+                $validated['bg_image'] = $this->imageService->store($this->bg_image, 'banners');
+            }
 
-            // Convert date strings to DateTime objects
-            if ($this->start_date) {
-                $validated['start_date'] = \Carbon\Carbon::parse($this->start_date);
-            }
-            if ($this->end_date) {
-                $validated['end_date'] = \Carbon\Carbon::parse($this->end_date);
-            }
+            // Normalize dates
+            $validated['start_date'] = $this->start_date ? \Carbon\Carbon::parse($this->start_date) : null;
+            $validated['end_date'] = $this->end_date ? \Carbon\Carbon::parse($this->end_date) : null;
 
             Banner::create($validated);
 
             session()->flash('success', 'Banner created successfully!');
-            return redirect()->route('site.banners.index'); // Update this route as needed
+            return redirect()->route('site.banners.index');
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->dispatch('alert', [
                 'type' => 'warning',
@@ -64,11 +71,12 @@ new class extends Component {
             ]);
             throw $e;
         } catch (\Throwable $e) {
-            if (!empty($validated['bg_image'])) {
-                Storage::disk('public')->delete($validated['bg_image']);
+            // Clean up uploaded image if something goes wrong
+            if (!empty($validated['bg_image'] ?? null)) {
+                $this->imageService->delete($validated['bg_image']);
             }
 
-            \Log::error('Banner creation failed', [
+            Log::error('Banner creation failed', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -114,7 +122,7 @@ new class extends Component {
 
                 <x-fields.upload-field name="bg_image" class="md:col-span-2"
                     label="Background Image (Hero: 1920×1080px • Side: 720×480px • WebP preferred)" model="bg_image"
-                    :maxSize="2 * 1024 * 1024" accept="image/*" :error="$errors->first('bg_image')" />
+                    :maxSize="2 * 1024 * 1024" accept="image/*" :error="$errors->first('bg_image')" :required="true" />
 
                 <div class="col-span-1 md:col-span-2">
                     <x-fields.textarea-field name="description" label="Description" model="description" rows="4"

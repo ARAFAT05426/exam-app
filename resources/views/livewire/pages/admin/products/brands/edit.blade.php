@@ -1,10 +1,12 @@
 <?php
 
 use App\Models\ProductBrand;
+use App\Services\ImageService;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 
 new class extends Component {
     use WithFileUploads;
@@ -13,7 +15,7 @@ new class extends Component {
 
     public string $name = '';
     public string $slug = '';
-    public $logo = null;
+    public $logo = null; // for new upload
     public ?string $website = null;
     public ?string $description = null;
     public ?string $meta_title = null;
@@ -23,13 +25,18 @@ new class extends Component {
     public array $series = []; // Add series field
     public int $sort_order = 0; // Add sort_order field
 
-    public ?string $existing_logo = null;
+    public ?string $existing_logo = null; // for tracking existing logo
+
+    protected ImageService $imageService;
+
+    public function boot(ImageService $imageService): void
+    {
+        $this->imageService = $imageService;
+    }
 
     public function mount(ProductBrand $brand): void
     {
         $this->brand = $brand;
-
-        // dd($brand);
 
         $this->name = $brand->name;
         $this->slug = $brand->slug;
@@ -51,7 +58,7 @@ new class extends Component {
         return [
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('product_brands', 'slug')->ignore($this->brand->id)],
-            'logo' => ['nullable', 'image', 'max:3584'],
+            'logo' => ['nullable', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584'],
             'website' => ['nullable', 'url'],
             'description' => ['nullable', 'string'],
             'meta_title' => ['nullable', 'string', 'max:255'],
@@ -64,24 +71,39 @@ new class extends Component {
         ];
     }
 
+    /**
+     * Instant logo update
+     */
+    public function updatedLogo(): void
+    {
+        if ($this->logo instanceof UploadedFile) {
+            try {
+                $this->validate(['logo' => ['required', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584']]);
+
+                $path = $this->imageService->update($this->logo, $this->brand->logo, 'product_brands');
+
+                $this->brand->update(['logo' => $path]);
+                $this->existing_logo = $path;
+
+                $this->reset(['logo']);
+            } catch (\Throwable $e) {
+                Log::error('Instant brand logo update failed', [
+                    'brand_id' => $this->brand->id,
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString(),
+                ]);
+                $this->reset(['logo']);
+            }
+        }
+    }
+
     public function update()
     {
-        $validated = [];
-
         try {
             $validated = $this->validate();
 
-            if ($this->logo) {
-                // Delete old logo if exists
-                if ($this->brand->logo && Storage::disk('public')->exists($this->brand->logo)) {
-                    Storage::disk('public')->delete($this->brand->logo);
-                }
-
-                $validated['logo'] = $this->logo->store('product_brands', 'public');
-            } else {
-                // Prevent overwriting logo with null if no new upload
-                unset($validated['logo']);
-            }
+            // Remove logo from validation since it's handled instantly
+            unset($validated['logo']);
 
             // JSON encode series array before saving
             $validated['series'] = json_encode($this->series);
@@ -102,12 +124,8 @@ new class extends Component {
             ]);
             throw $e;
         } catch (\Throwable $e) {
-            // Delete uploaded logo if exists and an error occurs
-            if (!empty($validated['logo'] ?? null)) {
-                Storage::disk('public')->delete($validated['logo']);
-            }
-
-            \Log::error('Brand update failed', [
+            Log::error('Brand update failed', [
+                'brand_id' => $this->brand->id,
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);

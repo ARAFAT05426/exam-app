@@ -53,14 +53,21 @@
 
     {{-- File names display --}}
     <template x-if="files.length > 0">
-        <ul class="mt-1.5 flex flex-wrap gap-2.5">
+        <ul class="mt-1.5 flex flex-wrap items-center gap-2.5">
             <template x-for="(file, index) in files" :key="file.name + index">
                 <li class="des px-2.5 py-0.5 rounded-xs border-0.25 flex items-center space-x-2">
                     <span x-text="file.name" class="truncate max-w-[160px]"></span>
-                    <button type="button" class="text-gray-600 hover:text-red-600 focus:outline-none"
+                    <button type="button" class="text-opacity-75 hover:text-red-600 focus:outline-none"
                         x-on:click="remove(index)" aria-label="Remove file">&times;</button>
                 </li>
             </template>
+            <div wire:loading>
+                <svg class="size-5 text-primary animate-spin" viewBox="0 0 24 24" fill="none">
+                    <path
+                        d="M13 2a1 1 0 0 0-2 0v4.167a1 1 0 1 0 2 0V2ZM13 17.833a1 1 0 0 0-2 0V22a1 1 0 1 0 2 0v-4.167ZM16.834 12a1 1 0 0 1 1-1H22a1 1 0 0 1 0 2h-4.166a1 1 0 0 1-1-1ZM2 11a1 1 0 0 0 0 2h4.167a1 1 0 1 0 0-2H2ZM19.916 4.085a1 1 0 0 1 0 1.414l-2.917 2.917A1 1 0 1 1 15.585 7l2.917-2.916a1 1 0 0 1 1.414 0ZM8.415 16.999a1 1 0 0 0-1.414-1.414L4.084 18.5A1 1 0 1 0 5.5 19.916l2.916-2.917ZM15.585 15.585a1 1 0 0 1 1.414 0l2.917 2.916a1 1 0 1 1-1.414 1.415l-2.917-2.917a1 1 0 0 1 0-1.414ZM5.499 4.085a1 1 0 0 0-1.415 1.414l2.917 2.917A1 1 0 0 0 8.415 7L5.5 4.085Z"
+                        fill="currentColor"></path>
+                </svg>
+            </div>
         </ul>
     </template>
 

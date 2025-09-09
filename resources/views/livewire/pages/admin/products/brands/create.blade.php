@@ -1,10 +1,11 @@
 <?php
 
 use App\Models\ProductBrand;
+use App\Services\ImageService;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 
 new class extends Component {
     use WithFileUploads;
@@ -21,12 +22,19 @@ new class extends Component {
     public array $series = []; // New series field
     public int $sort_order = 0; // Add sort_order if you want it editable
 
+    protected ImageService $imageService;
+
+    public function boot(ImageService $imageService): void
+    {
+        $this->imageService = $imageService;
+    }
+
     protected function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('product_brands', 'slug')],
-            'logo' => ['nullable', 'image', 'max:3584'],
+            'logo' => ['nullable', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584'],
             'website' => ['nullable', 'url'],
             'description' => ['nullable', 'string'],
             'meta_title' => ['nullable', 'string', 'max:255'],
@@ -46,9 +54,11 @@ new class extends Component {
         try {
             $validated = $this->validate();
 
-            // Handle logo upload
+            // Handle logo upload using ImageService
             if ($this->logo) {
-                $validated['logo'] = $this->logo->store('product_brands', 'public');
+                $validated['logo'] = $this->imageService->store($this->logo, 'product_brands');
+            } else {
+                $validated['logo'] = null;
             }
 
             // JSON encode series array before saving
@@ -72,10 +82,12 @@ new class extends Component {
         } catch (\Throwable $e) {
             // Delete uploaded logo if exists and an error occurs
             if (!empty($validated['logo'] ?? null)) {
-                Storage::disk('public')->delete($validated['logo']);
+                $this->imageService->delete($validated['logo']);
             }
 
-            \Log::error('Brand creation failed', [
+            Log::error('Brand creation failed', [
+                'name' => $this->name,
+                'slug' => $this->slug,
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);

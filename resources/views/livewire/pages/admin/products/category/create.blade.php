@@ -91,14 +91,8 @@ new class extends Component {
 
                 <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
 
-                <x-fields.select-field name="status" label="Status" model="status" :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]" :required="true"
-                    :error="$errors->first('status')" />
-
-                <x-fields.upload-field name="image" label="Category Image" model="image" :maxSize="2 * 1024 * 1024"
-                    accept="image/*" :error="$errors->first('image')" />
-
-                <x-fields.textarea-field name="description" label="Description" model="description" rows="4"
-                    class="col-span-1 md:col-span-2" :error="$errors->first('description')" />
+                <x-fields.select-field class="col-span-1 md:col-span-2" name="status" label="Status" model="status"
+                    :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]" :required="true" :error="$errors->first('status')" />
             </div>
         </x-common.widget>
 

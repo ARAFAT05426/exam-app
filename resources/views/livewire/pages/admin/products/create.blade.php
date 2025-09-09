@@ -11,14 +11,14 @@
                         ->orderBy('name')
                         ->get()
                         ->map(fn($cat) => ['value' => $cat->id, 'label' => $cat->name])
-                        ->toArray()" :required="true" :error="$errors->first('product_category_id')" />
+                        ->toArray()" :error="$errors->first('product_category_id')" />
 
                 <x-fields.select-field name="product_brand_id" label="Brand" model="product_brand_id" :options="App\Models\ProductBrand::active()
                     ->ordered()
                     ->get()
                     ->map(fn($brand) => ['value' => $brand->id, 'label' => $brand->name])
                     ->toArray()"
-                    :error="$errors->first('product_brand_id')" change="loadSeries" />
+                    :error="$errors->first('product_brand_id')" :required="true" change="loadSeries" />
 
                 @if (!empty($available_series))
                     <x-fields.select-field name="series" label="Series" model="series" :value="$series"
@@ -107,49 +107,6 @@
 
                 <x-fields.numeric-field name="height" label="Height (cm)" step="0.01" model="height"
                     :error="$errors->first('height')" />
-            </div>
-        </x-common.widget>
-
-        <x-common.widget class="bg-light py-5 mb-3.5">
-            <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Product Attributes</h3>
-            </x-slot>
-
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <div class="col-span-2 space-y-2.5">
-                    @forelse ($product_attributes ?? [] as $index => $attribute)
-                        <div class="flex flex-wrap md:flex-nowrap gap-2.5 items-end">
-                            <x-fields.text-field class="w-full" label="#{{ $index + 1 }} Attribute Name "
-                                name="product_attributes.{{ $index }}.name"
-                                model="product_attributes.{{ $index }}.name" :error="$errors->first('product_attributes.' . $index . '.name')" />
-
-                            <x-fields.text-field class="w-full" label="#{{ $index + 1 }} Attribute Value "
-                                placeholder="Use comma (,) to separate multiple values"
-                                name="product_attributes.{{ $index }}.value"
-                                model="product_attributes.{{ $index }}.value" :error="$errors->first('product_attributes.' . $index . '.value')" />
-
-                            <button type="button" wire:click="removeAttribute({{ $index }})"
-                                class="btn-danger px-3.5 py-3" title="Remove Attribute">
-                                <x-icons.trash class="size-4" />
-                            </button>
-                        </div>
-                    @empty
-                        <div class="min-h-20 flex-center des italic">
-                            No attributes added yet.
-                        </div>
-                    @endforelse
-
-                    <div>
-                        <button type="button" wire:click="addAttribute"
-                            class="w-full flex justify-center items-center gap-2 btn-outline py-2">
-                            <svg class="size-4 -mt-0.5" viewBox="0 0 24 24" fill="none">
-                                <path d="M4 12H20M12 4V20" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                            <span>Add Attribute</span>
-                        </button>
-                    </div>
-                </div>
             </div>
         </x-common.widget>
 

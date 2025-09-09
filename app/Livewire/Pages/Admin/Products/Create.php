@@ -3,7 +3,8 @@
 namespace App\Livewire\Pages\Admin\Products;
 
 use App\Models\Product;
-use Illuminate\Support\Facades\Storage;
+use App\Services\ImageService;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -32,13 +33,19 @@ class Create extends Component
 
     public ?float $weight = null, $length = null, $width = null, $height = null;
 
-    public ?array $product_attributes = null;
     public ?array $options = null;
     public ?array $variations = null;
 
     public ?string $meta_title = null;
     public ?string $meta_description = null;
     public ?string $meta_keywords = null;
+
+    protected ImageService $imageService;
+
+    public function boot(ImageService $imageService): void
+    {
+        $this->imageService = $imageService;
+    }
 
     protected function rules(): array
     {
@@ -55,15 +62,14 @@ class Create extends Component
             'discount' => ['required', 'numeric', 'min:0'],
             'discount_type' => ['required', Rule::in(['flat', 'percent'])],
             'stock' => ['required', 'integer', 'min:0'],
-            'image' => ['nullable', 'image', 'max:3584'],
-            'gallery_images.*' => ['nullable', 'image', 'max:3584'],
+            'image' => ['nullable', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584'],
+            'gallery_images.*' => ['nullable', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584'],
             'status' => ['required', Rule::in(['active', 'draft', 'out_of_stock'])],
             'highlight' => ['required', Rule::in(['featured', 'new', 'bestseller'])],
             'weight' => ['nullable', 'numeric', 'min:0'],
             'length' => ['nullable', 'numeric', 'min:0'],
             'width' => ['nullable', 'numeric', 'min:0'],
             'height' => ['nullable', 'numeric', 'min:0'],
-            'product_attributes' => ['nullable', 'array'],
             'options' => ['nullable', 'array'],
             'variations' => ['nullable', 'array'],
             'meta_title' => ['nullable', 'string', 'max:255'],
@@ -74,7 +80,6 @@ class Create extends Component
 
     public function loadSeries($id)
     {
-
         $brand = \App\Models\ProductBrand::find($id);
 
         $this->available_series = $brand && $brand->series
@@ -84,36 +89,35 @@ class Create extends Component
         $this->series = null;
     }
 
-    public function addAttribute()
-    {
-        $this->product_attributes[] = ['name' => '', 'value' => ''];
-    }
-
-    public function removeAttribute($index)
-    {
-        unset($this->product_attributes[$index]);
-        $this->product_attributes = array_values($this->product_attributes); // reindex
-    }
-
-
     public function save()
     {
         try {
-
             $validated = $this->validate();
 
+            // Handle main product image using ImageService
+            if ($this->image) {
+                $validated['image'] = $this->imageService->store($this->image, 'products');
+            } else {
+                $validated['image'] = null;
+            }
 
-            $validated['image'] = $this->image ? $this->image->store('products', 'public') : null;
+            // Handle gallery images using ImageService
+            if ($this->gallery_images && is_array($this->gallery_images)) {
+                $galleryPaths = [];
+                foreach ($this->gallery_images as $galleryImage) {
+                    if ($galleryImage) {
+                        $galleryPaths[] = $this->imageService->store($galleryImage, 'products/gallery');
+                    }
+                }
+                $validated['gallery_images'] = !empty($galleryPaths) ? $galleryPaths : null;
+            } else {
+                $validated['gallery_images'] = null;
+            }
 
-            $validated['gallery_images'] = $this->gallery_images
-                ? collect($this->gallery_images)->map(fn($img) => $img->store('products/gallery', 'public'))->all()
-                : null;
-
-            $validated['attributes'] = $this->product_attributes ? $this->product_attributes : null;
-            $validated['options'] = $this->options ? $this->options : null;
-            $validated['variations'] = $this->variations ? $this->variations : null;
-
-            // dd($validated);
+            // Handle attributes, options, variations
+            $validated['attributes'] = $this->product_attributes ?: null;
+            $validated['options'] = $this->options ?: null;
+            $validated['variations'] = $this->variations ?: null;
 
             Product::create($validated);
 
@@ -121,7 +125,6 @@ class Create extends Component
 
             return redirect()->route('admin.products.index');
         } catch (\Illuminate\Validation\ValidationException $e) {
-            // Show your alert
             $this->dispatch('alert', [
                 'type' => 'warning',
                 'message' => 'Please fix the highlighted errors and try again.',
@@ -129,14 +132,23 @@ class Create extends Component
             // Re-throw so Livewire still highlights fields
             throw $e;
         } catch (\Throwable $e) {
+            // Clean up uploaded images if product creation fails
             if (!empty($validated['image'])) {
-                Storage::disk('public')->delete($validated['image']);
+                $this->imageService->delete($validated['image']);
             }
-            if (!empty($validated['gallery_images'])) {
-                foreach (json_decode($validated['gallery_images'], true) as $imgPath) {
-                    Storage::disk('public')->delete($imgPath);
+
+            if (!empty($validated['gallery_images']) && is_array($validated['gallery_images'])) {
+                foreach ($validated['gallery_images'] as $galleryPath) {
+                    $this->imageService->delete($galleryPath);
                 }
             }
+
+            Log::error('Product creation failed', [
+                'name' => $this->name,
+                'slug' => $this->slug,
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
 
             $this->dispatch('alert', [
                 'type' => 'error',
@@ -144,8 +156,6 @@ class Create extends Component
             ]);
         }
     }
-
-
 
     public function render()
     {

@@ -4,7 +4,9 @@ use App\Models\Banner;
 use Livewire\Volt\Component;
 use Livewire\WithFileUploads;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Storage;
+use App\Services\ImageService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 
 new class extends Component {
     use WithFileUploads;
@@ -15,7 +17,8 @@ new class extends Component {
     public string $heading = '';
     public ?string $sub_heading = null;
     public ?string $description = null;
-    public $bg_image;
+    public $bg_image; // temporary uploaded file
+    public ?string $existing_bg_image = null;
     public ?string $button_text = null;
     public ?string $link = null;
     public string $status = 'active';
@@ -23,7 +26,14 @@ new class extends Component {
     public ?string $start_date = null;
     public ?string $end_date = null;
 
-    public function mount(Banner $banner)
+    protected ImageService $imageService;
+
+    public function boot(ImageService $imageService): void
+    {
+        $this->imageService = $imageService;
+    }
+
+    public function mount(Banner $banner): void
     {
         $this->banner = $banner;
 
@@ -35,8 +45,9 @@ new class extends Component {
         $this->link = $banner->link;
         $this->status = $banner->status;
         $this->sort_order = $banner->sort_order;
-        $this->start_date = $banner->start_date instanceof \Illuminate\Support\Carbon ? $banner->start_date->toDateString() : ($banner->start_date ? \Carbon\Carbon::parse($banner->start_date)->toDateString() : null);
-        $this->end_date = $banner->end_date instanceof \Illuminate\Support\Carbon ? $banner->end_date->toDateString() : ($banner->end_date ? \Carbon\Carbon::parse($banner->end_date)->toDateString() : null);
+        $this->start_date = $banner->start_date?->toDateString();
+        $this->end_date = $banner->end_date?->toDateString();
+        $this->existing_bg_image = $banner->bg_image;
     }
 
     protected function rules(): array
@@ -56,39 +67,54 @@ new class extends Component {
         ];
     }
 
+    /**
+     * Immediate image update
+     */
+    public function updatedBgImage(): void
+    {
+        if ($this->bg_image instanceof UploadedFile) {
+            try {
+                $this->validate(['bg_image' => ['required', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584']]);
+
+                $path = $this->imageService->update($this->bg_image, $this->banner->bg_image, 'banners');
+
+                $this->banner->update(['bg_image' => $path]);
+                $this->existing_bg_image = $path;
+
+                $this->reset(['bg_image']);
+            } catch (\Throwable $e) {
+                Log::error('Immediate banner image update failed', [
+                    'id' => $this->banner->id,
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString(),
+                ]);
+                $this->reset(['bg_image']);
+            }
+        }
+    }
+
+    /**
+     * Full banner update with try/catch
+     */
     public function update()
     {
         try {
             $validated = $this->validate();
 
-            // Handle image upload if new file is selected
+            // Handle image upload
             if ($this->bg_image) {
-                // Delete old image if exists
-                if ($this->banner->bg_image && Storage::disk('public')->exists($this->banner->bg_image)) {
-                    Storage::disk('public')->delete($this->banner->bg_image);
-                }
-                $validated['bg_image'] = $this->bg_image->store('banners', 'public');
+                $validated['bg_image'] = $this->imageService->update($this->bg_image, $this->banner->bg_image, 'banners');
             } else {
-                unset($validated['bg_image']); // Keep existing image if no new one uploaded
+                unset($validated['bg_image']);
             }
 
-            // Convert date strings to DateTime objects
-            if ($this->start_date) {
-                $validated['start_date'] = \Carbon\Carbon::parse($this->start_date);
-            } else {
-                $validated['start_date'] = null;
-            }
-
-            if ($this->end_date) {
-                $validated['end_date'] = \Carbon\Carbon::parse($this->end_date);
-            } else {
-                $validated['end_date'] = null;
-            }
+            // Normalize dates
+            $validated['start_date'] = $this->start_date ? \Carbon\Carbon::parse($this->start_date) : null;
+            $validated['end_date'] = $this->end_date ? \Carbon\Carbon::parse($this->end_date) : null;
 
             $this->banner->update($validated);
 
             session()->flash('success', 'Banner updated successfully!');
-
             return redirect()->route('site.banners.index');
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->dispatch('alert', [
@@ -97,19 +123,15 @@ new class extends Component {
             ]);
             throw $e;
         } catch (\Throwable $e) {
-            if (!empty($validated['bg_image'])) {
-                Storage::disk('public')->delete($validated['bg_image']);
+            // Rollback uploaded file if something goes wrong
+            if (!empty($validated['bg_image'] ?? null)) {
+                $this->imageService->delete($validated['bg_image']);
             }
 
-            \Log::error('Banner update failed', [
+            Log::error('Banner update failed', [
                 'id' => $this->banner->id ?? null,
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
-            ]);
-
-            $this->dispatch('alert', [
-                'type' => 'error',
-                'message' => 'Something went wrong. Please try again later.',
             ]);
         }
     }

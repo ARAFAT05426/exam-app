@@ -3,7 +3,9 @@
 namespace App\Livewire\Pages\Admin\Products;
 
 use App\Models\Product;
-use Illuminate\Support\Facades\Storage;
+use App\Services\ImageService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -27,14 +29,12 @@ class Edit extends Component
     public ?float $discount = 0;
     public ?string $discount_type = 'flat';
     public ?int $stock = 0;
-    public $image;
-    public $gallery_images = [];
+    public $image; // for new upload
+    public $gallery_images = []; // for new uploads
     public ?string $status = 'draft';
     public ?string $highlight = 'new';
 
     public ?float $weight = null, $length = null, $width = null, $height = null;
-
-    public ?array $product_attributes = null;
     public ?array $options = null;
     public ?array $variations = null;
 
@@ -42,14 +42,20 @@ class Edit extends Component
     public ?string $meta_description = null;
     public ?string $meta_keywords = null;
 
-    public $existing_image;
-    public $existing_gallery_images = [];
+    // For tracking existing images
+    public ?string $existing_image = null;
+    public array $existing_gallery_images = [];
+
+    protected ImageService $imageService;
+
+    public function boot(ImageService $imageService): void
+    {
+        $this->imageService = $imageService;
+    }
 
     public function mount(Product $product)
     {
         $this->product = $product;
-
-        // dd($product);
 
         // Fill all properties from the product model
         $this->product_category_id = $product->product_category_id;
@@ -81,9 +87,8 @@ class Edit extends Component
         $this->height = $product->height;
 
         // Handle JSON fields
-        $this->product_attributes = $product->attributes ? $product->attributes : [];
-        $this->options = $product->options ? $product->options : [];
-        $this->variations = $product->variations ? $product->variations : [];
+        $this->options = $product->options ?: [];
+        $this->variations = $product->variations ?: [];
 
         // SEO fields
         $this->meta_title = $product->meta_title;
@@ -92,7 +97,7 @@ class Edit extends Component
 
         // Existing images
         $this->existing_image = $product->image;
-        $this->existing_gallery_images = $product->gallery_images ? $product->gallery_images : [];
+        $this->existing_gallery_images = $product->gallery_images ?: [];
     }
 
     protected function rules(): array
@@ -110,15 +115,14 @@ class Edit extends Component
             'discount' => ['required', 'numeric', 'min:0'],
             'discount_type' => ['required', Rule::in(['flat', 'percent'])],
             'stock' => ['required', 'integer', 'min:0'],
-            'image' => ['nullable', 'image', 'max:3584'],
-            'gallery_images.*' => ['nullable', 'image', 'max:3584'],
+            'image' => ['nullable', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584'],
+            'gallery_images.*' => ['nullable', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584'],
             'status' => ['required', Rule::in(['active', 'draft', 'out_of_stock'])],
             'highlight' => ['required', Rule::in(['featured', 'new', 'bestseller'])],
             'weight' => ['nullable', 'numeric', 'min:0'],
             'length' => ['nullable', 'numeric', 'min:0'],
             'width' => ['nullable', 'numeric', 'min:0'],
             'height' => ['nullable', 'numeric', 'min:0'],
-            'product_attributes' => ['nullable', 'array'],
             'options' => ['nullable', 'array'],
             'variations' => ['nullable', 'array'],
             'meta_title' => ['nullable', 'string', 'max:255'],
@@ -127,9 +131,71 @@ class Edit extends Component
         ];
     }
 
+    /**
+     * Instant main image update
+     */
+    public function updatedImage(): void
+    {
+        if ($this->image instanceof UploadedFile) {
+            try {
+                $this->validate(['image' => ['required', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584']]);
+
+                $path = $this->imageService->update($this->image, $this->product->image, 'products');
+
+                $this->product->update(['image' => $path]);
+                $this->existing_image = $path;
+
+                $this->reset(['image']);
+            } catch (\Throwable $e) {
+                Log::error('Instant product image update failed', [
+                    'product_id' => $this->product->id,
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString(),
+                ]);
+                $this->reset(['image']);
+            }
+        }
+    }
+
+    /**
+     * Instant gallery images update
+     */
+    public function updatedGalleryImages(): void
+    {
+        if (!empty($this->gallery_images) && is_array($this->gallery_images)) {
+            try {
+                $this->validate(['gallery_images.*' => ['required', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584']]);
+
+                $newImages = [];
+                foreach ($this->gallery_images as $galleryImage) {
+                    if ($galleryImage instanceof UploadedFile) {
+                        $path = $this->imageService->store($galleryImage, 'products/gallery');
+                        $newImages[] = $path;
+                    }
+                }
+
+                if (!empty($newImages)) {
+                    // Merge with existing gallery images
+                    $allGalleryImages = array_merge($this->existing_gallery_images, $newImages);
+
+                    $this->product->update(['gallery_images' => $allGalleryImages]);
+                    $this->existing_gallery_images = $allGalleryImages;
+
+                    $this->reset(['gallery_images']);
+                }
+            } catch (\Throwable $e) {
+                Log::error('Instant product gallery images update failed', [
+                    'product_id' => $this->product->id,
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString(),
+                ]);
+                $this->reset(['gallery_images']);
+            }
+        }
+    }
+
     public function loadSeries($id)
     {
-
         $brand = \App\Models\ProductBrand::find($id);
 
         $this->available_series = $brand && $brand->series
@@ -139,73 +205,74 @@ class Edit extends Component
         $this->series = null;
     }
 
-    public function addAttribute()
-    {
-        $this->product_attributes[] = ['name' => '', 'value' => ''];
-    }
-
-    public function removeAttribute($index)
-    {
-        unset($this->product_attributes[$index]);
-        $this->product_attributes = array_values($this->product_attributes);
-    }
-
     public function removeGallery($index): void
     {
-        if (isset($this->existing_gallery_images[$index])) {
-            Storage::disk('public')->delete($this->existing_gallery_images[$index]);
-            unset($this->existing_gallery_images[$index]);
-            $this->existing_gallery_images = array_values($this->existing_gallery_images);
-        } elseif (isset($this->gallery_images[$index])) {
-            unset($this->gallery_images[$index]);
-            $this->gallery_images = array_values($this->gallery_images);
+        try {
+            if (isset($this->existing_gallery_images[$index])) {
+                $imagePath = $this->existing_gallery_images[$index];
+
+                // Delete the file using ImageService
+                $this->imageService->delete($imagePath);
+
+                // Remove from array and reindex
+                unset($this->existing_gallery_images[$index]);
+                $this->existing_gallery_images = array_values($this->existing_gallery_images);
+
+                // Update the product immediately
+                $this->product->update(['gallery_images' => $this->existing_gallery_images]);
+            }
+            // Remove from new uploads array (if any)
+            elseif (isset($this->gallery_images[$index])) {
+                unset($this->gallery_images[$index]);
+                $this->gallery_images = array_values($this->gallery_images);
+            }
+        } catch (\Throwable $e) {
+            Log::error('Failed to remove product gallery image', [
+                'product_id' => $this->product->id,
+                'index' => $index,
+                'message' => $e->getMessage(),
+            ]);
         }
     }
 
     public function update(): void
     {
-        $validated = $this->validate();
-
         try {
-            // Image
-            if ($this->image) {
-                if ($this->existing_image) {
-                    Storage::disk('public')->delete($this->existing_image);
-                }
-                $validated['image'] = $this->image->store('products', 'public');
-            } else {
-                $validated['image'] = $this->existing_image;
-            }
+            $validated = $this->validate();
 
-            // Gallery
-            $newGalleryImages = collect($this->gallery_images)
-                ->map(fn($img) => $img->store('products/gallery', 'public'))
-                ->all();
+            // Remove image fields from validation since they're handled instantly
+            unset($validated['image'], $validated['gallery_images']);
 
-            $validated['gallery_images'] = array_merge(
-                $this->existing_gallery_images,
-                $newGalleryImages
-            );
+            // Keep existing images as they are (already updated instantly)
+            $validated['image'] = $this->existing_image;
+            $validated['gallery_images'] = $this->existing_gallery_images;
 
-            // JSON fields
-            $validated['attributes'] = $this->product_attributes ? $this->product_attributes : null;
-            $validated['options'] = $this->options ? $this->options : null;
-            $validated['variations'] = $this->variations ? $this->variations : null;
+            // Handle JSON fields
+            $validated['options'] = $this->options ?: null;
+            $validated['variations'] = $this->variations ?: null;
 
             $this->product->update($validated);
 
             session()->flash('success', 'Product updated successfully!');
 
             redirect()->route('admin.products.index');
-        } catch (\Exception $e) {
-            // Cleanup
-            if (!empty($newGalleryImages)) {
-                foreach ($newGalleryImages as $img) {
-                    Storage::disk('public')->delete($img);
-                }
-            }
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->dispatch('alert', [
+                'type' => 'warning',
+                'message' => 'Please fix the validation errors and try again.',
+            ]);
+            throw $e;
+        } catch (\Throwable $e) {
+            Log::error('Product update failed', [
+                'product_id' => $this->product->id,
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
 
-            $this->dispatch('alert', ['type' => 'error', 'message' => 'Failed to update.']);
+            $this->dispatch('alert', [
+                'type' => 'error',
+                'message' => 'Failed to update product. Please try again.',
+            ]);
         }
     }
 
