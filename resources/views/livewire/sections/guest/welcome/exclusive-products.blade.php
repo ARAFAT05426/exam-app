@@ -4,7 +4,7 @@ use Livewire\Volt\Component;
 use App\Models\Product;
 
 new class extends Component {
-    public $products = []; // Initialize as empty array
+    public $products = [];
 
     public function load()
     {
