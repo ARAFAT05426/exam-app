@@ -21,7 +21,7 @@ new class extends Component {
 
 <button x-data @click="$store.cart.toggle()"
     class="relative flex-center flex-col space-y-0.5 hover:text-primary transition-all">
-    <x-icons.bag class="size-5 md:size-8 lg:size-12" />
+    <x-icons.bag class="size-6 md:size-8 lg:size-10" />
 
     <!-- Item count badge -->
     <div class="absolute -top-2 -right-2 size-3.5 md:size-5 flex-center bg-primary text-white text-xsm md:text-xs rounded-full"

@@ -81,6 +81,7 @@
     @endif
     <!-- Modals & Components -->
     <livewire:cart />
+    <livewire:search />
     <livewire:alert />
 
     <!-- Scripts -->

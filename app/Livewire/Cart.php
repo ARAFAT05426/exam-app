@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Models\Product;
 use App\Services\CartService;
 use Livewire\Component;
 
@@ -10,16 +9,16 @@ class Cart extends Component
 {
     protected $listeners = ['updated' => '$refresh'];
 
-    public function updateQuantity($productId, $quantity, CartService $cart)
+    public function updateQuantity($id, $quantity, CartService $cart)
     {
-        $cart->update($productId, $quantity);
+        $cart->update($id, $quantity);
         $this->dispatch('updated'); // Changed from emit to dispatch
         $this->dispatch('update_count');
     }
 
-    public function removeItem($productId, CartService $cart)
+    public function removeItem($id, CartService $cart)
     {
-        $cart->remove($productId);
+        $cart->remove($id);
         $this->dispatch('updated'); // Changed from emit to dispatch
         $this->dispatch('update_count'); // Changed from emit to dispatch
     }

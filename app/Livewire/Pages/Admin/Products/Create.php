@@ -96,7 +96,8 @@ class Create extends Component
 
             // Handle main product image using ImageService
             if ($this->image) {
-                $validated['image'] = $this->imageService->store($this->image, 'products');
+                // Pass true to enable watermark
+                $validated['image'] = $this->imageService->store($this->image, 'products', null, true);
             } else {
                 $validated['image'] = null;
             }
@@ -106,7 +107,8 @@ class Create extends Component
                 $galleryPaths = [];
                 foreach ($this->gallery_images as $galleryImage) {
                     if ($galleryImage) {
-                        $galleryPaths[] = $this->imageService->store($galleryImage, 'products/gallery');
+                        // Pass true to enable watermark for gallery too
+                        $galleryPaths[] = $this->imageService->store($galleryImage, 'products/gallery', null, true);
                     }
                 }
                 $validated['gallery_images'] = !empty($galleryPaths) ? $galleryPaths : null;
@@ -115,7 +117,6 @@ class Create extends Component
             }
 
             // Handle attributes, options, variations
-            $validated['attributes'] = $this->product_attributes ?: null;
             $validated['options'] = $this->options ?: null;
             $validated['variations'] = $this->variations ?: null;
 

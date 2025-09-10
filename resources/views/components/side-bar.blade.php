@@ -44,7 +44,11 @@
                                 fn($sub) => Str::startsWith($current, $sub['path']),
                             );
                         } elseif (!empty($item['path'])) {
-                            $active = Str::startsWith($current, $item['path']);
+                            // Exact match for Dashboard
+                            $active =
+                                $item['active_pattern'] === 'admin'
+                                    ? $current === $item['path'] // exact match
+                                    : Str::startsWith($current, $item['path']); // default behavior
                         }
                     @endphp
 
@@ -119,4 +123,20 @@
             </ul>
         @endforeach
     </nav>
+
+    <form method="POST" action="{{ route('logout') }}" class="sticky inset-x-0 bottom-0 border-t-0.25">
+        @csrf
+        <button type="submit"
+            class="px-5 py-3.5 flex items-center gap-2.5 rounded-xs hover:bg-red-500 hover:text-white text-red-600 w-full text-left">
+            <!-- Optional logout icon -->
+            <span class="-mt-0.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h4a2 2 0 012 2v1" />
+                </svg>
+            </span>
+            <span>Logout</span>
+        </button>
+    </form>
 </aside>

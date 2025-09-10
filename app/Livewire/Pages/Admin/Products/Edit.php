@@ -140,7 +140,14 @@ class Edit extends Component
             try {
                 $this->validate(['image' => ['required', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584']]);
 
-                $path = $this->imageService->update($this->image, $this->product->image, 'products');
+                // Pass true for watermark
+                $path = $this->imageService->update(
+                    $this->image,
+                    $this->product->image,
+                    'products',
+                    null,
+                    true
+                );
 
                 $this->product->update(['image' => $path]);
                 $this->existing_image = $path;
@@ -169,7 +176,13 @@ class Edit extends Component
                 $newImages = [];
                 foreach ($this->gallery_images as $galleryImage) {
                     if ($galleryImage instanceof UploadedFile) {
-                        $path = $this->imageService->store($galleryImage, 'products/gallery');
+                        // Pass true for watermark
+                        $path = $this->imageService->store(
+                            $galleryImage,
+                            'products/gallery',
+                            null,
+                            true
+                        );
                         $newImages[] = $path;
                     }
                 }
@@ -193,6 +206,7 @@ class Edit extends Component
             }
         }
     }
+
 
     public function loadSeries($id)
     {

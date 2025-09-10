@@ -7,10 +7,7 @@ use Illuminate\Http\UploadedFile;
 use Intervention\Image\ImageManager;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Drivers\Gd\Driver;
-use Intervention\Image\Encoders\JpegEncoder;
-use Intervention\Image\Encoders\PngEncoder;
 use Intervention\Image\Encoders\WebpEncoder;
-use Intervention\Image\Encoders\AutoEncoder;
 
 class ImageService
 {
@@ -27,7 +24,7 @@ class ImageService
         UploadedFile $image,
         string $folder = 'images',
         ?int $maxWidth = null,
-        ?string $watermark = null
+        bool $watermark = false // default: disabled, always uses site logo when true
     ): string {
         $img = $this->image->read($image->getPathname());
 
@@ -37,9 +34,9 @@ class ImageService
             $img->scale(width: $maxWidth);
         }
 
-        // Watermark
-        if ($watermark !== false) {
-            $logoPath = $watermark ?: $this->getLogo();
+        // Watermark with site logo (default: disabled)
+        if ($watermark) {
+            $logoPath = $this->getLogo();
             if ($logoPath && file_exists($logoPath)) {
                 $logo = $this->image->read($logoPath);
                 $logo->scale(width: min(150, (int)($img->width() * 0.075)));
@@ -66,7 +63,7 @@ class ImageService
         ?string $oldPath = null,
         string $folder = 'images',
         ?int $maxWidth = null,
-        ?string $watermark = null
+        bool $watermark = false // default: disabled, always uses site logo when true
     ): string {
         if ($oldPath) {
             $this->delete($oldPath);
