@@ -34,7 +34,6 @@ class Product extends Model
         'length',
         'width',
         'height',
-        'attributes',
         'options',
         'variations',
         'meta_title',
@@ -50,7 +49,6 @@ class Product extends Model
         'width'           => 'decimal:2',
         'height'          => 'decimal:2',
         'gallery_images'  => 'array',
-        'attributes'      => 'array',
         'options'         => 'array',
         'variations'      => 'array',
     ];
@@ -91,5 +89,10 @@ class Product extends Model
     public function scopeActiveInStock(Builder $query): Builder
     {
         return $query->active()->inStock();
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
     }
 }

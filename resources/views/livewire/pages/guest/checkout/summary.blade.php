@@ -1,9 +1,9 @@
 <x-common.widget class="sticky top-36 py-5 space-y-5 border-0.25">
     <x-slot name="title">
-        <h2 class="px-2.5 md:px-3.5 lg:px-5 h4">Order Summary</h2>
+        <h2 class="px-3.5 md:px-5 lg:px-8 h4">Order Summary</h2>
     </x-slot>
 
-    <div class="px-2.5 md:px-3.5 lg:px-5 space-y-5">
+    <div class="px-3.5 md:px-5 lg:px-8 space-y-5">
         {{-- Items --}}
         @if (count($items) > 0)
             <div class="max-h-64 rounded-xs overflow-y-auto">

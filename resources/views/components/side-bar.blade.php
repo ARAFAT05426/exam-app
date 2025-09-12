@@ -1,7 +1,7 @@
 @php use Illuminate\Support\Str; @endphp
 
 <aside
-    class="w-full lg:w-1/4 xl:w-[17.5%] bg-light h-screen border-r flex flex-col fixed lg:static top-0 left-0 z-50 transform transition-transform duration-300"
+    class="w-full lg:w-1/4 xl:w-[17.5%] bg-light h-screen border-r flex flex-col fixed lg:static top-0 left-0 z-20 transform transition-transform duration-300"
     :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'" x-cloak>
     <!-- Logo Header -->
     <div class="px-8 py-1.5 flex-between border-b-0.25">
@@ -26,7 +26,7 @@
             @if (!empty($section['title']))
                 <div class="flex-center text-muted-foreground">
                     <hr class="w-full border-dashed">
-                    <span class="h7 font-open_Sans px-1.5 whitespace-nowrap">{{ $section['title'] }}</span>
+                    <span class="h7 font-open_sans px-1.5 whitespace-nowrap">{{ $section['title'] }}</span>
                     <hr class="w-full border-dashed">
                 </div>
             @endif

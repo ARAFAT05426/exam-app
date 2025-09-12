@@ -163,7 +163,7 @@ new class extends Component {
                 {{-- Header --}}
                 <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3.5">
                     <div>
-                        <h2 class="h6 font-open_Sans">Order #{{ $order->id }}</h2>
+                        <h2 class="h6 font-open_sans">Order #{{ $order->id }}</h2>
                         <p class="des italic">Placed on {{ $order->created_at->format('M j, Y') }}</p>
                     </div>
                     <button wire:click="resetSearch"
@@ -175,7 +175,7 @@ new class extends Component {
                 {{-- Status --}}
                 <div class="p-5 space-y-2.5 border-0.25 rounded-xs">
                     <div class="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
-                        <h3 class="h6 font-open_Sans">Order Status</h3>
+                        <h3 class="h6 font-open_sans">Order Status</h3>
                         <div class="flex flex-wrap gap-2">
                             <x-common.status-pill :variant="strtolower($order->status)" :text="strtolower($order->status)" />
                             <div class="flex items-center gap-1.5">
@@ -189,7 +189,7 @@ new class extends Component {
                 <div class="grid md:grid-cols-2 gap-5">
                     {{-- Customer Info --}}
                     <div class="p-5 space-y-2.5 border-0.25 rounded-xs">
-                        <h3 class="h6 font-open_Sans">Customer</h3>
+                        <h3 class="h6 font-open_sans">Customer</h3>
                         <div class="space-y-0.5">
                             <p class="font-medium">{{ $order->customer_name }}</p>
                             @if ($order->customer_email)
@@ -203,7 +203,7 @@ new class extends Component {
 
                     {{-- Shipping Address --}}
                     <div class="p-5 space-y-2.5 border-0.25 rounded-xs">
-                        <h3 class="h6 font-open_Sans">Shipping Address</h3>
+                        <h3 class="h6 font-open_sans">Shipping Address</h3>
                         <div class="text-sm space-y-1">
                             <p>{{ $order->shipping_address }}</p>
                             <p>{{ $order->shipping_city }}@if ($order->shipping_state)
@@ -233,7 +233,7 @@ new class extends Component {
                                         <p class="h7 capitalize">{{ $item['name'] ?? 'Product' }}</p>
                                         <p class="des italic">Qty: {{ $item['quantity'] ?? 1 }}</p>
                                     </div>
-                                    <p class="h6 font-open_Sans">
+                                    <p class="h6 font-open_sans">
                                         ৳ {{ number_format(($item['price'] ?? 0) * ($item['quantity'] ?? 1), 2) }}
                                     </p>
                                 </div>
@@ -245,7 +245,7 @@ new class extends Component {
 
                 {{-- Order Summary --}}
                 <div class="p-5 space-y-2.5 border-0.25 rounded-xs">
-                    <h3 class="h6 font-open_Sans">Order Summary</h3>
+                    <h3 class="h6 font-open_sans">Order Summary</h3>
                     <div class="space-y-0.5">
                         <div class="flex-between">
                             <span>Subtotal</span>
@@ -273,7 +273,7 @@ new class extends Component {
                                 <span>৳ {{ number_format($order->tax, 2) }}</span>
                             </div>
                         @endif
-                        <div class="pt-2.5 flex-between h7 font-open_Sans border-t-0.25">
+                        <div class="pt-2.5 flex-between h7 font-open_sans border-t-0.25">
                             <span>Total</span>
                             <span>৳ {{ number_format($order->total ?? 0, 2) }}</span>
                         </div>

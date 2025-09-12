@@ -143,7 +143,7 @@ new class extends Component {
             @foreach ($this->tabs() as $tabKey => $tab)
                 @if ($tab['visible'])
                     <button wire:click="setTab('{{ $tabKey }}')"
-                        class="h7 font-open_Sans py-1.5 border-b-2 transition-all {{ $activeTab === $tabKey ? 'font-semibold text-primary border-primary' : 'border-transparent' }}">
+                        class="h7 font-open_sans py-1.5 border-b-2 transition-all {{ $activeTab === $tabKey ? 'font-semibold text-primary border-primary' : 'border-transparent' }}">
                         {{ $tab['label'] }}
                     </button>
                 @endif
@@ -210,7 +210,7 @@ new class extends Component {
                     <div class="p-5 md:p-8 border-0.25 rounded-xs">
                         <div class="flex flex-col md:flex-row md:items-center gap-3.5 mb-3.5">
                             <div class="min-w-52 text-center space-y-1.5">
-                                <div class="h2 font-open_Sans text-primary">
+                                <div class="h2 font-open_sans text-primary">
                                     {{ number_format($this->getAverageRating(), 1) }}</div>
 
                                 <div class="des italic">{{ $this->getReviewsCount() }} reviews</div>

@@ -7,10 +7,10 @@
                     <!-- Customer Information -->
                     <x-common.widget class="py-5 space-y-5 border-0.25">
                         <x-slot name="title">
-                            <h2 class="px-2.5 md:px-3.5 lg:px-5 h4">Customer Information</h2>
+                            <h2 class="px-3.5 md:px-5 lg:px-8 h4">Customer Information</h2>
                         </x-slot>
 
-                        <div class="px-2.5 md:px-3.5 lg:px-5 space-y-4">
+                        <div class="px-3.5 md:px-5 lg:px-8 space-y-4">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                                 <x-fields.text-field name="customer_name" label="Full Name" model="customer_name"
                                     required :error="$errors->first('customer_name')" />
@@ -27,10 +27,10 @@
                     <!-- Shipping Address -->
                     <x-common.widget class="py-5 space-y-5 border-0.25">
                         <x-slot name="title">
-                            <h2 class="px-2.5 md:px-3.5 lg:px-5 h4">Shipping Address</h2>
+                            <h2 class="px-3.5 md:px-5 lg:px-8 h4">Shipping Address</h2>
                         </x-slot>
 
-                        <div class="px-2.5 md:px-3.5 lg:px-5 grid grid-cols-2 gap-3.5">
+                        <div class="px-3.5 md:px-5 lg:px-8 grid grid-cols-2 gap-3.5">
                             <x-fields.text-field name="shipping_country" label="Country" model="shipping_country"
                                 required :error="$errors->first('shipping_country')" />
 
@@ -88,47 +88,49 @@
 
                     <x-common.widget class="py-5 space-y-5 border-0.25">
                         <x-slot name="title">
-                            <h2 class="px-2.5 md:px-3.5 lg:px-5 h4">Payment Method</h2>
+                            <h2 class="px-3.5 md:px-5 lg:px-8 h4">Payment Method</h2>
                         </x-slot>
 
-                        <div class="px-2.5 md:px-3.5 lg:px-5">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="px-3.5 md:px-5 lg:px-8">
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
                                 @foreach ($paymentMethods as $method)
                                     <div wire:key="payment-{{ $method['id'] }}" role="radio" tabindex="0"
                                         aria-checked="{{ $payment_method === $method['id'] ? 'true' : 'false' }}"
                                         wire:click="$set('payment_method','{{ $method['id'] }}')"
                                         wire:keydown.enter="$set('payment_method','{{ $method['id'] }}')"
-                                        class="p-3.5 last:col-span-2 flex items-center gap-2.5 border-0.25 rounded-xs cursor-pointer hover:border-primary transition-all
+                                        class="p-4 flex items-center gap-3 border-0.25 rounded-md cursor-pointer hover:border-primary transition-all
                     {{ $payment_method === $method['id'] ? 'border-primary bg-primary/5' : '' }}">
 
                                         @if (!empty($method['image']))
                                             <img src="{{ $method['image'] }}" alt="{{ $method['name'] }}"
-                                                class="w-14 h-12 object-contain flex-shrink-0">
+                                                class="w-16 h-16 sm:w-20 sm:h-20 object-contain flex-shrink-0">
                                         @endif
 
-                                        <div class="space-y-2">
-                                            <h4 class="h7 font-open_Sans">{{ $method['name'] }}</h4>
-                                            <span class="des">{{ $method['description'] }}</span>
+                                        <div class="space-y-1">
+                                            <h4 class="h7 font-open_sans text-sm sm:text-base">{{ $method['name'] }}
+                                            </h4>
+                                            <p class="text-xs sm:text-sm text-gray-600">{{ $method['description'] }}</p>
                                         </div>
                                     </div>
                                 @endforeach
                             </div>
 
                             @error('payment_method')
-                                <div class="px-2.5 md:px-3.5 lg:px-5">
-                                    <span class="text-red-500 text-xs">{{ $message }}</span>
+                                <div class="mt-2">
+                                    <span class="text-red-500 text-xs sm:text-sm">{{ $message }}</span>
                                 </div>
                             @enderror
                         </div>
                     </x-common.widget>
 
 
+
                     <!-- Order Notes -->
                     <x-common.widget class="py-5 space-y-5 border-0.25">
                         <x-slot name="title">
-                            <h2 class="px-2.5 md:px-3.5 lg:px-5 h4">Order Notes (Optional)</h2>
+                            <h2 class="px-3.5 md:px-5 lg:px-8 h4">Order Notes (Optional)</h2>
                         </x-slot>
-                        <div class="px-2.5 md:px-3.5 lg:px-5">
+                        <div class="px-3.5 md:px-5 lg:px-8">
                             <x-fields.textarea-field name="notes" label="Add any special instructions for your order"
                                 model="notes" rows="3" placeholder="e.g., Please leave at the front door" />
                         </div>

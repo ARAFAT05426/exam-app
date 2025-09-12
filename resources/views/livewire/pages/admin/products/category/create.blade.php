@@ -11,7 +11,6 @@ new class extends Component {
 
     public string $name = '';
     public string $slug = '';
-    public $image = null;
     public ?string $description = null;
     public ?string $meta_title = null;
     public ?string $meta_description = null;
@@ -23,11 +22,10 @@ new class extends Component {
     protected function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'unique:product_categories,slug'],
-            'image' => ['nullable', 'image', 'max:3584'], // max:3072 means 2MB
+            'name' => ['required', 'string', 'max:125'],
+            'slug' => ['required', 'string', 'max:125', 'unique:product_categories,slug'],
             'description' => ['nullable', 'string'],
-            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_title' => ['nullable', 'string', 'max:125'],
             'meta_description' => ['nullable', 'string'],
             'meta_keywords' => ['nullable', 'string'],
             'status' => ['required', Rule::in(['active', 'draft'])],
@@ -38,10 +36,6 @@ new class extends Component {
     {
         try {
             $validated = $this->validate();
-
-            if ($this->image) {
-                $validated['image'] = $this->image->store('product_categories', 'public');
-            }
 
             ProductCategory::create($validated);
 
@@ -54,10 +48,6 @@ new class extends Component {
             ]);
             throw $e;
         } catch (\Throwable $e) {
-            if (!empty($validated['image'] ?? null)) {
-                Storage::disk('public')->delete($validated['image']);
-            }
-
             \Log::error('Product category creation failed', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
@@ -83,7 +73,7 @@ new class extends Component {
         {{-- Basic Info --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Category Info</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_sans">Category Info</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -99,7 +89,7 @@ new class extends Component {
         {{-- SEO & Status --}}
         <x-common.widget class="bg-light pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">SEO & Status</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_sans">SEO & Status</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">

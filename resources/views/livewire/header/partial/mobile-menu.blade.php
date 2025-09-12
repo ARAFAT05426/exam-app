@@ -109,7 +109,7 @@ new class extends Component {
     @endif
 
     <!-- Support Section -->
-    <div class="border-t pt-4">
+    <div class="border-t-0.25 pt-5">
         <a href="tel:{{ $site_setting->phone ?? '' }}"
             class="flex items-center gap-3 hover:text-primary transition-colors duration-200">
             <svg class="w-6 h-6 text-primary flex-shrink-0" fill="currentColor" viewBox="0 0 448 448">

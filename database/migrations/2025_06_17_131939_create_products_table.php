@@ -36,7 +36,6 @@ return new class extends Migration
             $table->decimal('width', 8, 2)->nullable();
             $table->decimal('height', 8, 2)->nullable();
             // Product Attributes
-            $table->json('attributes')->nullable();
             $table->json('options')->nullable();
             $table->json('variations')->nullable();
             $table->string('meta_title')->nullable();

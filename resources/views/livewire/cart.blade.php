@@ -13,7 +13,7 @@
         <!-- Header -->
         <div x-cloak class="px-8 py-5 border-b sticky top-0">
             <div class="flex justify-between items-center">
-                <h2 class="h4 font-open_Sans">Your Cart</h2>
+                <h2 class="h4 font-open_sans">Your Cart</h2>
                 <button @click="$store.cart.close()" class="btn px-2.5 py-1.5 text-xs border-0.25 rounded-full">
                     ✕
                 </button>
@@ -99,7 +99,7 @@
 
             <!-- Real footer content -->
             <div wire:loading.remove>
-                <div class="flex-between h4 font-open_Sans">
+                <div class="flex-between h4 font-open_sans">
                     <span class="font-bold">Total:</span>
                     <span class="font-bold">৳{{ number_format($total, 2) }}</span>
                 </div>

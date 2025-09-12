@@ -23,7 +23,7 @@ new class extends Component {
         </div>
 
         {{-- Title --}}
-        <h1 class="h4 font-open_Sans text-red-500">Order Failed</h1>
+        <h1 class="h4 font-open_sans text-red-500">Order Failed</h1>
 
         {{-- Order Number --}}
         <p>

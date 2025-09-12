@@ -15,7 +15,7 @@ new class extends Component {
 <div class="bg-light p-5 space-y-5">
     <div class="flex-between">
         <div class="space-y-1.5">
-            <h1 class="h4 font-open_Sans">Contact Details</h1>
+            <h1 class="h4 font-open_sans">Contact Details</h1>
             <p class="des italic">Customer inquiry information</p>
         </div>
         <div class="bg-primary/25 px-3.5 py-1.5 backdrop-blur-sm rounded-xs">

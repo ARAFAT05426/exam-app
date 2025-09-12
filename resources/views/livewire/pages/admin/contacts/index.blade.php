@@ -49,7 +49,7 @@ new class extends Component {
         @endif
     @endforeach
 
-    <div class="bg-light p-5 overflow-x-auto">
+    <div class="bg-light p-5 custom-scroll overflow-x-auto">
 
         <div class="w-full" wire:loading.remove>
             <table class="w-full text-sm border border-dashed">

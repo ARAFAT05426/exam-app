@@ -43,7 +43,7 @@ export default {
             },
             fontFamily: {
                 inter: ['Rubik', 'sans-serif'],
-                open_Sans: ['Open Sans', 'sans-serif']
+                open_sans: ['Open Sans', 'sans-serif']
             },
             fontSize: {
                 xsm: ['0.5rem', { lineHeight: '0.5rem' }],

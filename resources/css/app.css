@@ -24,6 +24,27 @@ body {
     display: none;
 }
 
+/* Custom scrollbar styles */
+.custom-scroll::-webkit-scrollbar {
+    display: block;
+    /* reset */
+    height: 8px !important;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+    background: #f1f1f1 !important;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+    background: #888 !important;
+    border-radius: 4px !important;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+    background: #555 !important;
+}
+
+
 select {
     border-color: hsl(240 5.9% 90%);
 }
@@ -77,7 +98,7 @@ th {
 }
 
 .des {
-    @apply opacity-75 text-xs md:text-sm lg:text-base;
+    @apply text-opacity-75 text-xxs md:text-xs lg:text-sm;
 }
 
 /* Base Button Styles */

@@ -50,11 +50,11 @@ new class extends Component {
     <livewire:header.partial.top />
 
     <!-- Main Header -->
-    <header :class="fixed ? 'fixed top-0 inset-x-0 bg-light z-5 animate-fade-in-down shadow-lg' : 'relative'"
+    <header :class="fixed ? 'fixed top-0 inset-x-0 bg-white z-50 animate-fade-in-down shadow-lg' : 'relative'"
         class="transition-all duration-300">
 
-        <!-- Middle Bar -->
-        <div class="bg-dark text-white">
+        <!-- Middle Bar - Hide when fixed -->
+        <div :class="fixed ? 'hidden' : 'block'" class="bg-dark text-white transition-all duration-300">
             <div class="container py-2.5">
                 <div class="flex items-center justify-between gap-3 lg:gap-5">
                     <!-- Mobile Menu Toggle -->
@@ -193,14 +193,51 @@ new class extends Component {
             </div>
         </div>
 
-        <!-- Bottom Navigation -->
-        <hr class= />
-        <!-- Desktop Navigation -->
-        <nav class="hidden md:block">
+        <!-- Bottom Navigation - Show when fixed AND on mobile -->
+        <!-- Mobile Menu Toggle for Fixed State -->
+        <div x-show="fixed" class="md:hidden bg-white border-b">
+            <div class="container py-3">
+                <div class="flex items-center justify-between">
+                    <!-- Mobile Menu Toggle -->
+                    <button @click="mobileOpen = !mobileOpen" class="p-2" aria-label="Toggle Navigation Menu">
+                        <svg x-show="!mobileOpen" class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+                            <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                        </svg>
+                        <svg x-show="mobileOpen" x-cloak class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+                            <path d="M6 6l12 12M6 18L18 6" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                        </svg>
+                    </button>
+
+                    <!-- Compact Logo -->
+                    <div class="flex-shrink-0">
+                        <x-common.application-logo href="{{ route('home') }}" class="w-8 h-auto text-primary" />
+                    </div>
+
+                    <!-- Right Actions -->
+                    <div class="flex items-center gap-2">
+                        <button @click="$store.search.openSearch()" class="p-2" aria-label="Search">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M21 21l-4.35-4.35m1.68-5.4a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </button>
+                        <div class="flex-shrink-0">
+                            <livewire:count />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Desktop Navigation - Always visible on desktop, show when fixed -->
+        <nav class="hidden md:block bg-white border-b" :class="fixed ? 'border-gray-200' : ''">
             <div class="container py-3.5">
                 <div class="flex items-center justify-between">
                     <!-- Main Navigation -->
-                    <div class="flex items-center gap-3.5 md:gap-5 lg:gap-8">
+                    <div class="flex items-center gap-3.5 md:gap-5 lg:gap-8" :class="fixed ? 'flex-1' : ''">
                         @foreach ($items as $index => $item)
                             <a href="{{ $item['url'] }}"
                                 class="hover:text-primary font-medium transition-colors duration-200 lg:text-base {{ $this->currentRoute($item['url']) ? 'text-primary' : '' }}">
@@ -224,7 +261,7 @@ new class extends Component {
 
                                     <!-- Dropdown Menu -->
                                     <div
-                                        class="absolute left-0 top-full mt-6 w-56 lg:w-64 bg-light rounded-xs border-0.25 py-0.5 opacity-0 scale-75 invisible z-5 group-hover:opacity-100 group-hover:scale-100 group-hover:visible transition-all duration-300 ease-out">
+                                        class="absolute left-0 top-full mt-6 w-56 lg:w-64 bg-light rounded-xs border-0.25 py-0.5 opacity-0 scale-75 invisible z-50 group-hover:opacity-100 group-hover:scale-100 group-hover:visible transition-all duration-300 ease-out">
 
                                         @foreach ($brands as $brand)
                                             <div class="relative group/brand">
@@ -277,28 +314,49 @@ new class extends Component {
                         @endforeach
                     </div>
 
-                    <!-- Support Section -->
-                    <div class="flex items-center space-x-2 lg:space-x-3">
-                        <div class="flex-shrink-0">
-                            <svg class="w-6 h-6 lg:w-8 lg:h-8 text-primary" fill="currentColor"
-                                viewBox="0 0 448 448">
-                                <path
-                                    d="M384,172.4C384,83.6,312.4,12,224,12S64,83.6,64,172c0,0,0,0,0,0.4C28.4,174.4,0,204,0,240v8c0,37.6,30.4,68,68,68h3.6 l28.4,45.2c20,32,54,50.8,91.6,50.8h5.6c3.6,13.6,16,24,30.8,24c17.6,0,32-14.4,32-32c0-17.6-14.4-32-32-32 c-14.8,0-27.2,10.4-30.8,24h-5.6c-32,0-61.2-16.4-78-43.6L90.4,316H96c8.8,0,16-7.2,16-16V188c0-8.8-7.2-16-16-16H80 c0-79.6,64.4-144,144-144s144,64.4,144,144h-16c-8.8,0-16,7.2-16,16v112c0,8.8,7.2,16,16,16h28c37.6,0,68-30.4,68-68v-8 C448,204,419.6,174.4,384,172.4z M228,388c8.8,0,16,7.2,16,16s-7.2,16-16,16s-16-7.2-16-16S219.2,388,228,388z M96,188v112H68 c-28.8,0-52-23.2-52-52v-8c0-28.8,23.2-52,52-52H96z M432,248c0,28.8-23.2,52-52,52h-28V188h28c28.8,0,52,23.2,52,52V248z">
-                                </path>
-                                <path
-                                    d="M290.4,72.4c-0.8-0.4-2-1.2-3.2-2c-1.2-0.8-2.4-1.6-3.2-2c-3.6-2.4-8.8-1.2-10.8,2.8S272,79.6,276,82 c0.8,0.4,2,1.2,3.2,2s2.4,1.6,3.6,2c1.2,0.8,2.8,1.2,4,1.2c2.8,0,5.2-1.2,6.8-4C295.6,79.6,294.4,74.8,290.4,72.4z">
-                                </path>
-                                <path
-                                    d="M224,52c-34,0-66,14.8-88,40.4c-2.8,3.2-2.4,8.4,0.8,11.2c1.6,1.2,3.2,2,5.2,2c2.4,0,4.4-0.8,6-2.8 c19.2-22,46.8-34.8,76-34.8c7.2,0,14.4,0.8,21.6,2.4c4.4,0.8,8.4-2,9.6-6s-2-8.4-6-9.6C240.8,52.8,232.4,52,224,52z">
-                                </path>
-                            </svg>
+                    <!-- Right Section - Search + Support when fixed -->
+                    <div class="flex items-center gap-3 lg:gap-4">
+                        <!-- Search Icon (only visible when fixed/scrolled) -->
+                        <div x-show="fixed" x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0 scale-75"
+                            x-transition:enter-end="opacity-100 scale-100"
+                            x-transition:leave="transition ease-in duration-150"
+                            x-transition:leave-start="opacity-100 scale-100"
+                            x-transition:leave-end="opacity-0 scale-75" class="flex-shrink-0">
+                            <button @click="$store.search.openSearch()"
+                                class="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200 hover:text-primary"
+                                aria-label="Search">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M21 21l-4.35-4.35m1.68-5.4a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </button>
                         </div>
-                        <a href="tel:{{ $site_setting->phone ?? '' }}"
-                            class="flex flex-col hover:text-primary transition-colors duration-200">
-                            <span class="font-semibold lg:text-base">24/7 Support</span>
-                            <span
-                                class="text-xs lg opacity-75 truncate max-w-20 lg:max-w-none">{{ $site_setting->phone ?? '' }}</span>
-                        </a>
+
+                        <!-- Support Section -->
+                        <div class="flex items-center space-x-2 lg:space-x-3">
+                            <div class="flex-shrink-0">
+                                <svg class="w-6 h-6 lg:w-8 lg:h-8 text-primary" fill="currentColor"
+                                    viewBox="0 0 448 448">
+                                    <path
+                                        d="M384,172.4C384,83.6,312.4,12,224,12S64,83.6,64,172c0,0,0,0,0,0.4C28.4,174.4,0,204,0,240v8c0,37.6,30.4,68,68,68h3.6 l28.4,45.2c20,32,54,50.8,91.6,50.8h5.6c3.6,13.6,16,24,30.8,24c17.6,0,32-14.4,32-32c0-17.6-14.4-32-32-32 c-14.8,0-27.2,10.4-30.8,24h-5.6c-32,0-61.2-16.4-78-43.6L90.4,316H96c8.8,0,16-7.2,16-16V188c0-8.8-7.2-16-16-16H80 c0-79.6,64.4-144,144-144s144,64.4,144,144h-16c-8.8,0-16,7.2-16,16v112c0,8.8,7.2,16,16,16h28c37.6,0,68-30.4,68-68v-8 C448,204,419.6,174.4,384,172.4z M228,388c8.8,0,16,7.2,16,16s-7.2,16-16,16s-16-7.2-16-16S219.2,388,228,388z M96,188v112H68 c-28.8,0-52-23.2-52-52v-8c0-28.8,23.2-52,52-52H96z M432,248c0,28.8-23.2,52-52,52h-28V188h28c28.8,0,52,23.2,52,52V248z">
+                                    </path>
+                                    <path
+                                        d="M290.4,72.4c-0.8-0.4-2-1.2-3.2-2c-1.2-0.8-2.4-1.6-3.2-2c-3.6-2.4-8.8-1.2-10.8,2.8S272,79.6,276,82 c0.8,0.4,2,1.2,3.2,2s2.4,1.6,3.6,2c1.2,0.8,2.8,1.2,4,1.2c2.8,0,5.2-1.2,6.8-4C295.6,79.6,294.4,74.8,290.4,72.4z">
+                                    </path>
+                                    <path
+                                        d="M224,52c-34,0-66,14.8-88,40.4c-2.8,3.2-2.4,8.4,0.8,11.2c1.6,1.2,3.2,2,5.2,2c2.4,0,4.4-0.8,6-2.8 c19.2-22,46.8-34.8,76-34.8c7.2,0,14.4,0.8,21.6,2.4c4.4,0.8,8.4-2,9.6-6s-2-8.4-6-9.6C240.8,52.8,232.4,52,224,52z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <a href="tel:{{ $site_setting->phone ?? '' }}"
+                                class="flex flex-col hover:text-primary transition-colors duration-200">
+                                <span class="font-semibold lg:text-base">24/7 Support</span>
+                                <span
+                                    class="text-xs lg opacity-75 truncate max-w-20 lg:max-w-none">{{ $site_setting->phone ?? '' }}</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -309,7 +367,8 @@ new class extends Component {
             x-transition:enter-start="opacity-0 -translate-y-2.5" x-transition:enter-end="opacity-100 translate-y-0"
             x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0"
             x-transition:leave-end="opacity-0 -translate-y-2.5"
-            class="absolute md:hidden bg-light border-t shadow-lg inset-x-0 top-full z-50" style="display: none;">
+            class="absolute inset-x-0 top-full md:hidden px-3.5 bg-light border-t-0.25 shadow-lg z-50"
+            style="display: none;">
             <livewire:header.partial.mobile-menu />
         </div>
     </header>

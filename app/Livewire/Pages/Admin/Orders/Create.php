@@ -140,35 +140,36 @@ class Create extends Component
 
     public function save()
     {
-        $validated = $this->validate();
-
-        // Prepare data for OrderService
-        $orderData = [
-            'customer_name' => $validated['customer_name'],
-            'customer_email' => $validated['customer_email'],
-            'customer_phone' => $validated['customer_phone'],
-            'shipping_address' => $validated['shipping_address'],
-            'shipping_city' => $validated['shipping_city'],
-            'shipping_state' => $validated['shipping_state'],
-            'shipping_postcode' => $validated['shipping_postcode'],
-            'shipping_country' => $validated['shipping_country'],
-            'subtotal' => $validated['subtotal'],
-            'discount' => $validated['discount'] ?? 0,
-            'shipping_cost' => $validated['shipping_cost'] ?? 0,
-            'tax' => $validated['tax'] ?? 0,
-            'total' => $validated['total'],
-            'coupon_code' => $this->coupon_code,
-            'payment_method' => $validated['payment_method'],
-            'payment_details' => $this->payment_details,
-        ];
-
-        // Use OrderService to create the order
-        $orderService = new OrderService();
-        $orderService->create($orderData, $this->items);
-
-        session()->flash('success', 'Order created successfully!');
-        return redirect()->route('admin.orders.index');
         try {
+            $validated = $this->validate();
+
+            // Prepare data for OrderService
+            $orderData = [
+                'customer_name' => $validated['customer_name'],
+                'customer_email' => $validated['customer_email'],
+                'customer_phone' => $validated['customer_phone'],
+                'shipping_address' => $validated['shipping_address'],
+                'shipping_city' => $validated['shipping_city'],
+                'shipping_state' => $validated['shipping_state'],
+                'shipping_postcode' => $validated['shipping_postcode'],
+                'shipping_country' => $validated['shipping_country'],
+                'subtotal' => $validated['subtotal'],
+                'discount' => $validated['discount'] ?? 0,
+                'shipping_cost' => $validated['shipping_cost'] ?? 0,
+                'tax' => $validated['tax'] ?? 0,
+                'total' => $validated['total'],
+                'coupon_code' => $this->coupon_code,
+                'payment_method' => $validated['payment_method'],
+                'payment_details' => $this->payment_details,
+            ];
+
+            // Use OrderService to create the order
+            $orderService = new OrderService();
+            $orderService->create($orderData, $this->items);
+
+
+            session()->flash('success', 'Order created successfully!');
+            return redirect()->route('admin.orders.index');
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->dispatch('alert', [
                 'type' => 'warning',

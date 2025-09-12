@@ -52,7 +52,6 @@ new class extends Component {
                 <thead class="bg-gray-50/50 uppercase">
                     <tr class="tracking-wider">
                         <th class="py-6 px-5 border border-dashed text-center">#</th>
-                        <th class="py-6 px-5 border border-dashed text-left">Image</th>
                         <th class="py-6 px-5 border border-dashed text-left">Name</th>
                         <th class="py-6 px-5 border border-dashed text-left">Slug</th>
                         <th class="py-6 px-5 border border-dashed text-center">Status</th>
@@ -65,14 +64,6 @@ new class extends Component {
                         <tr class="hover:bg-muted/75">
                             <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ ($categories->currentPage() - 1) * $categories->perPage() + $index + 1 }}
-                            </td>
-                            <td class="px-5 py-2.5 border border-dashed">
-                                @if ($category->image)
-                                    <img src="{{ Storage::url($category->image) }}" alt="Image"
-                                        class="w-10 h-10 object-cover rounded" />
-                                @else
-                                    <span class="text-xs italic opacity-75">No image</span>
-                                @endif
                             </td>
                             <td class="px-5 py-2.5 border border-dashed font-medium">
                                 {{ Str::limit($category->name, 25) }}

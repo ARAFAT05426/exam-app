@@ -15,20 +15,20 @@ class Index extends Component
     public array $categories = [];
     public array $brands = [];
 
-    public ?int $category = null;
-    public ?int $brand = null;
-    public string $search = '';
-    public ?float $minPrice = null;
-    public ?float $maxPrice = null;
-    public ?string $series = null; // <-- new property
+    public $category = null;
+    public $brand = null;
+    public $search = '';
+    public $minPrice = null;
+    public $maxPrice = null;
+    public $series = null;
 
     public int $perPage = 6;
     public bool $isLoaded = false;
 
-    protected $queryString = [
+    protected $query = [
         'category' => ['except' => null],
         'brand' => ['except' => null],
-        'series' => ['except' => null], // <-- new query string
+        'series' => ['except' => null],
         'search' => ['except' => ''],
         'minPrice' => ['except' => null],
         'maxPrice' => ['except' => null],
@@ -38,22 +38,26 @@ class Index extends Component
     {
         $this->loadCategories();
         $this->loadBrands();
+        $this->normalize();
+    }
+
+    public function hydrate(): void
+    {
+        $this->normalize();
+    }
+
+    private function normalize(): void
+    {
+        foreach (['category', 'brand', 'minPrice', 'maxPrice', 'series', 'search'] as $filter) {
+            $this->$filter = $this->$filter === '' ? null : $this->$filter;
+        }
+
+        $this->search = $this->search ?? '';
     }
 
     public function initialize(): void
     {
         $this->isLoaded = true;
-    }
-
-    public function hydrate(): void
-    {
-        // Normalize empty string query params to null or default values
-        $this->category = $this->category === '' ? null : $this->category;
-        $this->brand = $this->brand === '' ? null : $this->brand;
-        $this->series = $this->series === '' ? null : $this->series;
-        $this->minPrice = $this->minPrice === '' ? null : $this->minPrice;
-        $this->maxPrice = $this->maxPrice === '' ? null : $this->maxPrice;
-        $this->search = $this->search === null ? '' : $this->search;
     }
 
     public function updated($property): void
@@ -73,12 +77,11 @@ class Index extends Component
         $this->categories = ProductCategory::activeProducts()
             ->withCount('products')
             ->get()
-            ->map(fn($category) => [
-                'id' => $category->id,
-                'name' => $category->name,
-                'product_count' => $category->products_count,
-            ])
-            ->toArray();
+            ->map(fn($c) => [
+                'id' => $c->id,
+                'name' => $c->name,
+                'product_count' => $c->products_count,
+            ])->toArray();
     }
 
     public function loadBrands(): void
@@ -88,49 +91,38 @@ class Index extends Component
             ->ordered()
             ->withCount(['products' => fn($q) => $q->active()])
             ->get()
-            ->map(fn($brand) => [
-                'id' => $brand->id,
-                'name' => $brand->name,
-                'product_count' => $brand->products_count,
-                'logo' => $brand->logo_url,
-                'series' => collect(explode(',', $brand->series ?? []))
+            ->map(fn($b) => [
+                'id' => $b->id,
+                'name' => $b->name,
+                'product_count' => $b->products_count,
+                'logo' => $b->logo_url,
+                'series' => collect(explode(',', $b->series ?? []))
                     ->map(fn($s) => strtolower(str_replace(' ', '', $s)))
                     ->toArray(),
-            ])
-            ->toArray();
+            ])->toArray();
     }
 
-    public function toggleCategory(int $id): void
+    // Generic toggle method for any filter
+    public function toggleFilter(string $filter, $value): void
     {
-        $this->category = $this->category === $id ? null : $id;
-    }
-
-    public function toggleBrand(int $id): void
-    {
-        $this->brand = $this->brand === $id ? null : $id;
-    }
-
-    public function toggleSeries(?string $series): void
-    {
-        $this->series = $this->series === $series ? null : $series;
+        if (!property_exists($this, $filter)) return;
+        $this->$filter = $this->$filter == $value ? null : $value;
     }
 
     public function getProducts()
     {
-        if (!$this->isLoaded) {
-            return collect();
-        }
+        if (!$this->isLoaded) return collect();
 
         return Product::active()
-            ->when($this->category, fn($q) => $q->where('product_category_id', $this->category))
-            ->when($this->brand, fn($q) => $q->where('product_brand_id', $this->brand))
+            ->when($this->category, fn($q) => $q->where('product_category_id', (int)$this->category))
+            ->when($this->brand, fn($q) => $q->where('product_brand_id', (int)$this->brand))
             ->when($this->series, fn($q) => $q->whereRaw(
                 "REPLACE(LOWER(series), ' ', '') = ?",
                 [$this->series]
             ))
             ->when($this->search, fn($q) => $q->where('name', 'like', "%{$this->search}%"))
-            ->when(is_numeric($this->minPrice), fn($q) => $q->where('price', '>=', $this->minPrice))
-            ->when(is_numeric($this->maxPrice), fn($q) => $q->where('price', '<=', $this->maxPrice))
+            ->when(is_numeric($this->minPrice), fn($q) => $q->where('price', '>=', (float)$this->minPrice))
+            ->when(is_numeric($this->maxPrice), fn($q) => $q->where('price', '<=', (float)$this->maxPrice))
             ->latest()
             ->paginate($this->perPage);
     }

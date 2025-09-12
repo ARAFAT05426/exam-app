@@ -46,10 +46,6 @@ class ProductFactory extends Factory
             'length'              => $this->faker->randomFloat(2, 1, 100),
             'width'               => $this->faker->randomFloat(2, 1, 100),
             'height'              => $this->faker->randomFloat(2, 1, 100),
-            'attributes'          => [
-                'color' => $this->faker->safeColorName(),
-                'size'  => $this->faker->randomElement(['S', 'M', 'L', 'XL']),
-            ],
             'options'             => [
                 'warranty' => '1 year',
                 'returnable' => true,

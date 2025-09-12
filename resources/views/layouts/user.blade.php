@@ -86,7 +86,7 @@
                         {{ $initials }}
                     </div>
                     <div class="space-y-0.5">
-                        <h4 class="h5 font-open_Sans line-clamp-1">{{ $user->name }}</h4>
+                        <h4 class="h5 font-open_sans line-clamp-1">{{ $user->name }}</h4>
                         <p class="des line-clamp-1 italic">{{ $user->email }}</p>
                     </div>
                 </div>
