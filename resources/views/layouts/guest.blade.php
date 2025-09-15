@@ -76,7 +76,7 @@
     <x-footer />
 
     <!-- Bottom Navigation Bar -->
-    <nav class="fixed inset-x-0 bottom-0 bg-light border-t-0.25 md:hidden">
+    <nav class="fixed inset-x-0 bottom-0 bg-light border-t-0.25 md:hidden z-10">
         <div class="grid {{ request()->routeIs('products.index') ? 'grid-cols-5' : 'grid-cols-4' }} h-16">
             @php
                 $items = [

@@ -36,7 +36,7 @@ new class extends Component {
         <div wire:loading.remove class="contents">
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                 @forelse ($products as $product)
-                    <livewire:cards.product :product="$product" :wire:key="'product-'.$product->id" />
+                    <livewire:cards.item :product="$product" :wire:key="'product-'.$product->id" />
                 @empty
                     <div class="col-span-full min-h-80 flex-center">
                         <p class="text-center opacity-75">No products found.</p>

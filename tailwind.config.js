@@ -50,7 +50,7 @@ export default {
                 xxs: ['0.625rem', { lineHeight: '0.75rem' }],
             },
             colors: {
-                light: "#FFFFFF",        // White background
+                light: "#F8F8FF",        // White background
                 dark: "#0A0A0A",         // Dark black
                 accent: "#F3F4F6",       // Light gray (kept)
                 "txt-light": "#1B1B18",  // Deep gray-black for text

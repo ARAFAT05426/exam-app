@@ -6,6 +6,7 @@ use App\Models\Page;
 use App\Mail\OrderConfirmation;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Mail;
+use Livewire\Volt\Volt;
 
 // Home page
 Route::get('/', function () {
@@ -15,6 +16,12 @@ Route::get('/', function () {
 
 // Products
 Route::resource('products', ProductController::class);
+
+Volt::route('wishlist', 'pages.guest.wishlist')
+    ->name('wishlist');
+
+Volt::route('compare', 'pages.guest.compare')
+    ->name('compare');
 
 // Checkout routes
 Route::prefix('checkout')->name('checkout.')->group(function () {

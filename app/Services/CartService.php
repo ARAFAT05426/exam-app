@@ -38,7 +38,7 @@ class CartService
         $cart = $this->all();
 
         if (isset($cart[$id])) {
-            $cart[$id]['quantity'] = max(1, $quantity); // Ensure minimum 1
+            $cart[$id]['quantity'] = max(1, $quantity);
             session([$this->session => $cart]);
             return $cart[$id];
         }

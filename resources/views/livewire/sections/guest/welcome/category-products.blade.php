@@ -76,7 +76,7 @@ $select = action(function ($id) {
         <div wire:loading.remove wire:target="select"
             class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
             @forelse ($this->products as $product)
-                <livewire:cards.product :product="$product" :wire:key="'product-'.$product->id" />
+                <livewire:cards.item :product="$product" :wire:key="'product-'.$product->id" />
             @empty
                 <div class="col-span-full min-h-80 flex items-center justify-center">
                     <p class="text-center opacity-75">No products found in this category.</p>

@@ -7,27 +7,27 @@ use Livewire\Component;
 
 class Cart extends Component
 {
-    protected $listeners = ['updated' => '$refresh'];
+    protected $listeners = ['cart-updated' => '$refresh'];
 
     public function updateQuantity($id, $quantity, CartService $cart)
     {
         $cart->update($id, $quantity);
-        $this->dispatch('updated'); // Changed from emit to dispatch
-        $this->dispatch('update_count');
+        $this->dispatch('cart-updated');
+        $this->dispatch('cart-count-updated');
     }
 
     public function removeItem($id, CartService $cart)
     {
         $cart->remove($id);
-        $this->dispatch('updated'); // Changed from emit to dispatch
-        $this->dispatch('update_count'); // Changed from emit to dispatch
+        $this->dispatch('cart-updated');
+        $this->dispatch('cart-count-updated');
     }
 
     public function clearCart(CartService $cart)
     {
         $cart->clear();
-        $this->dispatch('updated'); // Changed from emit to dispatch
-        $this->dispatch('update_count');
+        $this->dispatch('cart-updated');
+        $this->dispatch('cart-count-updated');
     }
 
     public function render(CartService $cart)

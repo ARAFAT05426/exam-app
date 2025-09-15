@@ -62,7 +62,7 @@ th {
 .h5,
 .h6,
 .h7 {
-    @apply tracking-widest font-semibold;
+    @apply tracking-widest;
 }
 
 .h1 {
@@ -98,7 +98,7 @@ th {
 }
 
 .des {
-    @apply text-opacity-75 text-xxs md:text-xs lg:text-sm;
+    @apply text-opacity-75 text-xsm sm:text-xxs md:text-xs lg:text-sm;
 }
 
 /* Base Button Styles */

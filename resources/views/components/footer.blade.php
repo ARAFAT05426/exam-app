@@ -125,7 +125,7 @@
         <div class="pb-5 grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-5">
             {{-- Brand --}}
             <div class="space-y-3.5">
-                <x-common.application-logo class="w-auto h-20 text-primary" />
+                <x-common.application-logo class="w-auto h-20 md:h-24 lg:h-28 text-primary" />
                 <p>{{ $site_setting->description }}</p>
                 <div class="max-w-60 flex flex-wrap items-center gap-2.5">
                     @foreach ($socials as $social => $url)
