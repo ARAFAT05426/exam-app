@@ -24,19 +24,11 @@ new class extends Component {
     {
         $query = Product::query()
             ->activeInStock()
-            ->with(['category', 'brand']);
+            ->with(['category', 'brand'])
+            ->search($this->search);
 
         if (strlen($this->search) >= 2) {
-            $query
-                ->where(
-                    fn($q) => $q
-                        ->where('name', 'like', "%{$this->search}%")
-                        ->orWhere('sku', 'like', "%{$this->search}%")
-                        ->orWhereRelation('category', 'name', 'like', "%{$this->search}%")
-                        ->orWhereRelation('brand', 'name', 'like', "%{$this->search}%"),
-                )
-                ->orderByDesc('sales')
-                ->limit(8);
+            $query->orderByDesc('sales')->limit(8);
         } else {
             $query->latest()->limit(4);
         }
@@ -113,7 +105,7 @@ new class extends Component {
         <header class="sticky top-0 bg-light flex-between px-5 md:px-8 py-3.5 md:py-5 border-b-0.25 rounded-sm z-1">
             <h2 id="search-title" class="h7">Search Products</h2>
             <button @click="$store.search.close()" aria-label="Close search"
-                class="w-8 h-8 flex-center rounded-full hover:border-0.25">
+                class="w-8 h-8 flex-center border-0.25 rounded-full">
                 ✕
             </button>
         </header>

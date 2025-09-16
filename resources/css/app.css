@@ -44,6 +44,9 @@ body {
     background: #555 !important;
 }
 
+hr {
+    @apply border-t-0.25;
+}
 
 select {
     border-color: hsl(240 5.9% 90%);

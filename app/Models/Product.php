@@ -75,6 +75,20 @@ class Product extends Model
     |--------------------------------------------------------------------------
     */
 
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        if (! $term || strlen($term) < 2) {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($term) {
+            $q->where('name', 'like', "%{$term}%")
+                ->orWhere('sku', 'like', "%{$term}%")
+                ->orWhereRelation('category', 'name', 'like', "%{$term}%")
+                ->orWhereRelation('brand', 'name', 'like', "%{$term}%");
+        });
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', 'active');

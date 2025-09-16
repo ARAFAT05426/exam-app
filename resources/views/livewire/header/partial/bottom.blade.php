@@ -12,11 +12,11 @@ new class extends Component {
 
     private function current(string $url): bool
     {
-        return request()->url() === $url;
+        return url()->current() === $url;
     }
 }; ?>
 
-<section class="container flex items-center justify-between py-1.5 md:py-2.5">
+<section class="container hidden md:flex items-center justify-between py-1.5 md:py-2.5">
     <div class="flex items-center gap-3.5">
         <button class="flex items-center gap-2.5 px-3.5 md:px-5 py-1.5 md:py-2.5 border-0.25">
             Browse Category

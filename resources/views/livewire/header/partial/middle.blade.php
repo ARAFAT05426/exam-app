@@ -30,10 +30,6 @@ new class extends Component {
 }; ?>
 
 <section class="container flex items-center justify-between gap-3.5 py-1.5">
-    <button class="inline-block md:hidden">
-        <x-icons.menu class="-mt-0.5 size-5 sm:size-6" />
-    </button>
-
     <!-- Logo -->
     <a href="{{ route('home') }}">
         <x-common.application-logo class="h-12 sm:h-14 md:h-16 lg:h-20 w-auto text-primary shrink-0" />
@@ -54,26 +50,27 @@ new class extends Component {
         <livewire:header.partial.account />
 
         <!-- Wishlist -->
-        <a href="#" class="relative px-0.5 sm:px-1.5 md:px-2.5 border-r-0.25 md:border-x-0.25">
-            <x-icons.heart class="size-5 sm:size-6 md:size-8 lg:size-10 group-hover:text-primary transition-all" />
-            <div class="absolute -top-1.5 left-1.5 size-3.5 md:size-5 flex-center bg-primary text-white text-xsm md:text-xs rounded-full"
+        <a href="{{ route('wishlist') }}" class="relative px-1.5 md:px-2.5 border-r-0.25">
+            <x-icons.heart class="size-6 md:size-8 lg:size-10 group-hover:text-primary transition-all" />
+            <div class="absolute -top-1.5 left-0.5 size-3.5 md:size-5 flex-center bg-primary text-white text-xsm md:text-xs rounded-full"
                 aria-label="{{ $this->wishlistCount }} items in wishlist">
                 {{ $this->wishlistCount }}
             </div>
         </a>
 
         <!-- Cart -->
-        <button x-data @click="$store.cart.toggle()" class="relative group flex items-center gap-0.5 transition-all">
+        <button x-data @click="$store.cart.toggle()"
+            class="relative group flex items-center gap-0.5 px-1 transition-all">
             <div class="relative">
                 <x-icons.bag class="-mt-0.5 size-6 md:size-8 lg:size-10 group-hover:text-primary transition-all" />
-                <div class="absolute -top-1.5 -left-0.5 size-3.5 md:size-5 flex-center bg-primary text-white text-xsm md:text-xs rounded-full"
+                <div class="absolute -top-1.5 -right-1.5 md:-left-0.5 size-3.5 md:size-5 flex-center bg-primary text-white text-xsm md:text-xs rounded-full"
                     aria-label="{{ $this->cartCount }} items in cart">
                     {{ $this->cartCount }}
                 </div>
             </div>
 
             <!-- Cart total price -->
-            <div>
+            <div class="">
                 <p class="text-left text-xsm sm:text-xxs md:text-xs">My Cart</p>
                 <p
                     class="font-medium text-xxs sm:text-xs lg:text-sm text-center text-opacity-85 group-hover:text-primary transition-all">

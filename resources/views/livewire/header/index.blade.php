@@ -8,9 +8,9 @@ new class extends Component {}; ?>
 
 <header>
     <livewire:header.partial.top />
-    <hr class="border-t-0.25">
+    <hr>
     <livewire:header.partial.middle />
     <hr>
     <livewire:header.partial.bottom />
-    <hr>
+    <livewire:header.partial.mobile-menu />
 </header>

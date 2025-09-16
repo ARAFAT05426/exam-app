@@ -114,7 +114,7 @@ new class extends Component {
         <div class="md:col-span-2 mb-10">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 @foreach ($contacts as $contact)
-                    <div class="p-5 flex items-center gap-5 border-0.25 rounded-xs hover:bg-gray-50 transition-all">
+                    <div class="p-5 flex items-center gap-5 border-0.25 rounded-xs transition-all">
                         <div class="">{!! $contact['icon'] !!}</div>
                         <div>
                             <h4 class="h6 mb-0.5">{{ $contact['title'] }}</h4>
