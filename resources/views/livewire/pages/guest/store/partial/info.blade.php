@@ -44,7 +44,7 @@ new class extends Component {
 
 <div class="space-y-5">
     <div class="space-y-1.5">
-        <h1 class="h4 font-open_sans capitalize">
+        <h1 class="h4 font-montserrat capitalize">
             {{ $product->name }}
         </h1>
 

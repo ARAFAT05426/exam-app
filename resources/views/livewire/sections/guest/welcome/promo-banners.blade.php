@@ -92,7 +92,7 @@ new class extends Component {
                         </h5>
                     @endif
 
-                    <h3 class="text-xl sm:text-2xl xl:text-3xl font-open_sans font-bold leading-tight text-white mb-3">
+                    <h3 class="text-xl sm:text-2xl xl:text-3xl font-montserrat font-bold leading-tight text-white mb-3">
                         {{ $banner->heading }}
                     </h3>
 

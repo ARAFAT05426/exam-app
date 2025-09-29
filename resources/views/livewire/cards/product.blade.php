@@ -116,7 +116,7 @@ new class extends Component {
             @endif
             <a href="{{ route('products.show', $product->slug) }}">
                 <h3
-                    class="h7 font-open_sans capitalize hover:text-primary group-hover:underline line-clamp-1 text-xs sm:text-sm md:text-base transition-all">
+                    class="h7 font-montserrat capitalize hover:text-primary group-hover:underline line-clamp-1 text-xs sm:text-sm md:text-base transition-all">
                     {{ $product->name }}
                 </h3>
             </a>

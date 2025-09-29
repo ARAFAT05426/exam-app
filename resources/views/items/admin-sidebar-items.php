@@ -147,6 +147,11 @@ return [
                         'path' => route('settings.email.edit'),
                         'active_pattern' => 'settings.email*',
                     ],
+                    [
+                        'label' => 'Change Password',
+                        'path' => route('settings.change-password'),
+                        'active_pattern' => 'settings.password*',
+                    ],
                 ],
             ],
         ]

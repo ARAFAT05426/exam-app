@@ -8,7 +8,7 @@ new class extends Component {
 
     public function load()
     {
-        $this->products = Product::active()->limit(9)->get();
+        $this->products = Product::active()->limit(8)->get();
     }
 };
 ?>
@@ -34,7 +34,7 @@ new class extends Component {
         </div>
         {{-- products --}}
         <div wire:loading.remove class="contents">
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
                 @forelse ($products as $product)
                     <livewire:cards.item :product="$product" :wire:key="'product-'.$product->id" />
                 @empty

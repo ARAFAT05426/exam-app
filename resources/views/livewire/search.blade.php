@@ -105,7 +105,7 @@ new class extends Component {
         <header class="sticky top-0 bg-light flex-between px-5 md:px-8 py-3.5 md:py-5 border-b-0.25 rounded-sm z-1">
             <h2 id="search-title" class="h7">Search Products</h2>
             <button @click="$store.search.close()" aria-label="Close search"
-                class="w-8 h-8 flex-center border-0.25 rounded-full">
+                class="w-8 h-8 flex-center rounded-full hover:border-0.25">
                 ✕
             </button>
         </header>
@@ -175,7 +175,7 @@ new class extends Component {
                                 <!-- Product info -->
                                 <div class="flex-1 space-y-1.5">
                                     <a href="{{ route('products.show', $product->slug) }}">
-                                        <h3 class="font-open_sans font-medium capitalize">
+                                        <h3 class="font-montserrat font-medium capitalize">
                                             {{ $product->short_name ?? Str::limit($product->name, 40) }}
                                         </h3>
                                     </a>

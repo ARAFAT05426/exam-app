@@ -24,7 +24,7 @@
                                 </svg>
                             </div>
                             <div class="space-y-0.5">
-                                <h3 id="whatsapp-chat-title" class="h8 font-bold font-open_sans">WhatsApp Chat</h3>
+                                <h3 id="whatsapp-chat-title" class="h8 font-bold font-montserrat">WhatsApp Chat</h3>
                                 <p id="whatsapp-chat-description" class="text-xsm opacity-75">We typically reply
                                     instantly</p>
                             </div>

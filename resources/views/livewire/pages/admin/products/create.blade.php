@@ -2,7 +2,7 @@
     <form wire:submit.prevent="save" enctype="multipart/form-data">
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_sans">Product Info</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Product Info</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -58,7 +58,7 @@
 
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_sans">Pricing & Inventory</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Pricing & Inventory</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -92,7 +92,7 @@
 
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_sans">Dimensions (optional)</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Dimensions (optional)</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -112,7 +112,7 @@
 
         <x-common.widget class="bg-light py-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_sans">SEO</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">SEO</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">

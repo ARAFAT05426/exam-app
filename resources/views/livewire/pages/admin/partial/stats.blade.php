@@ -58,7 +58,7 @@ new class extends Component {
                 <div class="flex items-center justify-between">
                     <div class="flex-1">
                         <p class="h8">{{ $stat['label'] }}</p>
-                        <p class="mt-1 h6 font-open_sans">
+                        <p class="mt-1 h6 font-montserrat">
                             @if (isset($stat['prefix']))
                                 {{ $stat['prefix'] }} {{ number_format($stat['total'], 0) }}
                             @else
@@ -100,7 +100,7 @@ new class extends Component {
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="h6">{{ $stat['label'] }}</p>
-                        <p class="h8 font-open_sans">{{ number_format($stat['total']) }}</p>
+                        <p class="h8 font-montserrat">{{ number_format($stat['total']) }}</p>
                         <p class="des">{{ $stat['description'] }}</p>
                     </div>
                     <div class="p-3.5 bg-{{ $stat['color'] }}-100 rounded-xs">

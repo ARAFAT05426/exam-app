@@ -85,7 +85,7 @@ new class extends Component {
 
                             <div class="absolute inset-0 flex flex-col justify-center px-8 md:px-10 py-5 md:py-8">
                                 @if ($slide['heading'])
-                                    <h2 class="h3 font-open_sans mb-2.5">{{ $slide['heading'] }}
+                                    <h2 class="h3 font-montserrat mb-2.5">{{ $slide['heading'] }}
                                     </h2>
                                 @endif
                                 @if ($slide['sub_heading'])

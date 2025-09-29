@@ -3,7 +3,6 @@
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
 use App\Models\Page;
-use Illuminate\Support\Facades\Storage;
 
 new class extends Component {
     use WithPagination;
@@ -16,6 +15,31 @@ new class extends Component {
             'pages' => Page::orderBy('created_at', 'desc')->paginate(10),
         ];
     }
+
+    public function delete($id): void
+    {
+        try {
+            $page = Page::find($id);
+
+            if (!$page) {
+                session()->flash('error', 'Page not found.');
+                return;
+            }
+
+            $page->delete();
+
+            redirect()->route('site.pages.index');
+
+            session()->flash('success', 'Page deleted successfully.');
+        } catch (\Throwable $e) {
+            \Log::error('Error deleting page', [
+                'id' => $id,
+                'message' => $e->getMessage(),
+            ]);
+
+            session()->flash('error', 'Something went wrong while deleting the page. Please try again.');
+        }
+    }
 }; ?>
 
 <section>
@@ -25,9 +49,9 @@ new class extends Component {
         @endif
     @endforeach
 
-    <div class="bg-light p-5 custom-scroll overflow-x-auto">
+    <div class="bg-light p-5 mx-0.5 custom-scroll overflow-x-auto">
 
-        <div class="flex-end mb-5">
+        <div class="flex items-center justify-start md:justify-end mb-5">
             <a href="{{ route('site.pages.create') }}" class="btn-primary px-4 py-2 text-sm">
                 Add New Page
             </a>
@@ -72,6 +96,18 @@ new class extends Component {
                                         title="Edit">
                                         <x-icons.edit class="size-3.5" />
                                     </a>
+                                    @php
+                                        $protected = ['', '/', 'about-us', 'privacy-policy', 'terms-and-conditions'];
+                                    @endphp
+
+                                    @if (!in_array(trim($page->slug, '/'), $protected))
+                                        <button wire:click.prevent="delete({{ $page->id }})"
+                                            onclick="confirm('Are you sure you want to delete this page?') || event.stopImmediatePropagation()"
+                                            class="p-1.5 bg-red-100 text-red-600 hover:bg-red-50 border-0.25 border-dashed border-red-600 rounded-xs transition-colors duration-200"
+                                            title="Delete">
+                                            <x-icons.trash class="size-3.5" />
+                                        </button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

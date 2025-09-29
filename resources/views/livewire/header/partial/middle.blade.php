@@ -36,7 +36,7 @@ new class extends Component {
     </a>
 
     <!-- Search Box -->
-    <div @click="$store.search.toggle()"
+    <div wire:click="$dispatch('open-search')"
         class="hidden md:flex items-center w-full max-w-sm px-1.5 py-1 border-0.25 rounded-sm transition-all">
         <input type="text" placeholder="Search For Products...."
             class="flex-1 bg-transparent text-sm md:text-base border-none outline-none focus:ring-0" />

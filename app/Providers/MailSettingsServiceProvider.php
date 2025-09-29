@@ -26,7 +26,7 @@ class MailSettingsServiceProvider extends ServiceProvider
             }
 
             $emailSetting = Cache::rememberForever('email_settings', function () {
-                return EmailSetting::first();
+                return EmailSetting::firstOrCreate();
             });
 
             if ($emailSetting) {

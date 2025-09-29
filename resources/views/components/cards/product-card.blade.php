@@ -51,7 +51,7 @@
             <p class="text-sm font-semibold opacity-75">Boyfriend Shirts</p>
             <a href="#">
                 <h3
-                    class="h4 font-open_sans capitalize hover:text-primary group-hover:underline line-clamp-1 transition-all">
+                    class="h4 font-montserrat capitalize hover:text-primary group-hover:underline line-clamp-1 transition-all">
                     {{ $name }}
                 </h3>
             </a>

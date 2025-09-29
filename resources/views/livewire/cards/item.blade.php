@@ -46,7 +46,7 @@
         </div>
 
         <!-- Product Image -->
-        <figure>
+        <figure class="w-full h-full">
             <img src="{{ $product->image }}" alt="{{ $product->name }}"
                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                 loading="lazy">

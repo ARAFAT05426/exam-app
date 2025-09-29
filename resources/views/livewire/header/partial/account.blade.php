@@ -25,7 +25,7 @@ new class extends Component {
             aria-label="Go to Dashboard">
             <x-icons.user class="size-3.5 md:size-8" />
             <div class="text-left flex-1">
-                <h6 class="text-xs font-open_sans font-medium transition-all">
+                <h6 class="text-xs font-montserrat font-medium transition-all">
                     Dashboard
                 </h6>
                 <p class="text-xxs transition-colors">

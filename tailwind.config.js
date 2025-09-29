@@ -42,8 +42,8 @@ export default {
                 },
             },
             fontFamily: {
-                inter: ['Rubik', 'sans-serif'],
-                open_sans: ['Open Sans', 'sans-serif']
+                josefin_sans: ['Josefin Sans', 'sans-serif'],
+                montserrat: ['Montserrat', 'sans-serif']
             },
             fontSize: {
                 xsm: ['0.5rem', { lineHeight: '0.5rem' }],

@@ -53,7 +53,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,100..700;1,100..700&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
         rel="stylesheet">
 
     <!-- Styles -->
@@ -67,7 +67,7 @@
     $sections = require resource_path('views/items/user-sidebar-items.php');
 @endphp
 
-<body class="bg-light font-inter antialiased">
+<body class="bg-light font-josefin_sans antialiased">
     <!-- Header -->
     <livewire:header.index />
     <x-common.breadcrumb :title="'User Panel'" :items="[['label' => 'Home', 'url' => route('home')], ['label' => 'Dashboard']]" />
@@ -86,7 +86,7 @@
                         {{ $initials }}
                     </div>
                     <div class="space-y-0.5">
-                        <h4 class="h5 font-open_sans line-clamp-1">{{ $user->name }}</h4>
+                        <h4 class="h5 font-montserrat line-clamp-1">{{ $user->name }}</h4>
                         <p class="des line-clamp-1 italic">{{ $user->email }}</p>
                     </div>
                 </div>

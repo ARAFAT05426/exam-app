@@ -14,7 +14,7 @@
         <!-- Header -->
         <div x-cloak class="px-8 py-5 border-b sticky top-0 bg-light z-10">
             <div class="flex justify-between items-center">
-                <h2 id="cart-title" class="h4 font-open_sans">Your Cart</h2>
+                <h2 id="cart-title" class="h4 font-montserrat">Your Cart</h2>
                 <button @click="$store.cart.close()" aria-label="Close cart"
                     class="btn px-2.5 py-1.5 text-xs border-0.25 rounded-full">
                     ✕
@@ -117,7 +117,7 @@
 
             <!-- Real footer content -->
             <div wire:loading.remove>
-                <div class="flex-between h4 font-open_sans">
+                <div class="flex-between h4 font-montserrat">
                     <span class="font-bold">Total:</span>
                     <span class="font-bold">৳{{ number_format($total, 2) }}</span>
                 </div>

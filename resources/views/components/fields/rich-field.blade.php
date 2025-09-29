@@ -206,10 +206,10 @@
     /* Tables */
     .note-editor .note-editable table {
         width: 100%;
+        table-layout: fixed;
+        /* ensures equal column distribution */
         margin: 1rem 0;
         border-collapse: collapse;
-        overflow-x: auto;
-        display: block;
     }
 
     .note-editor .note-editable tr {
@@ -226,6 +226,13 @@
     .note-editor .note-editable th {
         padding: 0.75rem;
         vertical-align: top;
+
+        /* wrapping rules */
+        word-wrap: break-word;
+        /* legacy */
+        overflow-wrap: break-word;
+        /* modern */
+        white-space: normal !important;
     }
 
     /* Images */

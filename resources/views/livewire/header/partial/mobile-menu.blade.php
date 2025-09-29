@@ -1,6 +1,7 @@
 <?php
 
 use Livewire\Volt\Component;
+use Livewire\Attributes\On;
 
 new class extends Component {
     public array $items = [];
@@ -14,11 +15,13 @@ new class extends Component {
         $this->categories = require resource_path('views/items/category-items.php');
     }
 
-    public function toggleMenu(): void
+    #[On('open-mobile-menu')]
+    public function openMenu(): void
     {
-        $this->isOpen = !$this->isOpen;
+        $this->isOpen = true;
     }
 
+    #[On('close-mobile-menu')]
     public function closeMenu(): void
     {
         $this->isOpen = false;
@@ -40,7 +43,7 @@ new class extends Component {
     <!-- Header Row -->
     <div class="container flex items-center justify-between py-3">
         <!-- Menu Toggle -->
-        <button wire:click="toggleMenu" aria-expanded="{{ $isOpen ? 'true' : 'false' }}" aria-controls="mobile-menu"
+        <button wire:click="openMenu" aria-expanded="{{ $isOpen ? 'true' : 'false' }}" aria-controls="mobile-menu"
             class="flex items-center gap-2 px-4 py-2 border rounded-sm hover:bg-gray-50 transition-colors">
             <x-icons.menu class="size-5" aria-hidden="true" />
             <span class="text-sm font-medium">Menu</span>
@@ -55,12 +58,12 @@ new class extends Component {
 
     <!-- Overlay -->
     <div wire:click="closeMenu"
-        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 transition-opacity duration-300 {{ $isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none' }}">
+        class="fixed inset-0 bg-black/50 backdrop-blur transition-opacity duration-300 {{ $isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none' }} z-40">
     </div>
 
     <!-- Slide-in Drawer -->
     <div id="mobile-menu" role="dialog" aria-modal="true"
-        class="fixed top-0 left-0 h-screen w-4/5 max-w-sm bg-white z-50 transform transition-transform duration-300 ease-in-out {{ $isOpen ? 'translate-x-0' : '-translate-x-full' }} shadow-2xl flex flex-col">
+        class="fixed top-0 left-0 h-screen w-4/5 max-w-sm flex flex-col bg-light shadow-xl transform transition-transform duration-300 ease-in-out {{ $isOpen ? 'translate-x-0' : '-translate-x-full' }} z-50">
 
         <!-- Header -->
         <div class="flex items-center justify-between px-5 py-3.5 border-b">

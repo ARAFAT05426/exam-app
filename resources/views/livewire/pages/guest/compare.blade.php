@@ -69,26 +69,6 @@ new #[Layout('layouts.guest')] class extends Component {
 
     <div class="container mx-auto py-8">
 
-        <!-- Search Products -->
-        <div class="mb-6 max-w-lg mx-auto">
-            <input type="text" wire:model.debounce.300ms="search" placeholder="Search product to compare..."
-                class="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary">
-
-            @if (!empty($searchResults))
-                <div class="mt-2 bg-white border rounded shadow">
-                    @foreach ($searchResults as $result)
-                        <div class="px-4 py-2 hover:bg-gray-100 flex justify-between items-center">
-                            <span>{{ $result['name'] }}</span>
-                            <button wire:click="addToCompare({{ $result['id'] }})"
-                                class="text-sm px-2 py-1 bg-primary text-white rounded hover:bg-primary-dark">
-                                Add
-                            </button>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
-        </div>
-
         @if (count($this->compareItems) > 0)
             <!-- Clear button -->
             <div class="flex justify-end mb-4">
@@ -99,12 +79,12 @@ new #[Layout('layouts.guest')] class extends Component {
 
             <!-- Comparison Table -->
             <div class="overflow-x-auto">
-                <table class="min-w-full border border-gray-200 text-sm">
+                <table class="min-w-full border-collapse text-sm">
                     <thead>
                         <tr>
-                            <th class="p-4 border bg-gray-100 w-40 text-left">Attributes</th>
+                            <th class="p-4 w-40 text-left">Attributes</th>
                             @foreach ($this->compareItems as $item)
-                                <th class="p-4 border bg-gray-50 text-center">
+                                <th class="p-4 border-x-0.25 bg-gray-50 text-center">
                                     <div class="flex flex-col items-center">
                                         <img src="{{ asset($item['image'] ?? 'images/no-image.png') }}"
                                             alt="{{ $item['name'] }}" class="h-24 object-cover rounded mb-2">
@@ -120,7 +100,7 @@ new #[Layout('layouts.guest')] class extends Component {
                     </thead>
                     <tbody>
                         <tr>
-                            <td class="p-3 border font-medium bg-gray-50">Price</td>
+                            <td class="p-3 border-y-0.25 font-medium">Price</td>
                             @foreach ($this->compareItems as $item)
                                 <td class="p-3 border text-center">
                                     {{ number_format($item['price'], 2) }} ৳

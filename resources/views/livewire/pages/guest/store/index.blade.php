@@ -63,7 +63,7 @@
 
                         @foreach ($filters as $filter)
                             <div class="p-3.5 md:p-5 border-0.25 rounded-xs space-y-3.5">
-                                <h4 class="h5 font-open_sans">
+                                <h4 class="h5 font-montserrat">
                                     {{ $filter['title'] }}</h4>
                                 <hr class="">
                                 <ul class="space-y-0.5">
@@ -92,7 +92,7 @@
                                                         {{ $item['name'] }}
                                                     </span>
                                                     <span
-                                                        class="text-xs md:text-sm tracking-wide font-open_sans opacity-75 bg-gray-100 px-2.5 py-1 rounded-full flex-shrink-0 ml-2">
+                                                        class="text-xs md:text-sm tracking-wide font-montserrat opacity-75 bg-gray-100 px-2.5 py-1 rounded-full flex-shrink-0 ml-2">
                                                         {{ $item['product_count'] }}
                                                     </span>
                                                 </div>
@@ -105,7 +105,7 @@
 
                         {{-- Price Range Filter --}}
                         <div class="p-3.5 md:p-5 border-0.25 rounded-xs space-y-3.5">
-                            <h4 class="h5 font-open_sans">Price Range</h4>
+                            <h4 class="h5 font-montserrat">Price Range</h4>
                             <hr class="">
                             <div class="flex flex-col md:flex-row items-center gap-3">
                                 <input type="number" wire:model.lazy="minPrice" min="0" step="0.01"
@@ -138,7 +138,7 @@
                 <div class="sticky top-24 space-y-5">
                     @foreach ($filters as $filter)
                         <div class="p-3.5 md:p-5 border-0.25 rounded-xs hover:shadow-sm transition-shadow duration-200">
-                            <h4 class="h5 font-open_sans mb-3.5">{{ $filter['title'] }}
+                            <h4 class="h5 font-montserrat mb-3.5">{{ $filter['title'] }}
                             </h4>
                             <hr class="mb-3.5">
                             <ul class="space-y-1">
@@ -163,7 +163,7 @@
                                                     {{ $item['name'] }}
                                                 </span>
                                                 <span
-                                                    class="text-sm tracking-wide font-open_sans opacity-75 bg-gray-100 px-2.5 py-1 rounded-full flex-shrink-0 ml-2">
+                                                    class="text-sm tracking-wide font-montserrat opacity-75 bg-gray-100 px-2.5 py-1 rounded-full flex-shrink-0 ml-2">
                                                     {{ $item['product_count'] }}
                                                 </span>
                                             </div>
@@ -176,7 +176,7 @@
 
                     {{-- Desktop Price Range --}}
                     <div class="p-3.5 md:p-5 border rounded-xs hover:shadow-sm transition-shadow duration-200">
-                        <h4 class="h5 font-open_sans mb-3.5">Price Range</h4>
+                        <h4 class="h5 font-montserrat mb-3.5">Price Range</h4>
                         <hr class="mb-3.5">
                         <div class="flex items-center gap-3">
                             <input type="number" wire:model.lazy="minPrice" min="0" step="0.01"

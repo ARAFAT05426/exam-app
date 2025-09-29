@@ -100,7 +100,7 @@ new #[Layout('layouts.guest')] class extends Component {
                                     <!-- Product Name -->
                                     <td class="px-3.5 py-3">
                                         <a href="{{ route('products.show', $item->product->id) }}"
-                                            class="font-open_sans font-medium capitalize">
+                                            class="font-montserrat font-medium capitalize">
                                             {{ $item->product->name }}
                                         </a>
                                     </td>

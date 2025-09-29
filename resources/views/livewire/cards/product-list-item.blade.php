@@ -53,7 +53,7 @@ new class extends Component {
         <!-- Title -->
         <a href="{{ route('products.show', $product->slug) }}">
             <h2
-                class="h6 font-open_sans capitalize hover:text-primary group-hover:underline line-clamp-1 transition-all">
+                class="h6 font-montserrat capitalize hover:text-primary group-hover:underline line-clamp-1 transition-all">
                 {{ $product->name }}
             </h2>
         </a>
