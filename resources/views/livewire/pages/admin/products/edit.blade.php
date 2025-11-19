@@ -1,6 +1,6 @@
 <section>
     <form wire:submit.prevent="update" enctype="multipart/form-data">
-        <x-common.widget class="bg-light py-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary py-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Product Info</h3>
             </x-slot>
@@ -83,7 +83,7 @@
 
         <!-- Rest of the form sections remain the same as create.blade.php -->
         <!-- Pricing & Inventory -->
-        <x-common.widget class="bg-light py-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary py-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Pricing & Inventory</h3>
             </x-slot>
@@ -118,7 +118,7 @@
         </x-common.widget>
 
         <!-- Dimensions -->
-        <x-common.widget class="bg-light py-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary py-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Dimensions (optional)</h3>
             </x-slot>
@@ -139,7 +139,7 @@
         </x-common.widget>
 
         <!-- SEO -->
-        <x-common.widget class="bg-light py-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary py-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">SEO</h3>
             </x-slot>

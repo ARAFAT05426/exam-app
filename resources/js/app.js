@@ -2,6 +2,7 @@ import search from './search';
 import filter from './filter';
 import cart from './cart';
 import './bootstrap';
+import './editor';
 
 window.Alpine = Alpine;
 

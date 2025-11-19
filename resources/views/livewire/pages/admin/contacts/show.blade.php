@@ -12,11 +12,11 @@ new class extends Component {
     }
 }; ?>
 
-<div class="bg-light p-5 space-y-5">
+<div class="bg-bg-primary p-5 space-y-5">
     <div class="flex-between">
         <div class="space-y-1.5">
             <h1 class="h4 font-montserrat">Contact Details</h1>
-            <p class="des italic">Customer inquiry information</p>
+            <p class=" italic">Customer inquiry information</p>
         </div>
         <div class="bg-primary/25 px-3.5 py-1.5 backdrop-blur-sm rounded-xs">
             <span class="text-primary font-medium">ID: #{{ $contact->id }}</span>
@@ -37,11 +37,11 @@ new class extends Component {
                 <div class="space-y-1">
                     <div class="flex items-center justify-between">
                         <span class="text-base font-medium">First Name:</span>
-                        <span class="des">{{ $contact->first_name }}</span>
+                        <span class="">{{ $contact->first_name }}</span>
                     </div>
                     <div class="flex items-center justify-between">
                         <span class="text-base font-medium">Last Name:</span>
-                        <span class="des">{{ $contact->last_name }}</span>
+                        <span class="">{{ $contact->last_name }}</span>
                     </div>
                 </div>
             </div>
@@ -59,11 +59,11 @@ new class extends Component {
                 <div class="space-y-1">
                     <div class="flex items-center justify-between">
                         <span class="text-base font-medium">Email:</span>
-                        <span class="des">{{ $contact->email }}</span>
+                        <span class="">{{ $contact->email }}</span>
                     </div>
                     <div class="flex items-center justify-between">
                         <span class="text-base font-medium">Phone:</span>
-                        <span class="des">{{ $contact->phone ?? 'Not provided' }}</span>
+                        <span class="">{{ $contact->phone ?? 'Not provided' }}</span>
                     </div>
                 </div>
             </div>
@@ -78,7 +78,7 @@ new class extends Component {
                 </svg>
                 Subject
             </h3>
-            <p class="des">{{ $contact->subject }}</p>
+            <p class="">{{ $contact->subject }}</p>
         </div>
 
         <!-- Message Section -->
@@ -91,12 +91,12 @@ new class extends Component {
                 </svg>
                 Message
             </h3>
-            <p class="des">{{ $contact->message }}</p>
+            <p class="">{{ $contact->message }}</p>
         </div>
 
         <div class="p-5 flex-between rounded-xs border-0.25">
             <span class="text-base font-medium">Received:</span>
-            <span class="des">{{ $contact->created_at->format('d M Y, H:i') }}</span>
+            <span class="">{{ $contact->created_at->format('d M Y, H:i') }}</span>
         </div>
 
         <!-- Action Buttons -->

@@ -55,7 +55,7 @@
     <template x-if="files.length > 0">
         <ul class="mt-1.5 flex flex-wrap items-center gap-2.5">
             <template x-for="(file, index) in files" :key="file.name + index">
-                <li class="des px-2.5 py-0.5 rounded-xs border-0.25 flex items-center space-x-2">
+                <li class=" px-2.5 py-0.5 rounded-xs border-0.25 flex items-center space-x-2">
                     <span x-text="file.name" class="truncate max-w-[160px]"></span>
                     <button type="button" class="text-opacity-75 hover:text-red-600 focus:outline-none"
                         x-on:click="remove(index)" aria-label="Remove file">&times;</button>

@@ -40,10 +40,10 @@ new #[Layout('layouts.guest')] class extends Component {
 
     <section class="bg-gray-50 py-8 md:py-12 xl:py-16">
         <div class="container flex-center">
-            <form class="bg-light w-full max-w-md p-8 md:p-12 space-y-3.5 border-0.25" wire:submit="confirmPassword">
+            <form class="bg-bg-primary w-full max-w-md p-8 md:p-12 space-y-3.5 border-0.25" wire:submit="confirmPassword">
 
                 <!-- Info Text -->
-                <p class="des text-center">
+                <p class=" text-center">
                     {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
                 </p>
 

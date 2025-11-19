@@ -95,7 +95,7 @@ new class extends Component {
         <div
             class="absolute left-0 bottom-0 w-full flex justify-center gap-1 sm:gap-2 pb-1 sm:pb-2 transform translate-y-full transition-transform duration-300 group-hover:translate-y-0">
             <button wire:click="add" wire:loading.attr="disabled"
-                class="btn bg-dark hover:bg-opacity-95 text-white text-[10px] sm:text-xs md:text-sm px-2 sm:px-3 py-1 rounded-md transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-w-[70px] sm:min-w-[90px] md:min-w-[120px] min-h-[28px] sm:min-h-[32px] md:min-h-[36px]"
+                class="btn bg-primary-dark hover:bg-opacity-95 text-white text-[10px] sm:text-xs md:text-sm px-2 sm:px-3 py-1 rounded-md transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center min-w-[70px] sm:min-w-[90px] md:min-w-[120px] min-h-[28px] sm:min-h-[32px] md:min-h-[36px]"
                 aria-label="Add {{ $product->name }} to cart" @disabled($product->status === 'out_of_stock')>
 
                 <span wire:loading.remove wire:target="add">Add</span>
@@ -112,7 +112,7 @@ new class extends Component {
     <div class="space-y-2">
         <div class="space-y-0.5">
             @if ($product->category)
-                <p class="des text-[10px] sm:text-xs md:text-sm">{{ $product->category->name }}</p>
+                <p class=" text-[10px] sm:text-xs md:text-sm">{{ $product->category->name }}</p>
             @endif
             <a href="{{ route('products.show', $product->slug) }}">
                 <h3

@@ -32,7 +32,7 @@
                 <div class="absolute inset-0 bg-black/50 backdrop-blur" @click="$store.filter.hide()"></div>
 
                 {{-- Slide-out Panel --}}
-                <div class="absolute left-0 top-0 h-full w-full max-w-sm bg-light shadow-xl transform transition-transform duration-300 flex flex-col"
+                <div class="absolute left-0 top-0 h-full w-full max-w-smbg-bg-primary shadow-xl transform transition-transform duration-300 flex flex-col"
                     x-show="$store.filter.showFilters" x-transition:enter="ease-out duration-300"
                     x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0"
                     x-transition:leave="ease-in duration-200" x-transition:leave-start="translate-x-0"
@@ -111,7 +111,7 @@
                                 <input type="number" wire:model.lazy="minPrice" min="0" step="0.01"
                                     placeholder="Min Price"
                                     class="w-full px-3.5 py-2.5 text-sm md:text-base border-0.25 rounded-xs outline-none focus:ring-0" />
-                                <span class="des font-medium hidden md:block">—</span>
+                                <span class=" font-medium hidden md:block">—</span>
                                 <input type="number" wire:model.lazy="maxPrice" min="0" step="0.01"
                                     placeholder="Max Price"
                                     class="w-full px-3.5 py-2.5 text-sm md:text-base border-0.25 rounded-xs outline-none focus:ring-0" />
@@ -182,7 +182,7 @@
                             <input type="number" wire:model.lazy="minPrice" min="0" step="0.01"
                                 placeholder="Min"
                                 class="w-full px-3.5 py-2.5 border-0.25 rounded-xs outline-none focus:ring-0 transition-all" />
-                            <span class="des font-medium">—</span>
+                            <span class=" font-medium">—</span>
                             <input type="number" wire:model.lazy="maxPrice" min="0" step="0.01"
                                 placeholder="Max"
                                 class="w-full px-3.5 py-2.5 border-0.25 rounded-xs outline-none focus:ring-0 transition-all" />

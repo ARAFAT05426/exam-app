@@ -3,7 +3,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3.5">
             <h6 class="h3">{{ $title }}</h6>
 
-            <ul class="flex items-center gap-0.5 flex-wrap des">
+            <ul class="flex items-center gap-0.5 flex-wrap ">
                 <svg class="-mt-0.5 mr-1 size-4" viewBox="0 0 24 24" fill="none">
                     <path
                         d="M9.5 21.5V18.5C9.5 17.5654 9.5 17.0981 9.70096 16.75C9.83261 16.522 10.022 16.3326 10.25 16.201C10.5981 16 11.0654 16 12 16C12.9346 16 13.4019 16 13.75 16.201C13.978 16.3326 14.1674 16.522 14.299 16.75C14.5 17.0981 14.5 17.5654 14.5 18.5V21.5"

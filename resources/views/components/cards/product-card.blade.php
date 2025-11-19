@@ -37,7 +37,7 @@
         <div
             class="absolute left-0 bottom-0 translate-y-full w-full flex justify-center gap-2.5 pb-5 transition-all duration-300 group-hover:translate-y-0">
             <button x-data @click="$wire.dispatch('addToCart', {{ $product->id }})"
-                class="btn bg-dark hover:bg-opacity-95 text-white text-sm px-5 py-1.5 rounded-xs transition-all"
+                class="btn bg-primary-dark hover:bg-opacity-95 text-white text-sm px-5 py-1.5 rounded-xs transition-all"
                 aria-label="Add {{ $name }} to cart">
                 Add To Cart
             </button>

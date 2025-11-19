@@ -103,7 +103,7 @@ new class extends Component {
     @endforeach
 
     {{-- Folder Select Dropdown --}}
-    <div class="mb-5 p-3.5 bg-light border rounded-xs relative w-full" x-data="{
+    <div class="mb-5 p-3.5bg-bg-primary border rounded-xs relative w-full" x-data="{
         open: false,
         selectedLabel: '{{ $selected ?: '-- Select Folder --' }}',
         selectedValue: '{{ $selected }}',
@@ -126,7 +126,7 @@ new class extends Component {
         </button>
 
         <div x-show="open" @click.away="open = false" x-transition
-            class="absolute inset-x-0 top-full mt-1.5 w-full bg-light border rounded-xs max-h-60 overflow-y-auto text-xs"
+            class="absolute inset-x-0 top-full mt-1.5 w-fullbg-bg-primary border rounded-xs max-h-60 overflow-y-auto text-xs"
             role="listbox" tabindex="-1">
             @foreach ($available as $value => $label)
                 <div role="option" tabindex="0" @click="select('{{ $value }}', '{{ $label }}')"
@@ -139,7 +139,7 @@ new class extends Component {
             @endforeach
         </div>
 
-        <div class="mt-1.5 text-center des capitalize">
+        <div class="mt-1.5 text-center  capitalize">
             {{ count($images) }} {{ Str::plural('image', count($images)) }} found
             <template x-if="selectedValue">
                 <span> in "<span x-text="selectedLabel"></span>"</span>
@@ -155,7 +155,7 @@ new class extends Component {
                     class="p-3.5 bg-white space-y-2.5 border rounded-xs animate-pulse overflow-hidden">
                     <div class="aspect-[4/3] bg-gray-300 rounded-sm"></div>
                     <div class="flex justify-between gap-3.5 min-w-0 h-6 bg-gray-300 rounded-xs w-3/4"></div>
-                    <div class="flex justify-between des">
+                    <div class="flex justify-between ">
                         <div class="h-4 bg-gray-300 rounded-xs w-1/3"></div>
                         <div class="h-4 bg-gray-300 rounded-xs w-1/6"></div>
                     </div>
@@ -190,7 +190,7 @@ new class extends Component {
                                 </button>
                             </div>
                         </div>
-                        <div class="flex justify-between des">
+                        <div class="flex justify-between ">
                             <p class="truncate" title="{{ $img['folder'] }}">📁 {{ $img['folder'] }}</p>
                             <p>{{ $img['size'] }}</p>
                         </div>

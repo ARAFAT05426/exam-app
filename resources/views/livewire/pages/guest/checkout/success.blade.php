@@ -33,7 +33,7 @@ new class extends Component {
         </p>
 
         {{-- Next Steps --}}
-        <p class="max-w-xl text-center des">
+        <p class="max-w-xl text-center ">
             We’ve sent you a confirmation email with your order details.
             You can track your order from <a class="italic underline" href="{{ route('track-order') }}">track order</a>.
         </p>

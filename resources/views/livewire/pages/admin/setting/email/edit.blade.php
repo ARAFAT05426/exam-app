@@ -125,7 +125,7 @@ new class extends Component {
 
     {{-- Update Form --}}
     <form wire:submit.prevent="update" class="mb-5">
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Email Settings</h3>
             </x-slot>
@@ -164,7 +164,7 @@ new class extends Component {
 
     {{-- Test Email Form --}}
     <form wire:submit.prevent="test">
-        <x-common.widget class="bg-light pb-5">
+        <x-common.widget class="bg-bg-primary pb-5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Send Test Email</h3>
             </x-slot>

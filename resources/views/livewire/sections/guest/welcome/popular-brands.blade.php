@@ -17,7 +17,7 @@ new class extends Component {
     <div class="container">
         @if ($brands->isEmpty())
             <div class="text-center py-12">
-                <p class="des">No brands available</p>
+                <p class="">No brands available</p>
             </div>
         @else
             <div x-data="slider({ initialCount: {{ min($brands->count(), $count) }} })" class="relative group">
@@ -35,7 +35,7 @@ new class extends Component {
                                         <img src="{{ Storage::url($brand['logo']) }}" alt="{{ $brand['name'] }}"
                                             class="object-contain opacity-75 hover:opacity-100 transition-opacity">
                                     @else
-                                        <span class="des font-medium">{{ $brand['name'] }}</span>
+                                        <span class=" font-medium">{{ $brand['name'] }}</span>
                                     @endif
                                 </a>
                             </div>

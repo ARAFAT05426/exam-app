@@ -155,14 +155,14 @@ new class extends Component {
     <div class="py-3.5">
         @if ($activeTab === 'description')
             <div class="prose max-w-none space-y-3.5">
-                <p class="des leading-relaxed">
+                <p class=" leading-relaxed">
                     {!! $product->description ?: $product->short_description ?: 'No description available.' !!}
                 </p>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     @foreach ($this->getAttributes() as $key => $value)
                         <div class="flex justify-between py-1.5 border-b-0.25">
                             <span class="font-medium capitalize">{{ str_replace('_', ' ', $key) }}</span>
-                            <span class="des">{{ is_array($value) ? implode(', ', $value) : $value }}</span>
+                            <span class="">{{ is_array($value) ? implode(', ', $value) : $value }}</span>
                         </div>
                     @endforeach
                 </div>
@@ -175,28 +175,28 @@ new class extends Component {
                     @if ($product->weight)
                         <div class="flex justify-between py-1.5 border-b-0.25">
                             <span class="font-medium">Weight</span>
-                            <span class="des">{{ $product->weight }} kg</span>
+                            <span class="">{{ $product->weight }} kg</span>
                         </div>
                     @endif
 
                     @if ($product->length)
                         <div class="flex justify-between py-1.5 border-b-0.25">
                             <span class="font-medium">Length</span>
-                            <span class="des">{{ $product->length }} cm</span>
+                            <span class="">{{ $product->length }} cm</span>
                         </div>
                     @endif
 
                     @if ($product->width)
                         <div class="flex justify-between py-1.5 border-b-0.25">
                             <span class="font-medium">Width</span>
-                            <span class="des">{{ $product->width }} cm</span>
+                            <span class="">{{ $product->width }} cm</span>
                         </div>
                     @endif
 
                     @if ($product->height)
                         <div class="flex justify-between py-1.5 border-b-0.25">
                             <span class="font-medium">Height</span>
-                            <span class="des">{{ $product->height }} cm</span>
+                            <span class="">{{ $product->height }} cm</span>
                         </div>
                     @endif
                 </div>
@@ -213,7 +213,7 @@ new class extends Component {
                                 <div class="h2 font-montserrat text-primary">
                                     {{ number_format($this->getAverageRating(), 1) }}</div>
 
-                                <div class="des italic">{{ $this->getReviewsCount() }} reviews</div>
+                                <div class=" italic">{{ $this->getReviewsCount() }} reviews</div>
                             </div>
 
                             <div class="flex-1 space-y-0.5">
@@ -256,7 +256,7 @@ new class extends Component {
                                         ★
                                     </button>
                                 @endfor
-                                <span class="ml-2.5 des">({{ $rating }}
+                                <span class="ml-2.5 ">({{ $rating }}
                                     star{{ $rating !== 1 ? 's' : '' }})</span>
                             </div>
                             @error('rating')
@@ -312,7 +312,7 @@ new class extends Component {
                                                 @endfor
                                             </div>
                                         </div>
-                                        <p class="des italic leading-relaxed">{{ $review->comment }}</p>
+                                        <p class=" italic leading-relaxed">{{ $review->comment }}</p>
                                     </div>
 
                                 </div>
@@ -320,7 +320,7 @@ new class extends Component {
                         @endforeach
                     </div>
                 @else
-                    <div class="py-8 des text-center italic">
+                    <div class="py-8  text-center italic">
                         <p>No reviews yet. Be the first to review this product!</p>
                     </div>
                 @endif

@@ -67,7 +67,7 @@
     $sections = require resource_path('views/items/user-sidebar-items.php');
 @endphp
 
-<body class="bg-light font-josefin_sans antialiased">
+<body class="bg-bg-primary font-josefin_sans antialiased">
     <!-- Header -->
     <livewire:header.index />
     <x-common.breadcrumb :title="'User Panel'" :items="[['label' => 'Home', 'url' => route('home')], ['label' => 'Dashboard']]" />
@@ -87,11 +87,11 @@
                     </div>
                     <div class="space-y-0.5">
                         <h4 class="h5 font-montserrat line-clamp-1">{{ $user->name }}</h4>
-                        <p class="des line-clamp-1 italic">{{ $user->email }}</p>
+                        <p class=" line-clamp-1 italic">{{ $user->email }}</p>
                     </div>
                 </div>
             @else
-                <p class="des line-clamp-1 italic">Guest User</p>
+                <p class=" line-clamp-1 italic">Guest User</p>
             @endif
 
             <div class="pt-2.5 space-y-2.5">

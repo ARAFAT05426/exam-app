@@ -46,7 +46,7 @@ new class extends Component {
     {{-- Greeting --}}
     <div>
         <h2 class="h4">Hello, {{ ucwords($user->name) }}!</h2>
-        <p class="mt-1 des">
+        <p class="mt-1 ">
             From your My Account Dashboard you have the ability to view a snapshot of your recent account activity
             and update your account information.
         </p>
@@ -167,24 +167,24 @@ new class extends Component {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                     <label class="h8 font-semibold">Full Name</label>
-                    <p class="des">{{ $user->name }}</p>
+                    <p class="">{{ $user->name }}</p>
                 </div>
                 <div>
                     <label class="h8 font-semibold">Email</label>
-                    <p class="des">{{ $user->email }}</p>
+                    <p class="">{{ $user->email }}</p>
                 </div>
                 <div>
                     <label class="h8 font-semibold">Phone</label>
-                    <p class="des">{{ $user->phone ?? 'Not provided' }}</p>
+                    <p class="">{{ $user->phone ?? 'Not provided' }}</p>
                 </div>
                 <div>
                     <label class="h8 font-semibold">Role</label>
-                    <p class="des capitalize">{{ $user->role }}</p>
+                    <p class=" capitalize">{{ $user->role }}</p>
                 </div>
             </div>
             <div>
                 <label class="h8 font-semibold">Address</label>
-                <p class="des">{{ $this->fullAddress }}</p>
+                <p class="">{{ $this->fullAddress }}</p>
             </div>
         </div>
     </div>

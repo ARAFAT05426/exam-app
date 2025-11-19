@@ -59,7 +59,7 @@ new class extends Component {
         @endif
     @endforeach
 
-    <div class="bg-light p-5 custom-scroll overflow-x-auto">
+    <div class="bg-bg-primary p-5 custom-scroll overflow-x-auto">
 
         <div class="flex-end mb-5">
             <a href="{{ route('site.banners.create') }}" class="btn-primary px-4 py-2 text-sm">
@@ -142,26 +142,7 @@ new class extends Component {
 
         {{-- Loading State --}}
         <div class="w-full" wire:loading>
-            <table class="w-full text-sm border border-dashed animate-pulse">
-                <thead class="bg-gray-50/50 uppercase">
-                    <tr class="tracking-wider">
-                        @for ($k = 0; $k < 6; $k++)
-                            <th class="py-6 px-5 border border-dashed font-semibold text-center">---</th>
-                        @endfor
-                    </tr>
-                </thead>
-                <tbody>
-                    @for ($i = 0; $i < 10; $i++)
-                        <tr>
-                            @for ($j = 0; $j < 6; $j++)
-                                <td class="px-5 py-2.5 text-center border border-dashed">
-                                    <div class="h-5 bg-gray-200 rounded w-full mx-auto"></div>
-                                </td>
-                            @endfor
-                        </tr>
-                    @endfor
-                </tbody>
-            </table>
+            <x-skeletons.table rows="10" cols="7" />
         </div>
     </div>
 </section>

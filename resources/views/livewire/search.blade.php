@@ -98,11 +98,11 @@ new class extends Component {
 
     <!-- Search Panel -->
     <dialog open aria-labelledby="search-title"
-        class="relative size-full md:w-3/4 lg:w-1/2 md:h-3/4 flex flex-col bg-light rounded-sm shadow"
+        class="relative size-full md:w-3/4 lg:w-1/2 md:h-3/4 flex flex-colbg-bg-primary rounded-sm shadow"
         x-transition.scale.duration.300ms>
 
         <!-- Header -->
-        <header class="sticky top-0 bg-light flex-between px-5 md:px-8 py-3.5 md:py-5 border-b-0.25 rounded-sm z-1">
+        <header class="sticky top-0bg-bg-primary flex-between px-5 md:px-8 py-3.5 md:py-5 border-b-0.25 rounded-sm z-1">
             <h2 id="search-title" class="h7">Search Products</h2>
             <button @click="$store.search.close()" aria-label="Close search"
                 class="w-8 h-8 flex-center rounded-full hover:border-0.25">
@@ -111,7 +111,7 @@ new class extends Component {
         </header>
 
         <!-- Input -->
-        <div class="bg-light px-5 md:px-8 py-2.5 md:py-3.5 border-b-0.25 z-1">
+        <div class="bg-bg-primary px-5 md:px-8 py-2.5 md:py-3.5 border-b-0.25 z-1">
             <form wire:submit.prevent="search" role="search"
                 class="flex items-center w-full border-0.25 overflow-hidden">
                 <label for="search-box" class="sr-only">Search products</label>
@@ -197,7 +197,7 @@ new class extends Component {
                     @endforeach
                 </ul>
             @else
-                <p class="py-10 des text-center italic" role="status" aria-live="polite">
+                <p class="py-10  text-center italic" role="status" aria-live="polite">
                     {{ $search && strlen($search) >= 2 ? "No products found for \"$search\"" : 'Showing latest products' }}
                 </p>
             @endif

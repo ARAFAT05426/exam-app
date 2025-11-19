@@ -70,7 +70,7 @@ new class extends Component {
         </div>
     @else
         <div class="min-h-40 flex-center">
-            <p class="des italic">No products are low in stock.</p>
+            <p class=" italic">No products are low in stock.</p>
         </div>
     @endif
 </div>

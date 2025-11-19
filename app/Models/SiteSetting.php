@@ -5,67 +5,113 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * App\Models\SiteSetting
- *
- * @property string $site_name
- * @property string $email
- * @property string $phone
- * @property string|null $customer_care_phone
- * @property string|null $hotline_number
- * @property string|null $whatsapp_number
- * @property string $address
- * @property string|null $logo_path
- * @property string|null $favicon_path
- * @property string|null $facebook_url
- * @property string|null $twitter_url
- * @property string|null $instagram_url
- * @property string|null $linkedin_url
- * @property string|null $youtube_url
- * @property string|null $working_hours
- */
 class SiteSetting extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * Grouped logically for readability.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
-        // Basic Info
+        // Basic Site Information
         'site_name',
+        'site_title',
         'description',
-        'email',
-        'phone',
-        'address',
-        'working_hours',
 
-        // Additional Contact
+        // Contact Information
+        'email',
+        'support_email',
+        'phone',
         'customer_care_phone',
         'hotline_number',
         'whatsapp_number',
+        'toll_free_number',
+        'fax_number',
+        'address',
 
-        // Media
+        // Media Assets
         'logo_path',
         'favicon_path',
+        'watermark_path',
+        'placeholder_image_path',
 
-        // Social Links
+        // Social Media Links
         'facebook_url',
         'twitter_url',
         'instagram_url',
         'youtube_url',
+        'linkedin_url',
+        'pinterest_url',
+        'tiktok_url',
+        'snapchat_url',
+        'reddit_url',
+        'discord_url',
+        'github_url',
+        'medium_url',
+        'quora_url',
+
+        // Map & Location
+        'google_maps_embed_url',
+
+        // Business Information
+        'working_hours',
+        'currency',
+        'currency_symbol',
+        'pagination_limit',
+
+        // SEO & Analytics
+        'custom_head_scripts',
+        'custom_body_scripts',
+        'custom_footer_scripts',
+        'schema_markup',
+        'robots_txt_content',
+
+        // Brand Colors
+        'primary',
+        'primary_dark',
+        'secondary',
+        'secondary_dark',
+        'accent',
+        'accent_dark',
+
+        // Background Colors
+        'bg_primary',
+        'bg_secondary',
+        'bg_primary_dark',
+        'bg_secondary_dark',
+        'bg_overlay',
+        'bg_card',
+        'bg_card_dark',
+        'bg_hover',
+        'bg_hover_dark',
+
+        // Text Colors
+        'text_primary',
+        'text_secondary',
+        'text_primary_dark',
+        'text_secondary_dark',
+        'text_disabled',
+
+        // Border Colors
+        'border_primary',
+        'border_secondary',
+        'border_primary_dark',
+        'border_secondary_dark',
+
+        // Security & Performance
+        'max_upload_size',
+
+        // Additional Information
+        'footer_text',
+        'custom_css',
+        'custom_js',
+
+        // Metadata
+        'version',
+        'admin_notes',
     ];
 
-    /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array<string, string>
-     */
     protected $casts = [
+        'schema_markup' => 'json',
+        'pagination_limit' => 'integer',
+        'max_upload_size' => 'integer',
         'working_hours' => 'string',
     ];
 }

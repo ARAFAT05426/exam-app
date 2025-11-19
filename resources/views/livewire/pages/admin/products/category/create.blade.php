@@ -71,7 +71,7 @@ new class extends Component {
 
     <form wire:submit.prevent="save" enctype="multipart/form-data">
         {{-- Basic Info --}}
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Category Info</h3>
             </x-slot>
@@ -87,7 +87,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- SEO & Status --}}
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">SEO & Status</h3>
             </x-slot>

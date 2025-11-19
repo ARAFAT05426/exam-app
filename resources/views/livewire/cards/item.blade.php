@@ -60,7 +60,7 @@
     <!-- Product Info -->
     <div class="space-y-0.5 md:space-y-1.5">
         @if ($product->category)
-            <div class="inline-flex items-center gap-0.5 des capitalize">
+            <div class="inline-flex items-center gap-0.5  capitalize">
                 <span class="inline scale-110" aria-hidden="true">▣</span>
                 <span class="sr-only">Category:</span>
                 {{ $product->category->name }}
@@ -79,7 +79,7 @@
                 <b aria-hidden="true">৳</b> {{ number_format($final_price, 2) }}
             </span>
             @if ($discount > 0)
-                <span class="des font-medium line-through">
+                <span class=" font-medium line-through">
                     <span class="sr-only">Original price:</span>
                     ৳ {{ number_format($product->price, 2) }}
                 </span>
@@ -120,7 +120,7 @@
                             </svg>
                         @endfor
                     </div>
-                    <span class="des">• {{ $total_reviews }}
+                    <span class="">• {{ $total_reviews }}
                         {{ $total_reviews == 1 ? 'review' : 'reviews' }}</span>
                 @else
                     <div class="flex items-center gap-1.5">
@@ -137,7 +137,7 @@
                 @endif
             </div>
             @if ($product->sales > 0)
-                <span class="des">
+                <span class="">
                     <span class="sr-only">Number sold:</span>
                     {{ $product->sales }} sold
                 </span>

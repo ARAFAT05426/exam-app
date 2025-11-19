@@ -63,7 +63,7 @@ new class extends Component {
 
     <!-- Slide-in Drawer -->
     <div id="mobile-menu" role="dialog" aria-modal="true"
-        class="fixed top-0 left-0 h-screen w-4/5 max-w-sm flex flex-col bg-light shadow-xl transform transition-transform duration-300 ease-in-out {{ $isOpen ? 'translate-x-0' : '-translate-x-full' }} z-50">
+        class="fixed top-0 left-0 h-screen w-4/5 max-w-sm flex flex-colbg-bg-primary shadow-xl transform transition-transform duration-300 ease-in-out {{ $isOpen ? 'translate-x-0' : '-translate-x-full' }} z-50">
 
         <!-- Header -->
         <div class="flex items-center justify-between px-5 py-3.5 border-b">

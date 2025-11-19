@@ -18,10 +18,10 @@
 
                         <div class="flex-1 min-w-0">
                             <h4 class="text-sm truncate font-medium capitalize">{{ $item['name'] }}</h4>
-                            <p class="des">Qty: {{ $item['quantity'] }} × ৳ {{ number_format($item['price'], 2) }}
+                            <p class="">Qty: {{ $item['quantity'] }} × ৳ {{ number_format($item['price'], 2) }}
                             </p>
                             @if (!empty($item['variant']))
-                                <p class="des">{{ $item['variant'] }}</p>
+                                <p class="">{{ $item['variant'] }}</p>
                             @endif
                         </div>
 

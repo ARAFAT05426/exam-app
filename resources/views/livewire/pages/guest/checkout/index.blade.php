@@ -160,7 +160,7 @@
                         <x-icons.bag class="size-20 text-gray-300" />
                         <div class="space-y-2">
                             <h3 class="h5">Your cart is empty</h3>
-                            <p class="des">Looks like you haven't added any items to your cart yet.</p>
+                            <p class="">Looks like you haven't added any items to your cart yet.</p>
                         </div>
                         <a href="{{ route('products.index') }}" class="px-6 py-3 btn-primary mt-2">
                             Continue Shopping

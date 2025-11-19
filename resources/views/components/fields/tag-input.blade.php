@@ -17,7 +17,7 @@
     $borderClass = $error ? 'border-red-500' : 'border-[hsl(240_5.9%_90%)]';
 @endphp
 
-<div class="w-full flex flex-col gap-2.5 {{ $class }}">
+<div class="w-full flex flex-col gap-1.5 {{ $class }}">
     @if ($label)
         <label for="{{ $inputId }}" class="font-medium tracking-wide text-base lg:text-lg">
             {{ $label }}
@@ -53,7 +53,7 @@
         {{-- Input field --}}
         <input id="{{ $inputId }}" x-model="input" type="text" placeholder="{{ $placeholder }}"
             autocomplete="{{ $autocomplete }}" @keydown="onKeyDown"
-            class="w-full text-sm border rounded-xs p-3.5 focus:outline-none focus:ring-0 {{ $borderClass }}" />
+            class="w-full px-5 py-2 md:py-3.5 text-sm bg-transparent border-0.25 rounded-xs outline-none focus:ring-0 focus:border-primary {{ $borderClass }}" />
 
         {{-- Tags list --}}
         <div x-show="tags.length" class="mt-1.5 flex flex-wrap gap-1.5">

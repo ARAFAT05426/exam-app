@@ -154,7 +154,7 @@ new #[Layout('layouts.guest')] class extends Component {
                         </svg>
                     </div>
                     <h3 class="h5 font-semibold">Your wishlist is empty</h3>
-                    <p class="max-w-sm mx-auto des text-center">Save items you love to your wishlist. Review them
+                    <p class="max-w-sm mx-auto  text-center">Save items you love to your wishlist. Review them
                         anytime
                         and easily move them to your cart.</p>
 

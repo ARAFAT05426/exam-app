@@ -94,7 +94,7 @@ new class extends Component {
     @endforeach
     <form wire:submit.prevent="save" enctype="multipart/form-data">
         {{-- Personal Info --}}
-        <x-common.widget class="bg-light pb-5 mb-3.5 border-0.25">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5 border-0.25">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Personal Info</h3>
             </x-slot>
@@ -113,7 +113,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Change Password --}}
-        <x-common.widget class="bg-light pb-5 mb-3.5 border-0.25">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5 border-0.25">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Change Password</h3>
             </x-slot>

@@ -120,7 +120,7 @@ new class extends Component {
         @empty
             <div class="col-span-6 py-16 text-center">
                 <div class="aspect-3/2 mx-auto">
-                    <p class="des italic">
+                    <p class=" italic">
                         No promotional banners are currently available.
                     </p>
                 </div>

@@ -39,7 +39,7 @@ new class extends Component {
             </div>
         @empty
             <div class="w-full h-full aspect-4/3 flex-center">
-                <p class="des italic">No banners available</p>
+                <p class=" italic">No banners available</p>
             </div>
         @endforelse
     </div>

@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\SiteSetting;
 use Illuminate\Http\UploadedFile;
 use Intervention\Image\ImageManager;
 use Illuminate\Support\Facades\Storage;
@@ -20,11 +19,19 @@ class ImageService
         $this->image = new ImageManager(new Driver());
     }
 
+    public function images(): array
+    {
+        $files = Storage::disk('public')->files('uploads');
+
+        return array_filter($files, function ($file) {
+            return preg_match('/\.(jpg|jpeg|png|gif|webp)$/i', $file);
+        });
+    }
+
     public function store(
         UploadedFile $image,
         string $folder = 'images',
-        ?int $maxWidth = null,
-        bool $watermark = false // default: disabled, always uses site logo when true
+        ?int $maxWidth = null
     ): string {
         $img = $this->image->read($image->getPathname());
 
@@ -32,16 +39,6 @@ class ImageService
         $maxWidth ??= 1920;
         if ($img->width() > $maxWidth) {
             $img->scale(width: $maxWidth);
-        }
-
-        // Watermark with site logo (default: disabled)
-        if ($watermark) {
-            $logoPath = $this->getLogo();
-            if ($logoPath && file_exists($logoPath)) {
-                $logo = $this->image->read($logoPath);
-                $logo->scale(width: min(150, (int)($img->width() * 0.075)));
-                $img->place($logo, 'top-left', 10, 10);
-            }
         }
 
         $sizeKB   = $image->getSize() / 1024;
@@ -62,13 +59,12 @@ class ImageService
         UploadedFile $image,
         ?string $oldPath = null,
         string $folder = 'images',
-        ?int $maxWidth = null,
-        bool $watermark = false // default: disabled, always uses site logo when true
+        ?int $maxWidth = null
     ): string {
         if ($oldPath) {
             $this->delete($oldPath);
         }
-        return $this->store($image, $folder, $maxWidth, $watermark);
+        return $this->store($image, $folder, $maxWidth);
     }
 
     public function delete(?string $path): bool
@@ -100,13 +96,5 @@ class ImageService
             'webp' => max(50, $quality - 5),
             default => $quality,
         };
-    }
-
-    protected function getLogo(): ?string
-    {
-        $setting = SiteSetting::first();
-        return $setting?->logo_path
-            ? storage_path('app/public/' . $setting->logo_path)
-            : null;
     }
 }

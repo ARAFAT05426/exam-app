@@ -45,7 +45,7 @@ new class extends Component {
                             <h3 class="h5 font-montserrat">
                                 {{ $feature['title'] }}
                             </h3>
-                            <p class="des">
+                            <p class="">
                                 {{ $feature['description'] }}
                             </p>
                         </div>

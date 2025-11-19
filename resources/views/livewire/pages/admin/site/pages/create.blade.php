@@ -2,14 +2,9 @@
 
 use App\Models\Page;
 use Livewire\Volt\Component;
-use Livewire\WithFileUploads;
 use Illuminate\Validation\Rule;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 new class extends Component {
-    use WithFileUploads;
-
     // Basic page info
     public string $name = '';
     public string $slug = '';
@@ -26,13 +21,13 @@ new class extends Component {
     public string $og_type = 'website';
     public ?string $og_title = null;
     public ?string $og_description = null;
-    public $og_image = null; // UploadedFile|null
+    public ?string $og_image = null; // Changed from UploadedFile to string
 
     // SEO: Twitter
     public string $twitter_card = 'summary_large_image';
     public ?string $twitter_title = null;
     public ?string $twitter_description = null;
-    public $twitter_image = null; // UploadedFile|null
+    public ?string $twitter_image = null; // Changed from UploadedFile to string
 
     // Scripts / Tracking
     public ?string $head_scripts = null;
@@ -41,7 +36,7 @@ new class extends Component {
     protected function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'], // Fixed max length
+            'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:pages,slug'],
             'content' => ['nullable', 'string'],
 
@@ -56,13 +51,13 @@ new class extends Component {
             'og_type' => ['required', 'string', 'max:255'],
             'og_title' => ['nullable', 'string', 'max:255'],
             'og_description' => ['nullable', 'string'],
-            'og_image' => ['nullable', 'image', 'max:3584'],
+            'og_image' => ['nullable', 'string'], // Changed from file to string
 
             // SEO: Twitter
             'twitter_card' => ['required', 'string', 'max:255'],
             'twitter_title' => ['nullable', 'string', 'max:255'],
             'twitter_description' => ['nullable', 'string'],
-            'twitter_image' => ['nullable', 'image', 'max:3584'],
+            'twitter_image' => ['nullable', 'string'], // Changed from file to string
 
             // Scripts
             'head_scripts' => ['nullable', 'string'],
@@ -74,16 +69,6 @@ new class extends Component {
     {
         try {
             $validated = $this->validate();
-
-            // Handle OG image upload
-            if ($this->og_image instanceof UploadedFile) {
-                $validated['og_image'] = $this->og_image->store('og_images', 'public');
-            }
-
-            // Handle Twitter image upload
-            if ($this->twitter_image instanceof UploadedFile) {
-                $validated['twitter_image'] = $this->twitter_image->store('twitter_images', 'public');
-            }
 
             Page::create($validated);
 
@@ -97,14 +82,6 @@ new class extends Component {
             ]);
             throw $e;
         } catch (\Throwable $e) {
-            // Clean up uploaded files on error
-            if (!empty($validated['og_image'])) {
-                Storage::disk('public')->delete($validated['og_image']);
-            }
-            if (!empty($validated['twitter_image'])) {
-                Storage::disk('public')->delete($validated['twitter_image']);
-            }
-
             \Log::error('Page creation failed', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
@@ -133,7 +110,7 @@ new class extends Component {
 
     <form wire:submit.prevent="store">
         <!-- Basic Page Information -->
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Basic Information</h3>
             </x-slot>
@@ -150,7 +127,7 @@ new class extends Component {
         </x-common.widget>
 
         <!-- SEO Core Settings -->
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">SEO Settings</h3>
             </x-slot>
@@ -177,7 +154,7 @@ new class extends Component {
         </x-common.widget>
 
         <!-- Open Graph Meta -->
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Open Graph Meta</h3>
             </x-slot>
@@ -194,8 +171,9 @@ new class extends Component {
                 <x-fields.text-field name="og_title" label="OG Title" model="og_title" :error="$errors->first('og_title')" />
 
                 <div class="col-span-1 md:col-span-2">
-                    <x-fields.upload-field name="og_image" label="OG Image" model="og_image" :maxSize="2 * 1024 * 1024"
-                        accept="image/*" :required="false" :error="$errors->first('og_image')" />
+                    <!-- Media Picker Component for OG Image -->
+                    <x-fields.media-picker name="og_image" label="OG Image" model="og_image" accept="image/*"
+                        :required="false" :error="$errors->first('og_image')" />
                 </div>
 
                 <div class="col-span-1 md:col-span-2">
@@ -206,7 +184,7 @@ new class extends Component {
         </x-common.widget>
 
         <!-- Twitter Meta -->
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Twitter Meta</h3>
             </x-slot>
@@ -224,8 +202,9 @@ new class extends Component {
                     :error="$errors->first('twitter_title')" />
 
                 <div class="col-span-1 md:col-span-2">
-                    <x-fields.upload-field name="twitter_image" label="Twitter Image" model="twitter_image"
-                        :maxSize="2 * 1024 * 1024" accept="image/*" :required="false" :error="$errors->first('twitter_image')" />
+                    <!-- Media Picker Component for Twitter Image -->
+                    <x-fields.media-picker name="twitter_image" label="Twitter Image" model="twitter_image"
+                        accept="image/*" :required="false" :error="$errors->first('twitter_image')" />
                 </div>
 
                 <div class="col-span-1 md:col-span-2">
@@ -236,7 +215,7 @@ new class extends Component {
         </x-common.widget>
 
         <!-- Scripts / Tracking -->
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Custom Scripts</h3>
             </x-slot>

@@ -2,36 +2,23 @@
 
 use App\Models\Banner;
 use Livewire\Volt\Component;
-use Livewire\WithFileUploads;
 use Illuminate\Validation\Rule;
-use App\Services\ImageService;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 
 new class extends Component {
-    use WithFileUploads;
-
     public Banner $banner;
 
     public string $type = 'hero';
     public string $heading = '';
     public ?string $sub_heading = null;
     public ?string $description = null;
-    public $bg_image; // temporary uploaded file
-    public ?string $existing_bg_image = null;
+    public string $bg_image = ''; // Now a string path instead of file upload
     public ?string $button_text = null;
     public ?string $link = null;
     public string $status = 'active';
     public int $sort_order = 0;
     public ?string $start_date = null;
     public ?string $end_date = null;
-
-    protected ImageService $imageService;
-
-    public function boot(ImageService $imageService): void
-    {
-        $this->imageService = $imageService;
-    }
 
     public function mount(Banner $banner): void
     {
@@ -41,13 +28,13 @@ new class extends Component {
         $this->heading = $banner->heading;
         $this->sub_heading = $banner->sub_heading;
         $this->description = $banner->description;
+        $this->bg_image = $banner->bg_image ?? '';
         $this->button_text = $banner->button_text;
         $this->link = $banner->link;
         $this->status = $banner->status;
         $this->sort_order = $banner->sort_order;
         $this->start_date = $banner->start_date?->toDateString();
         $this->end_date = $banner->end_date?->toDateString();
-        $this->existing_bg_image = $banner->bg_image;
     }
 
     protected function rules(): array
@@ -57,7 +44,7 @@ new class extends Component {
             'heading' => ['nullable', 'string', 'max:255'],
             'sub_heading' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'bg_image' => ['nullable', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584'],
+            'bg_image' => ['nullable', 'string'], // Changed from file to string
             'button_text' => ['nullable', 'string', 'max:50'],
             'link' => ['required', 'url'],
             'status' => ['required', Rule::in(['draft', 'active', 'archived'])],
@@ -68,45 +55,12 @@ new class extends Component {
     }
 
     /**
-     * Immediate image update
-     */
-    public function updatedBgImage(): void
-    {
-        if ($this->bg_image instanceof UploadedFile) {
-            try {
-                $this->validate(['bg_image' => ['required', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584']]);
-
-                $path = $this->imageService->update($this->bg_image, $this->banner->bg_image, 'banners');
-
-                $this->banner->update(['bg_image' => $path]);
-                $this->existing_bg_image = $path;
-
-                $this->reset(['bg_image']);
-            } catch (\Throwable $e) {
-                Log::error('Immediate banner image update failed', [
-                    'id' => $this->banner->id,
-                    'message' => $e->getMessage(),
-                    'trace' => $e->getTraceAsString(),
-                ]);
-                $this->reset(['bg_image']);
-            }
-        }
-    }
-
-    /**
      * Full banner update with try/catch
      */
     public function update()
     {
         try {
             $validated = $this->validate();
-
-            // Handle image upload
-            if ($this->bg_image) {
-                $validated['bg_image'] = $this->imageService->update($this->bg_image, $this->banner->bg_image, 'banners');
-            } else {
-                unset($validated['bg_image']);
-            }
 
             // Normalize dates
             $validated['start_date'] = $this->start_date ? \Carbon\Carbon::parse($this->start_date) : null;
@@ -123,15 +77,15 @@ new class extends Component {
             ]);
             throw $e;
         } catch (\Throwable $e) {
-            // Rollback uploaded file if something goes wrong
-            if (!empty($validated['bg_image'] ?? null)) {
-                $this->imageService->delete($validated['bg_image']);
-            }
-
             Log::error('Banner update failed', [
                 'id' => $this->banner->id ?? null,
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
+            ]);
+
+            $this->dispatch('alert', [
+                'type' => 'error',
+                'message' => 'Something went wrong. Please try again later.',
             ]);
         }
     }
@@ -144,9 +98,9 @@ new class extends Component {
         @endif
     @endforeach
 
-    <form wire:submit.prevent="update" enctype="multipart/form-data">
+    <form wire:submit.prevent="update">
         {{-- Banner Type and Basic Info --}}
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Banner Information</h3>
             </x-slot>
@@ -168,16 +122,10 @@ new class extends Component {
                 <x-fields.text-field class="md:col-span-2" name="sub_heading" label="Sub Heading" model="sub_heading"
                     :error="$errors->first('sub_heading')" />
 
-                <div class="col-span-1 md:col-span-2 space-y-2.5">
-                    <x-fields.upload-field name="bg_image"
-                        label="Background Image (Hero: 1920×1080px • Side: 720×480px • WebP preferred)" model="bg_image"
-                        :maxSize="2 * 1024 * 1024" accept="image/*" :required="false" :error="$errors->first('bg_image')" />
-
-                    @if ($banner?->bg_image)
-                        <img src="{{ Storage::url($banner->bg_image) }}" alt="Current Banner Image" loading="lazy"
-                            class="w-full max-h-96 rounded-sm" />
-                    @endif
-                </div>
+                {{-- Media Picker Component for Background Image --}}
+                <x-fields.media-picker name="bg_image" class="md:col-span-2"
+                    label="Background Image (Hero: 1920×1080px • Side: 720×480px • WebP preferred)" model="bg_image"
+                    accept="image/*" :error="$errors->first('bg_image')" />
 
                 <div class="col-span-1 md:col-span-2">
                     <x-fields.textarea-field name="description" label="Description" model="description" rows="4"
@@ -187,7 +135,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Button & Link --}}
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Button & Link</h3>
             </x-slot>
@@ -202,7 +150,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Scheduling & Order --}}
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Scheduling & Order</h3>
             </x-slot>

@@ -93,7 +93,7 @@ new class extends Component {
                                     </h3>
                                 @endif
                                 @if ($slide['description'])
-                                    <p class="max-w-xl des mb-2.5">{{ $slide['description'] }}</p>
+                                    <p class="max-w-xl  mb-2.5">{{ $slide['description'] }}</p>
                                 @endif
                                 @if ($slide['button_text'])
                                     <div>
@@ -111,7 +111,7 @@ new class extends Component {
                         </div>
                     @empty
                         <div class="w-full h-full flex-shrink-0 flex-center border-0.25">
-                            <p class="des italic">No hero banners available</p>
+                            <p class=" italic">No hero banners available</p>
                         </div>
                     @endforelse
                 </div>

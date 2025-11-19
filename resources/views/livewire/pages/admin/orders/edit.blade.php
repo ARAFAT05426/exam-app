@@ -7,7 +7,7 @@
 
     <form wire:submit.prevent="update">
         {{-- Customer & Shipping Info --}}
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Edit Order #{{ $order->id }}</h3>
             </x-slot>
@@ -44,7 +44,7 @@
         </x-common.widget>
 
         {{-- Order Items --}}
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Order Items</h3>
             </x-slot>
@@ -90,7 +90,7 @@
                             </button>
                         </div>
                     @empty
-                        <div class="min-h-20 flex-center des italic">
+                        <div class="min-h-20 flex-center  italic">
                             No items found in this order.
                         </div>
                     @endforelse
@@ -114,7 +114,7 @@
         </x-common.widget>
 
         {{-- Financial & Status --}}
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Financial & Status</h3>
             </x-slot>

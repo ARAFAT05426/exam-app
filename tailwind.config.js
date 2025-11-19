@@ -20,6 +20,7 @@ export default {
                 '3xl': '1600px',
                 '4xl': '1920px',
             },
+
             container: {
                 center: true,
                 padding: {
@@ -30,17 +31,20 @@ export default {
                     xl: '3.5rem',
                     '2xl': '4rem',
                     '3xl': '5rem',
+                    '4xl': '6rem',
                 },
                 screens: {
                     xs: '100%',
-                    sm: '500px',
+                    sm: '480px',
                     md: '640px',
-                    lg: '800px',
-                    xl: '960px',
-                    '2xl': '1150px',
-                    '3xl': '1420px',
+                    lg: '820px',
+                    xl: '1080px',
+                    '2xl': '1280px',
+                    '3xl': '1440px',
+                    '4xl': '1680px',
                 },
             },
+
             fontFamily: {
                 josefin_sans: ['Josefin Sans', 'sans-serif'],
                 montserrat: ['Montserrat', 'sans-serif']
@@ -50,17 +54,35 @@ export default {
                 xxs: ['0.625rem', { lineHeight: '0.75rem' }],
             },
             colors: {
-                light: "#F8F8FF",        // White background
-                dark: "#0A0A0A",         // Dark black
-                accent: "#F3F4F6",       // Light gray (kept)
-                "txt-light": "#1B1B18",  // Deep gray-black for text
-                "txt-dark": "#E5E5E5",   // Light text for dark backgrounds
-                primary: "#F9A825",      // Blue from logo
-                secondary: "#00AEEF",    // Orange-yellow from logo
-                carbon: "#232424",       // Dark carbon gray (kept)
-                /* Dark theme border */
-                dark_border: "hsl(240 5.9% 20%)"
+                'primary': 'rgb(var(--primary) / <alpha-value>)',
+                'primary-dark': 'rgb(var(--primary-dark) / <alpha-value>)',
+                'secondary': 'rgb(var(--secondary) / <alpha-value>)',
+                'secondary-dark': 'rgb(var(--secondary-dark) / <alpha-value>)',
+                'accent': 'rgb(var(--accent) / <alpha-value>)',
+                'accent-dark': 'rgb(var(--accent-dark) / <alpha-value>)',
+
+                'bg-primary': 'rgb(var(--bg-primary) / <alpha-value>)',
+                'bg-secondary': 'rgb(var(--bg-secondary) / <alpha-value>)',
+                'bg-primary-dark': 'rgb(var(--bg-primary-dark) / <alpha-value>)',
+                'bg-secondary-dark': 'rgb(var(--bg-secondary-dark) / <alpha-value>)',
+                'bg-overlay': 'rgb(var(--bg-overlay) / <alpha-value>)',
+                'bg-card': 'rgb(var(--bg-card) / <alpha-value>)',
+                'bg-card-dark': 'rgb(var(--bg-card-dark) / <alpha-value>)',
+                'bg-hover': 'rgb(var(--bg-hover) / <alpha-value>)',
+                'bg-hover-dark': 'rgb(var(--bg-hover-dark) / <alpha-value>)',
+
+                'text-primary': 'rgb(var(--text-primary) / <alpha-value>)',
+                'text-secondary': 'rgb(var(--text-secondary) / <alpha-value>)',
+                'text-primary-dark': 'rgb(var(--text-primary-dark) / <alpha-value>)',
+                'text-secondary-dark': 'rgb(var(--text-secondary-dark) / <alpha-value>)',
+                'text-disabled': 'rgb(var(--text-disabled) / <alpha-value>)',
+
+                'border-primary': 'rgb(var(--border-primary) / <alpha-value>)',
+                'border-secondary': 'rgb(var(--border-secondary) / <alpha-value>)',
+                'border-primary-dark': 'rgb(var(--border-primary-dark) / <alpha-value>)',
+                'border-secondary-dark': 'rgb(var(--border-secondary-dark) / <alpha-value>)',
             },
+
             borderWidth: {
                 '0.25': '0.25px',
                 '0.5': '0.5px',

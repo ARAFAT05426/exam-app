@@ -103,7 +103,7 @@ new class extends Component {
                     {{-- OR Divider --}}
                     <div class="flex items-center my-2.5">
                         <div class="flex-1 border-t-0.25"></div>
-                        <span class="px-3 des">OR</span>
+                        <span class="px-3 ">OR</span>
                         <div class="flex-1 border-t-0.25"></div>
                     </div>
 
@@ -152,7 +152,7 @@ new class extends Component {
                 </form>
 
                 {{-- Help Text --}}
-                <div class="mt-2.5 des text-center italic">
+                <div class="mt-2.5  text-center italic">
                     <p>Enter your tracking number for fastest results, or use your order ID with email for verification.
                     </p>
                 </div>
@@ -164,7 +164,7 @@ new class extends Component {
                 <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3.5">
                     <div>
                         <h2 class="h6 font-montserrat">Order #{{ $order->id }}</h2>
-                        <p class="des italic">Placed on {{ $order->created_at->format('M j, Y') }}</p>
+                        <p class=" italic">Placed on {{ $order->created_at->format('M j, Y') }}</p>
                     </div>
                     <button wire:click="resetSearch"
                         class="px-3.5 py-1.5 text-sm border-0.25 rounded-xs hover:bg-gray-50">
@@ -193,10 +193,10 @@ new class extends Component {
                         <div class="space-y-0.5">
                             <p class="font-medium">{{ $order->customer_name }}</p>
                             @if ($order->customer_email)
-                                <p class="des">{{ $order->customer_email }}</p>
+                                <p class="">{{ $order->customer_email }}</p>
                             @endif
                             @if ($order->customer_phone)
-                                <p class="des">{{ $order->customer_phone }}</p>
+                                <p class="">{{ $order->customer_phone }}</p>
                             @endif
                         </div>
                     </div>
@@ -231,7 +231,7 @@ new class extends Component {
                                 <div class="flex-between py-1.5 border-b-0.25 last:border-b-0">
                                     <div>
                                         <p class="h7 capitalize">{{ $item['name'] ?? 'Product' }}</p>
-                                        <p class="des italic">Qty: {{ $item['quantity'] ?? 1 }}</p>
+                                        <p class=" italic">Qty: {{ $item['quantity'] ?? 1 }}</p>
                                     </div>
                                     <p class="h6 font-montserrat">
                                         ৳ {{ number_format(($item['price'] ?? 0) * ($item['quantity'] ?? 1), 2) }}

@@ -2,32 +2,21 @@
 
 use App\Models\Banner;
 use Livewire\Volt\Component;
-use Livewire\WithFileUploads;
 use Illuminate\Validation\Rule;
-use App\Services\ImageService;
 use Illuminate\Support\Facades\Log;
 
 new class extends Component {
-    use WithFileUploads;
-
     public string $type = 'hero';
     public string $heading = '';
     public ?string $sub_heading = null;
     public ?string $description = null;
-    public $bg_image;
+    public string $bg_image = ''; // Changed from file to string
     public ?string $button_text = null;
     public ?string $link = null;
     public string $status = 'active';
     public int $sort_order = 0;
     public ?string $start_date = null;
     public ?string $end_date = null;
-
-    protected ImageService $imageService;
-
-    public function boot(ImageService $imageService): void
-    {
-        $this->imageService = $imageService;
-    }
 
     protected function rules(): array
     {
@@ -36,7 +25,7 @@ new class extends Component {
             'heading' => ['nullable', 'string', 'max:255'],
             'sub_heading' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'bg_image' => ['nullable', 'mimes:avif,webp,jpeg,png,jpg', 'max:3584'],
+            'bg_image' => ['required', 'string'], // Changed from file to string
             'button_text' => ['nullable', 'string', 'max:50'],
             'link' => ['required', 'url'],
             'status' => ['required', Rule::in(['draft', 'active'])],
@@ -50,11 +39,6 @@ new class extends Component {
     {
         try {
             $validated = $this->validate();
-
-            // ✅ Use ImageService for storing bg_image
-            if ($this->bg_image) {
-                $validated['bg_image'] = $this->imageService->store($this->bg_image, 'banners');
-            }
 
             // Normalize dates
             $validated['start_date'] = $this->start_date ? \Carbon\Carbon::parse($this->start_date) : null;
@@ -71,11 +55,6 @@ new class extends Component {
             ]);
             throw $e;
         } catch (\Throwable $e) {
-            // Clean up uploaded image if something goes wrong
-            if (!empty($validated['bg_image'] ?? null)) {
-                $this->imageService->delete($validated['bg_image']);
-            }
-
             Log::error('Banner creation failed', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
@@ -96,9 +75,9 @@ new class extends Component {
         @endif
     @endforeach
 
-    <form wire:submit.prevent="save" enctype="multipart/form-data">
+    <form wire:submit.prevent="save">
         {{-- Banner Type and Basic Info --}}
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Banner Information</h3>
             </x-slot>
@@ -120,9 +99,10 @@ new class extends Component {
                 <x-fields.text-field class="md:col-span-2" name="sub_heading" label="Sub Heading" model="sub_heading"
                     :error="$errors->first('sub_heading')" />
 
-                <x-fields.upload-field name="bg_image" class="md:col-span-2"
+                {{-- Media Picker Component for Background Image --}}
+                <x-fields.media-picker name="bg_image" class="md:col-span-2"
                     label="Background Image (Hero: 1920×1080px • Side: 720×480px • WebP preferred)" model="bg_image"
-                    :maxSize="2 * 1024 * 1024" accept="image/*" :error="$errors->first('bg_image')" :required="true" />
+                    accept="image/*" :error="$errors->first('bg_image')" :required="true" />
 
                 <div class="col-span-1 md:col-span-2">
                     <x-fields.textarea-field name="description" label="Description" model="description" rows="4"
@@ -132,7 +112,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Button & Link --}}
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Button & Link</h3>
             </x-slot>
@@ -147,7 +127,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Scheduling & Order --}}
-        <x-common.widget class="bg-light pb-5 mb-3.5">
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Scheduling & Order</h3>
             </x-slot>

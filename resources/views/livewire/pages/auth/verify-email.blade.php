@@ -37,7 +37,7 @@ new #[Layout('layouts.guest')] class extends Component {
         <div class="container flex-center">
             <div class="w-full max-w-md p-8 space-y-4 border-0.25 text-center">
                 <!-- Info Text -->
-                <p class="des">
+                <p class="">
                     {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
                 </p>
 

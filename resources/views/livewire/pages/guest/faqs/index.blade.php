@@ -18,7 +18,7 @@ new class extends Component {
     <div class="container">
         @if (empty($faqs))
             <div class="text-center py-12">
-                <p class="des italic">No FAQs available at the moment.</p>
+                <p class=" italic">No FAQs available at the moment.</p>
             </div>
         @else
             <section class="grid grid-cols-1 md:grid-cols-2 gap-5">

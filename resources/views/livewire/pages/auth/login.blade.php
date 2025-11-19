@@ -28,7 +28,7 @@ new #[Layout('layouts.guest')] class extends Component {
     <x-common.breadcrumb :title="'Login'" :items="[['label' => 'Home', 'url' => route('home')], ['label' => 'Sign In']]" />
     <section class="bg-gray-50 py-8 md:py-12 xl:py-16">
         <div class="container flex-center">
-            <form class="bg-light w-full max-w-lg p-8 md:p-12 lg:p-14 space-y-3.5 border-0.25" wire:submit="login">
+            <form class="bg-bg-primary w-full max-w-lg p-8 md:p-12 lg:p-14 space-y-3.5 border-0.25" wire:submit="login">
                 <!-- Email Address -->
                 <x-fields.text-field model="form.email" type="email" name="email" label="{{ __('Email') }}"
                     placeholder="{{ __('Enter your email') }}" required autofocus autocomplete="username"

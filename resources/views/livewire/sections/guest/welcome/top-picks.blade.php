@@ -40,7 +40,7 @@ new class extends Component {
     <div class="container">
         @if ($topSelling->isEmpty() && $trending->isEmpty() && $recent->isEmpty())
             <div class="text-center py-12">
-                <p class="des text-center italic">No products available at the moment.</p>
+                <p class=" text-center italic">No products available at the moment.</p>
             </div>
         @else
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -54,7 +54,7 @@ new class extends Component {
                                         class="absolute bottom-0.5 left-0 w-2/5 h-1 bg-primary bg-opacity-75 rounded"></span>
                                 </h2>
                                 <a href="{{ route('products.index', ['sort' => $products === 'topSelling' ? 'sales' : ($products === 'trending' ? 'views' : 'newest')]) }}"
-                                    class="text-sm des hover:text-primary transition-colors duration-200">
+                                    class="text-sm  hover:text-primary transition-colors duration-200">
                                     View all
                                 </a>
                             </div>

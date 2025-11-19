@@ -22,7 +22,7 @@
 
     <div x-show="open" y-transition id="{{ $id }}-content" class="overflow-hidden">
         <hr>
-        <div class="px-8 py-3.5 des">
+        <div class="px-8 py-3.5 ">
             {{ $slot }}
         </div>
     </div>

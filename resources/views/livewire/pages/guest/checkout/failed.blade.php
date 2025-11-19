@@ -32,7 +32,7 @@ new class extends Component {
         </p>
 
         {{-- Message --}}
-        <p class="max-w-xl text-center des">
+        <p class="max-w-xl text-center ">
             Unfortunately, your order could not be processed.
             Please try again after a.
         </p>

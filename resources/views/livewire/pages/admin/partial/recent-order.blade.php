@@ -32,7 +32,7 @@ new class extends Component {
 };
 ?>
 
-<div class="bg-light p-5 rounded-xs border-0.25 shadow-sm">
+<div class="bg-bg-primary p-5 rounded-xs border-0.25 shadow-sm">
     <h2 class="mb-3.5 h6">Recent Orders</h2>
 
     @if (count($recentOrders) > 0)
@@ -56,7 +56,7 @@ new class extends Component {
                             <td class="px-4 py-2">
                                 <x-common.status-pill :variant="strtolower($order['status'])" :text="strtolower($order['status'])" />
                             </td>
-                            <td class="px-4 py-2 des">{{ $order['date'] }}</td>
+                            <td class="px-4 py-2 ">{{ $order['date'] }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -64,7 +64,7 @@ new class extends Component {
         </div>
     @else
         <div class="min-h-40 flex-center">
-            <p class="des italic">No products are low in stock.</p>
+            <p class=" italic">No products are low in stock.</p>
         </div>
     @endif
 </div>

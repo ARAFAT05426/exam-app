@@ -51,7 +51,7 @@ new class extends Component {
         <!-- Brand & Category -->
         <div class="flex flex-wrap items-center gap-2.5">
             @if ($product->category)
-                <div class="flex items-center gap-2.5 des">
+                <div class="flex items-center gap-2.5 ">
                     <span>Category :</span>
                     <a href="#" class="text-primary hover:underline">
                         {{ $product->category->name }}
@@ -60,7 +60,7 @@ new class extends Component {
                 </div>
             @endif
             @if ($product->brand)
-                <div class="flex items-center gap-2.5 des">
+                <div class="flex items-center gap-2.5 ">
                     <span>Brand :</span>
                     <a href="#" class="text-primary hover:underline">
                         {{ $product->brand->name }}
@@ -70,7 +70,7 @@ new class extends Component {
             @endif
 
             @if ($product->sku)
-                <div class="flex items-center gap-2.5 des">
+                <div class="flex items-center gap-2.5 ">
                     <span>SKU :</span>
                     <a href="#" class="text-primary hover:underline">
                         {{ $product->sku ?? 'N/A' }}
@@ -111,7 +111,7 @@ new class extends Component {
     </div>
 
     <!-- Short Description -->
-    <div class="des prose max-w-none">
+    <div class=" prose max-w-none">
         {!! $product->short_description !!}
     </div>
 
@@ -124,7 +124,7 @@ new class extends Component {
                 {!! $feature['icon'] !!}
                 <div>
                     <h4 class="h7">{{ $feature['title'] }}</h4>
-                    <p class="des">{{ $feature['description'] }}</p>
+                    <p class="">{{ $feature['description'] }}</p>
                 </div>
             </div>
         @endforeach

@@ -68,7 +68,7 @@ new class extends Component {
                 @php
                     $original = $product->original_price ?? $product->price + $product->discount;
                 @endphp
-                <s class="des">
+                <s class="">
                     ${{ number_format($original, 2) }}
                 </s>
             @endif

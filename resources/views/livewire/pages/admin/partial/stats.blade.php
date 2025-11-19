@@ -54,7 +54,7 @@ new class extends Component {
     {{-- Primary Stats - 4 column grid --}}
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         @foreach ($primaryStats as $key => $stat)
-            <div class="bg-light p-5 md:p-8 border-0.25 rounded-xs hover:shadow-sm transition-all">
+            <div class="bg-bg-primary p-5 md:p-8 border-0.25 rounded-xs hover:shadow-sm transition-all">
                 <div class="flex items-center justify-between">
                     <div class="flex-1">
                         <p class="h8">{{ $stat['label'] }}</p>
@@ -66,7 +66,7 @@ new class extends Component {
                             @endif
 
                             @if ($key === 'products' && isset($stat['in_stock']))
-                                <span class="block des">
+                                <span class="block ">
                                     {{ number_format($stat['in_stock']) }} in stock
                                 </span>
                             @endif
@@ -96,12 +96,12 @@ new class extends Component {
     {{-- Secondary Stats - 3 column grid --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         @foreach ($secondaryStats as $key => $stat)
-            <div class="bg-light p-5 md:p-8 rounded-xs border-0.25 hover:shadow-sm transition-all">
+            <div class="bg-bg-primary p-5 md:p-8 rounded-xs border-0.25 hover:shadow-sm transition-all">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="h6">{{ $stat['label'] }}</p>
                         <p class="h8 font-montserrat">{{ number_format($stat['total']) }}</p>
-                        <p class="des">{{ $stat['description'] }}</p>
+                        <p class="">{{ $stat['description'] }}</p>
                     </div>
                     <div class="p-3.5 bg-{{ $stat['color'] }}-100 rounded-xs">
                         <svg class="size-10 text-{{ $stat['color'] }}-600" fill="none" viewBox="0 0 24 24"

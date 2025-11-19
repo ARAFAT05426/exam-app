@@ -20,6 +20,10 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
+::selection {
+    @apply bg-primary text-white;
+}
+
 ::-webkit-scrollbar {
     display: none;
 }
@@ -100,10 +104,6 @@ th {
     @apply tracking-normal text-xxs xs:text-xsm sm:text-xs md:text-sm xl:text-base;
 }
 
-.des {
-    @apply text-opacity-75 text-xsm sm:text-xxs md:text-xs lg:text-sm;
-}
-
 /* Base Button Styles */
 .btn {
     @apply text-center rounded-xs transition-all duration-300 active:scale-95;
@@ -169,9 +169,9 @@ td {
 }
 
 .note-editor.note-frame {
-    @apply bg-light;
+    @applybg-bg-primary;
 }
 
 .note-editable {
-    @apply !bg-light;
+    @apply !bg-bg-primary;
 }

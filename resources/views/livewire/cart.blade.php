@@ -6,13 +6,13 @@
 
     <!-- Cart Panel -->
     <div role="dialog" aria-modal="true" aria-labelledby="cart-title"
-        class="relative w-full max-w-md h-screen bg-light flex-col-between" x-show="$store.cart.open"
+        class="relative w-full max-w-md h-screenbg-bg-primary flex-col-between" x-show="$store.cart.open"
         x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-x-full"
         x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-300"
         x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full">
 
         <!-- Header -->
-        <div x-cloak class="px-8 py-5 border-b sticky top-0 bg-light z-10">
+        <div x-cloak class="px-8 py-5 border-b sticky top-0bg-bg-primary z-10">
             <div class="flex justify-between items-center">
                 <h2 id="cart-title" class="h4 font-montserrat">Your Cart</h2>
                 <button @click="$store.cart.close()" aria-label="Close cart"
@@ -50,7 +50,7 @@
                 @if (count($items) === 0)
                     <div class="h-full flex-center flex-col gap-2.5" role="status" aria-live="polite">
                         <x-icons.bag class="size-16" aria-hidden="true" />
-                        <p class="des text-center">Your cart is empty</p>
+                        <p class=" text-center">Your cart is empty</p>
                     </div>
                 @else
                     @foreach ($items as $item)
@@ -101,7 +101,7 @@
         </div>
 
         <!-- Footer -->
-        <div class="px-8 py-5 border-t sticky bottom-0 space-y-3.5 bg-light">
+        <div class="px-8 py-5 border-t sticky bottom-0 space-y-3.5bg-bg-primary">
 
             <!-- Skeleton while loading -->
             <div wire:loading.delay class="space-y-3.5 w-full animate-pulse" aria-hidden="true">
@@ -129,7 +129,7 @@
                             Clear
                         </button>
                         <a href="{{ route('checkout.index') }}"
-                            class="flex-1 btn font-semibold tracking-wider bg-dark text-white hover:bg-dark/90 py-2.5">
+                            class="flex-1 btn font-semibold tracking-wider bg-primary-dark text-white hover:bg-primary-dark/90 py-2.5">
                             Checkout
                         </a>
                     </div>

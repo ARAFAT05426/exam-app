@@ -55,7 +55,7 @@ new class extends Component {
                     <div class="flex-shrink-0 w-full md:w-72 lg:w-80 xl:w-72 2xl:w-80 snap-start">
                         <a href="{{ route('products.index', ['category' => $category->id]) }}"
                             class="block bg-primary/5 border-0.25 rounded-xs overflow-hidden text-center h-full hover:shadow-sm transition">
-                            <div class="rounded-b-[50%] p-5 border-b-8 border-primary bg-light">
+                            <div class="rounded-b-[50%] p-5 border-b-8 border-primarybg-bg-primary">
                                 <img src="{{ Storage::url($category['image']) ?? '' }}" alt="{{ $category['name'] }}"
                                     class="w-full max-h-28 mx-auto object-contain"
                                     onerror="this.onerror=null; this.src='{{ asset('images/404-image.png') }}'"

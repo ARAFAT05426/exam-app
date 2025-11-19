@@ -11,7 +11,7 @@
             x-transition:leave-end="opacity-0 translate-y-10 scale-75" class="fixed bottom-24 right-6 w-full max-w-xs"
             role="dialog" aria-modal="true" aria-labelledby="whatsapp-chat-title"
             aria-describedby="whatsapp-chat-description">
-            <div class="bg-light rounded-sm border-0.25 border-green-400 overflow-hidden">
+            <div class="bg-bg-primary rounded-sm border-0.25 border-green-400 overflow-hidden">
                 <!-- Header -->
                 <header class="bg-gradient-to-r from-green-500 to-green-600 px-5 py-2.5">
                     <div class="flex items-center justify-between text-white">
