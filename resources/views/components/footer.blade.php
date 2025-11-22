@@ -1,97 +1,87 @@
 @php
-    // Footer links with dummy routes
     $links = [
+        // General info
         'Explore' => [
             ['label' => 'About Us', 'href' => route('about')],
             ['label' => 'Contact Us', 'href' => route('contact')],
+            ['label' => 'Blogs', 'href' => '#'], // not ready
             ['label' => 'FAQ', 'href' => route('faqs')],
+            ['label' => 'Testimonials', 'href' => '#'], // not ready
         ],
+
+        // Support
         'Support & Legal' => [
             ['label' => 'Privacy Policy', 'href' => route('privacy')],
             ['label' => 'Terms of Service', 'href' => route('terms')],
+            ['label' => 'Refund Policy', 'href' => '#'], // not ready
+            ['label' => 'Help Center', 'href' => '#'], // not ready
+            ['label' => 'Support Tickets', 'href' => '#'], // not ready
         ],
+
+        // Contact info
         'Contact' => [
             [
-                'label' => 'Email',
+                'label' => 'Email :',
                 'value' => $site_setting->email ?? '',
                 'href' => 'mailto:' . ($site_setting->email ?? ''),
             ],
             [
-                'label' => 'Support',
+                'label' => 'Support Email :',
                 'value' => $site_setting->support_email ?? '',
                 'href' => 'mailto:' . ($site_setting->support_email ?? ''),
             ],
             [
-                'label' => 'Phone',
+                'label' => 'Phone :',
                 'value' => $site_setting->phone ?? '',
                 'href' => 'tel:' . ($site_setting->phone ?? ''),
             ],
             [
-                'label' => 'Customer Care',
+                'label' => 'Customer Care :',
                 'value' => $site_setting->customer_care_phone ?? '',
                 'href' => 'tel:' . ($site_setting->customer_care_phone ?? ''),
             ],
             [
-                'label' => 'Hotline',
-                'value' => $site_setting->hotline_number ?? '',
-                'href' => 'tel:' . ($site_setting->hotline_number ?? ''),
-            ],
-            [
-                'label' => 'WhatsApp',
+                'label' => 'WhatsApp :',
                 'value' => $site_setting->whatsapp_number ?? '',
                 'href' => 'https://wa.me/' . ($site_setting->whatsapp_number ?? ''),
             ],
             [
-                'label' => 'Toll Free',
-                'value' => $site_setting->toll_free_number ?? '',
-                'href' => 'tel:' . ($site_setting->toll_free_number ?? ''),
-            ],
-            [
-                'label' => 'Fax',
-                'value' => $site_setting->fax_number ?? '',
-                'href' => 'tel:' . ($site_setting->fax_number ?? ''),
-            ],
-            [
-                'label' => 'Address',
+                'label' => '',
                 'value' => $site_setting->address ?? '',
                 'href' => $site_setting->google_maps_embed_url ?? '#',
             ],
         ],
     ];
 
-    // Social links - ALL available platforms
+    // Only major social platforms
     $socials = collect([
         'facebook' => $site_setting->facebook_url ?? null,
         'twitter' => $site_setting->twitter_url ?? null,
         'linkedin' => $site_setting->linkedin_url ?? null,
         'instagram' => $site_setting->instagram_url ?? null,
         'youtube' => $site_setting->youtube_url ?? null,
-        'pinterest' => $site_setting->pinterest_url ?? null,
-        'tiktok' => $site_setting->tiktok_url ?? null,
-        'snapchat' => $site_setting->snapchat_url ?? null,
-        'reddit' => $site_setting->reddit_url ?? null,
-        'discord' => $site_setting->discord_url ?? null,
         'github' => $site_setting->github_url ?? null,
-        'medium' => $site_setting->medium_url ?? null,
-        'quora' => $site_setting->quora_url ?? null,
+        'tiktok' => $site_setting->tiktok_url ?? null,
     ])
         ->filter()
         ->toArray();
 @endphp
 
-<footer class="py-12 sm:py-16 md:py-20 xl:py-24 bg-primary-dark text-white">
+
+
+<footer class="py-12 sm:py-16 md:py-20 xl:py-24 bg-bg-primary-dark text-white">
     <div class="container space-y-10">
 
         {{-- Footer Links and Socials --}}
-        <div class="pb-5 grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div class="pb-5 grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-8">
             {{-- Brand --}}
             <div class="space-y-2.5 sm:space-y-3.5 md:space-y-5">
                 <a href="{{ route('home') }}">
                     <x-common.application-logo class="w-auto h-12 sm:h-14 md:h-16 lg:h-20 text-primary" />
                 </a>
-                <p>{{ $site_setting->description ?? 'Free Educational App' }}</p>
+                <p class="md:text-lg">{{ $site_setting->description ?? 'Free Educational App' }}</p>
                 {{-- Social Media Icons --}}
-                <div class="flex flex-wrap items-center gap-2.5 md:gap-3.5">
+                <div class="flex flex-wrap items-center gap-1.5 md:gap-2.5">
                     @foreach ($socials as $name => $url)
                         <a href="{{ $url }}" target="_blank" rel="noopener"
                             class="inline-block text-xs opacity-75 hover:text-primary hover:opacity-100 transition-opacity">
@@ -160,15 +150,15 @@
             {{-- Links --}}
             @foreach ($links as $title => $items)
                 <div class="space-y-2.5 sm:space-y-3.5 md:space-y-5">
-                    <h3 class="h5 font-open_sans">{{ $title }}</h3>
-                    <ul class="space-y-2 text-sm">
+                    <h3 class="h5 font-semibold tracking-wider uppercase">{{ $title }}</h3>
+                    <ul class="space-y-2.5 md:text-lg">
                         @if ($title === 'Contact')
                             @foreach ($items as $item)
                                 @if (!empty($item['value']))
                                     <li>
-                                        <a href="{{ $item['href'] ?? '#' }}"
-                                            class="opacity-75 hover:text-primary hover:underline">
-                                            {{ $item['label'] }}: {{ $item['value'] }}
+                                        <a href="{{ $item['href'] ?? '#' }}">
+                                            <span class="font-bold uppercase">{{ $item['label'] }}</span> <span
+                                                class=" opacity-75 hover:text-primary hover:underline transition-all">{{ $item['value'] }}</span>
                                         </a>
                                     </li>
                                 @endif

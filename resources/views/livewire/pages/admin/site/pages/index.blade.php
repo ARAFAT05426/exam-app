@@ -77,7 +77,7 @@ new class extends Component {
                             <td class="px-5 py-2.5 border border-dashed font-medium">
                                 {{ Str::limit($page->name, 40) }}
                             </td>
-                            <td class="px-5 py-2.5 border border-dashed font-mono lowercase text-xs">
+                            <td class="px-5 py-2.5 border border-dashed  lowercase text-xs">
                                 /{{ ltrim($page->slug, '/') }}
                             </td>
 
@@ -86,7 +86,7 @@ new class extends Component {
                             </td>
                             <td class="px-5 py-2.5 border border-dashed">
                                 <div class="flex justify-center gap-2">
-                                    <a href="{{ route('page.show', $page->slug) }}"
+                                    <a href="{{ route('slug.show', $page->slug) }}"
                                         class="p-1.5 bg-blue-100 text-blue-600 hover:bg-blue-50 border-0.25 border-dashed border-blue-600 rounded-xs transition-colors duration-200"
                                         title="Show">
                                         <x-icons.eye class="size-3.5" />
@@ -96,11 +96,7 @@ new class extends Component {
                                         title="Edit">
                                         <x-icons.edit class="size-3.5" />
                                     </a>
-                                    @php
-                                        $protected = ['', '/', 'about-us', 'privacy-policy', 'terms-and-conditions'];
-                                    @endphp
-
-                                    @if (!in_array(trim($page->slug, '/'), $protected))
+                                    @if (!$page->protected)
                                         <button wire:click.prevent="delete({{ $page->id }})"
                                             onclick="confirm('Are you sure you want to delete this page?') || event.stopImmediatePropagation()"
                                             class="p-1.5 bg-red-100 text-red-600 hover:bg-red-50 border-0.25 border-dashed border-red-600 rounded-xs transition-colors duration-200"

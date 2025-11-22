@@ -33,7 +33,6 @@ class UserFactory extends Factory
             'city' => fake()->city(),
             'state' => fake()->state(),
             'postal_code' => fake()->postcode(),
-            'country' => fake()->country(),
             'role' => fake()->randomElement(['customer', 'vendor', 'admin']),
             'remember_token' => Str::random(10),
         ];

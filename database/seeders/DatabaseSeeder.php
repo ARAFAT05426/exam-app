@@ -2,18 +2,18 @@
 
 namespace Database\Seeders;
 
-use App\Models\Banner;
-use App\Models\Coupon;
-use App\Models\ProductCategory;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Seeder;
-use App\Models\ProductBrand;
 use App\Models\EmailSetting;
-use App\Models\Faq;
-use App\Models\Order;
 use App\Models\SiteSetting;
-use App\Models\Product;
+use App\Models\Category;
 use App\Models\Review;
+use App\Models\Banner;
 use App\Models\User;
+use App\Models\Blog;
+use App\Models\Faq;
+use App\Models\Package;
+use App\Models\Question;
 
 class DatabaseSeeder extends Seeder
 {
@@ -22,26 +22,31 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        SiteSetting::factory()->create();
+        EmailSetting::factory()->create();
+        Banner::factory()->create();
+        Faq::factory(25)->create();
+        Category::factory(5)->create();
+        Package::factory(5)->create();
+        Question::factory(20)->create();
+        Review::factory(20)->create();
+        Blog::factory(3)->create();
+        $this->call(PagesSeeder::class);
+
         // Create a default test user
         User::factory()->create([
             'name' => 'Admin',
             'email' => 'admin@admin.com',
-            'password' => 'Pa$$w0rd!',
-            'role' => 'admin'
+            'password' => Hash::make('Pa$$w0rd!'),
+            'role' => 'admin',
         ]);
 
-        SiteSetting::factory()->create();
-
-        // Seed product categories and products
-        ProductCategory::factory(20)->create();
-        ProductBrand::factory()->count(10)->create();
-        Product::factory(20)->create();
-        Banner::factory(20)->create();
-        Order::factory(20)->create();
-        Coupon::factory(20)->create();
-        Faq::factory(20)->create();
-        Review::factory(20)->create();
-        $this->call(PagesSeeder::class);
-        EmailSetting::factory()->create();
+        // Developer user
+        User::factory()->create([
+            'name' => 'Developer',
+            'email' => 'admin@developer.com',
+            'password' => Hash::make('Pa$$w0rd!'),
+            'role' => 'developer',
+        ]);
     }
 }

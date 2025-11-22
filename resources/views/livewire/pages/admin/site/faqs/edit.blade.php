@@ -28,7 +28,7 @@ new class extends Component {
             'question' => ['required', 'string', 'max:255'],
             'answer' => ['required', 'string'],
             'sort_order' => ['required', 'integer', 'min:0'],
-            'status' => ['required', Rule::in(['active', 'inactive'])],
+            'status' => ['required', Rule::in(['active', 'draft'])],
         ];
     }
 
@@ -89,7 +89,7 @@ new class extends Component {
                     <x-fields.select-field name="status" label="Status" model="status" :value="$status"
                         :options="[
                             ['value' => 'active', 'label' => 'Active'],
-                            ['value' => 'inactive', 'label' => 'Inactive'],
+                            ['value' => 'draft', 'label' => 'Draft'],
                         ]" :required="true" :error="$errors->first('status')" />
                 </div>
             </div>

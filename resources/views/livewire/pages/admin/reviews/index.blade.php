@@ -50,7 +50,7 @@ new class extends Component {
 
     <div class="bg-bg-primary p-5 custom-scroll overflow-x-auto">
 
-        <div class="flex-end mb-5">
+        <div class="mb-5 flex items-center justify-start md:justify-end">
             <a href="{{ route('admin.reviews.create') }}" class="btn-primary px-4 py-2 text-sm">
                 Add New Review
             </a>
@@ -62,10 +62,8 @@ new class extends Component {
                     <tr class="tracking-wider">
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">#</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-left">User</th>
-                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Product</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Rating</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Status</th>
-                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Comment</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Actions</th>
                     </tr>
                 </thead>
@@ -77,19 +75,13 @@ new class extends Component {
                             </td>
                             <td class="px-5 py-2.5 border border-dashed font-medium">
                                 {{-- Show user name if registered, else show first + last name --}}
-                                {{ $review->user->name ?? (trim($review->first_name . ' ' . $review->last_name) ?? 'Guest') }}
+                                {{ trim($review->first_name . ' ' . $review->last_name) ?? 'Guest' }}
                             </td>
-                            <td class="px-5 py-2.5 border border-dashed font-medium">
-                                {{ $review->product->name ?? 'N/A' }}
-                            </td>
-                            <td class="px-5 py-2.5 text-center border border-dashed font-mono">
+                            <td class="px-5 py-2.5 text-center border border-dashed ">
                                 {{ $review->rating }}/5
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed font-semibold capitalize">
                                 <x-common.status-pill :variant="strtolower($review->status)" :text="strtolower($review->status)" />
-                            </td>
-                            <td class="px-5 py-2.5 border border-dashed">
-                                {{ Str::limit($review->comment, 25) }}
                             </td>
                             <td class="px-5 py-2.5 border border-dashed">
                                 <div class="flex justify-center gap-2">
@@ -124,7 +116,26 @@ new class extends Component {
 
         {{-- Loading State --}}
         <div class="w-full" wire:loading>
-            <x-skeletons.table rows="10" cols="7" />
+            <table class="w-full text-sm border border-dashed animate-pulse">
+                <thead class="bg-gray-50/50 uppercase">
+                    <tr class="tracking-wider">
+                        @for ($k = 0; $k < 7; $k++)
+                            <th class="py-6 px-5 border border-dashed font-semibold text-center">---</th>
+                        @endfor
+                    </tr>
+                </thead>
+                <tbody>
+                    @for ($i = 0; $i < 10; $i++)
+                        <tr>
+                            @for ($j = 0; $j < 7; $j++)
+                                <td class="px-5 py-2.5 text-center border border-dashed">
+                                    <div class="h-5 bg-gray-200 rounded w-full mx-auto"></div>
+                                </td>
+                            @endfor
+                        </tr>
+                    @endfor
+                </tbody>
+            </table>
         </div>
     </div>
 </section>

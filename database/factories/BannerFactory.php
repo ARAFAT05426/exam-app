@@ -11,48 +11,63 @@ class BannerFactory extends Factory
 {
     public function definition(): array
     {
-        $bannerTypes = [
-            'main_banner',
-            'side_banner_1',
-            'side_banner_2',
-            'promotion',
-            'announcement',
-            'event',
-            'collection'
-        ];
+        // LMS-relevant content
+        $content = "
+            <h2>" . $this->faker->randomElement(['New Course Available', 'Limited Time Offer', 'Advance Your Career']) . "</h2>
+            <h3>" . $this->faker->randomElement(['Web Development Bootcamp', 'Data Science Fundamentals', 'Digital Marketing Mastery']) . "</h3>
+            <p>" . $this->faker->randomElement([
+            'Join thousands of students learning online',
+            'Get certified in just 8 weeks',
+            'Learn from industry experts',
+            'Start your learning journey today'
+        ]) . "</p>
+        ";
 
         return [
-            'type'        => $this->faker->randomElement($bannerTypes),
-            'heading'     => $this->faker->sentence(3),
-            'sub_heading' => $this->faker->sentence(4),
-            'description' => $this->faker->paragraph(3),
-            'bg_image'    => 'https://placehold.co/1920x600?text=' . urlencode($this->faker->words(2, true)),
-            'button_text' => $this->faker->randomElement(['Learn More', 'Shop Now', 'Contact Us', 'View Collection', 'Register Now', null]),
+            'bg_image'    => 'https://placehold.co/1920x600?text=' . urlencode($this->faker->randomElement(['Course', 'Learning', 'Education'])),
+            'content'     => $content,
+            'button_text' => $this->faker->randomElement(['Enroll Now', 'View Course', 'Start Learning', 'Get Started', null]),
             'link'        => $this->faker->optional(0.7)->url(),
-            'status'      => $this->faker->randomElement(['active', 'draft', 'active', 'active', 'active']), // 80% chance of active
+            'status'      => 'active',
             'sort_order'  => $this->faker->numberBetween(0, 100),
-            'start_date'  => $this->faker->optional(0.8)->dateTimeBetween('-1 month', '+1 month'), // 80% chance of having a start date
-            'end_date'    => $this->faker->optional(0.6)->dateTimeBetween('+1 day', '+2 months'), // 60% chance of having an end date
         ];
-    }
-
-    // Optionally add state methods for specific banner types
-    public function mainBanner(): Factory
-    {
-        return $this->state(function (array $attributes) {
-            return [
-                'type' => 'main_banner',
-                'sort_order' => $this->faker->numberBetween(0, 10), // Main banners typically have higher priority
-            ];
-        });
     }
 
     public function active(): Factory
     {
-        return $this->state(function (array $attributes) {
+        return $this->state(fn() => ['status' => 'active']);
+    }
+
+    public function draft(): Factory
+    {
+        return $this->state(fn() => ['status' => 'draft']);
+    }
+
+    public function coursePromo(): Factory
+    {
+        return $this->state(function () {
+            $courseName = $this->faker->randomElement(['JavaScript', 'Python', 'React', 'Node.js', 'Machine Learning']);
             return [
-                'status' => 'active',
+                'content' => "
+                    <h2>Master {$courseName}</h2>
+                    <h3>Complete Course from Beginner to Advanced</h3>
+                    <p>Build real projects and get job-ready with our comprehensive {$courseName} course.</p>
+                ",
+                'button_text' => 'Enroll Now',
+                'bg_image' => "https://placehold.co/1920x600?text={$courseName}",
             ];
         });
+    }
+
+    public function certification(): Factory
+    {
+        return $this->state(fn() => [
+            'content' => "
+                <h2>Get Certified</h2>
+                <h3>Professional Certification Program</h3>
+                <p>Earn industry-recognized certificates and boost your career prospects.</p>
+            ",
+            'button_text' => 'Learn More',
+        ]);
     }
 }

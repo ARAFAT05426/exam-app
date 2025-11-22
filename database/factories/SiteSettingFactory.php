@@ -8,8 +8,6 @@ class SiteSettingFactory extends Factory
 {
     public function definition(): array
     {
-        $rgb = fn() => implode(' ', $this->faker->rgbColorAsArray);
-
         return [
             // Basic Site Information
             'site_name' => $this->faker->company,
@@ -76,37 +74,43 @@ class SiteSettingFactory extends Factory
             ]),
             'robots_txt_content' => "User-agent: *\nAllow: /\nSitemap: " . $this->faker->url . "/sitemap.xml",
 
-            // Brand Colors (matching migration exactly)
-            'primary' => $rgb(),
-            'primary_dark' => $rgb(),
-            'secondary' => $rgb(),
-            'secondary_dark' => $rgb(),
-            'accent' => $rgb(),
-            'accent_dark' => $rgb(),
+            // Brand Colors
+            'primary' => '52 152 219',        // blue
+            'primary_dark' => '41 128 185',   // dark blue
+            'primary_hover' => '41 128 185',  // dark blue (same as primary_dark)
+            'primary_hover_dark' => '31 97 141', // darker blue
+            'secondary' => '46 204 113',      // green
+            'secondary_dark' => '39 174 96',  // dark green
+            'secondary_hover' => '39 174 96', // dark green (same as secondary_dark)
+            'secondary_hover_dark' => '29 132 74', // darker green
+            'accent' => '230 126 34',         // orange
+            'accent_dark' => '211 84 0',      // dark orange
 
             // Background Colors
-            'bg_primary' => $rgb(),
-            'bg_secondary' => $rgb(),
-            'bg_primary_dark' => $rgb(),
-            'bg_secondary_dark' => $rgb(),
-            'bg_overlay' => $rgb(),
-            'bg_card' => $rgb(),
-            'bg_card_dark' => $rgb(),
-            'bg_hover' => $rgb(),
-            'bg_hover_dark' => $rgb(),
+            'bg_primary' => '250 250 250',
+            'bg_secondary' => '245 245 245',
+            'bg_primary_dark' => '220 220 220',
+            'bg_secondary_dark' => '200 200 200',
+            'bg_overlay' => '0 0 0',
+            'bg_card' => '255 255 255',
+            'bg_card_dark' => '240 240 240',
+            'bg_hover' => '235 235 235',
+            'bg_hover_dark' => '215 215 215',
 
             // Text Colors
-            'text_primary' => $rgb(),
-            'text_secondary' => $rgb(),
-            'text_primary_dark' => $rgb(),
-            'text_secondary_dark' => $rgb(),
-            'text_disabled' => $rgb(),
+            'text_primary' => '34 34 34',
+            'text_primary_hover' => '34 34 34',  // same as text_primary
+            'text_primary_hover_dark' => '0 0 0', // black
+            'text_secondary' => '85 85 85',
+            'text_primary_dark' => '0 0 0',
+            'text_secondary_dark' => '50 50 50',
+            'text_disabled' => '160 160 160',
 
             // Border Colors
-            'border_primary' => $rgb(),
-            'border_secondary' => $rgb(),
-            'border_primary_dark' => $rgb(),
-            'border_secondary_dark' => $rgb(),
+            'border_primary' => '200 200 200',
+            'border_secondary' => '180 180 180',
+            'border_primary_dark' => '150 150 150',
+            'border_secondary_dark' => '130 130 130',
 
             // Security
             'max_upload_size' => $this->faker->numberBetween(5120, 20480),

@@ -1,8 +1,8 @@
 <?php
 
 use App\Http\Controllers\ImageController;
+use App\Http\Controllers\SlugController;
 use Illuminate\Support\Facades\Route;
-use App\Models\Page;
 
 require __DIR__ . '/auth.php';
 require __DIR__ . '/guest.php';
@@ -17,7 +17,4 @@ Route::controller(ImageController::class)->prefix('image')->name('image.')->grou
 });
 
 // IMPORTANT: This catch-all route must be at the very end
-Route::get('/{slug}', function ($slug) {
-    $page = Page::where('slug', $slug)->firstOrFail();
-    return view('pages.guest.show', compact('page'));
-})->name('page.show');
+Route::get('/{slug}', [SlugController::class, 'show'])->name('slug.show');

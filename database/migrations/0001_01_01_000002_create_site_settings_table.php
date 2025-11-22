@@ -15,20 +15,20 @@ return new class extends Migration
             $table->id();
 
             // ===== BASIC SITE INFORMATION =====
-            $table->string('site_name', 100)->index();
+            $table->string('site_name', 100)->nullable();
             $table->string('site_title', 150)->nullable();
             $table->text('description')->nullable();
 
             // ===== CONTACT INFORMATION =====
-            $table->string('email', 100)->index();
+            $table->string('email', 100)->nullable();
             $table->string('support_email', 100)->nullable();
-            $table->string('phone', 20);
+            $table->string('phone', 20)->nullable();
             $table->string('customer_care_phone', 20)->nullable();
             $table->string('hotline_number', 20)->nullable();
             $table->string('whatsapp_number', 20)->nullable();
             $table->string('toll_free_number', 20)->nullable();
             $table->string('fax_number', 20)->nullable();
-            $table->text('address');
+            $table->text('address')->nullable();
 
             // ===== MEDIA ASSETS =====
             $table->string('logo_path')->nullable();
@@ -52,55 +52,61 @@ return new class extends Migration
             $table->string('quora_url')->nullable();
 
             // ===== MAP & LOCATION SERVICES =====
-            $table->text('google_maps_embed_url')->nullable(); // iframe embed URL
+            $table->text('google_maps_embed_url')->nullable();
 
             // ===== BUSINESS INFORMATION =====
             $table->text('working_hours')->nullable();
-            $table->string('currency', 10)->default('USD');
-            $table->string('currency_symbol', 5)->default('$');
-            $table->integer('pagination_limit')->default(20);
+            $table->string('currency', 10)->nullable()->default('USD');
+            $table->string('currency_symbol', 5)->nullable()->default('$');
+            $table->integer('pagination_limit')->nullable()->default(20);
 
             // ===== SEO & ANALYTICS =====
             $table->text('custom_head_scripts')->nullable();
             $table->text('custom_body_scripts')->nullable();
             $table->text('custom_footer_scripts')->nullable();
-            $table->text('schema_markup')->nullable(); // JSON-LD structured data
+            $table->text('schema_markup')->nullable();
             $table->string('robots_txt_content', 2000)->nullable();
 
-            // ===== BRAND COLORS (RGB format for Tailwind CSS) =====
-            $table->string('primary', 20)->default('99 102 241'); // Indigo-500
-            $table->string('primary_dark', 20)->default('67 56 202'); // Indigo-700
-            $table->string('secondary', 20)->default('236 72 153'); // Pink-500
-            $table->string('secondary_dark', 20)->default('190 24 93'); // Pink-700
-            $table->string('accent', 20)->default('14 165 233'); // Sky-500
-            $table->string('accent_dark', 20)->default('3 105 161'); // Sky-700
+            // ===== BRAND COLORS =====
+            $table->string('primary', 20)->nullable()->default('99 102 241');
+            $table->string('primary_dark', 20)->nullable()->default('67 56 202');
+            $table->string('primary_hover', 20)->nullable()->default('67 56 202');
+            $table->string('primary_hover_dark', 20)->nullable()->default('67 56 202');
+            $table->string('secondary', 20)->nullable()->default('236 72 153');
+            $table->string('secondary_dark', 20)->nullable()->default('190 24 93');
+            $table->string('secondary_hover', 20)->nullable()->default('67 56 202');
+            $table->string('secondary_hover_dark', 20)->nullable()->default('67 56 202');
+            $table->string('accent', 20)->nullable()->default('14 165 233');
+            $table->string('accent_dark', 20)->nullable()->default('3 105 161');
 
             // ===== BACKGROUND COLORS =====
-            $table->string('bg_primary', 20)->default('255 255 255'); // White
-            $table->string('bg_secondary', 20)->default('249 250 251'); // Gray-50
-            $table->string('bg_primary_dark', 20)->default('17 24 39'); // Gray-900
-            $table->string('bg_secondary_dark', 20)->default('31 41 55'); // Gray-800
-            $table->string('bg_overlay', 20)->default('0 0 0'); // Black for overlays
-            $table->string('bg_card', 20)->default('255 255 255'); // White
-            $table->string('bg_card_dark', 20)->default('31 41 55'); // Gray-800
-            $table->string('bg_hover', 20)->default('243 244 246'); // Gray-100
-            $table->string('bg_hover_dark', 20)->default('55 65 81'); // Gray-700
+            $table->string('bg_primary', 20)->nullable()->default('255 255 255');
+            $table->string('bg_secondary', 20)->nullable()->default('249 250 251');
+            $table->string('bg_primary_dark', 20)->nullable()->default('17 24 39');
+            $table->string('bg_secondary_dark', 20)->nullable()->default('31 41 55');
+            $table->string('bg_overlay', 20)->nullable()->default('0 0 0');
+            $table->string('bg_card', 20)->nullable()->default('255 255 255');
+            $table->string('bg_card_dark', 20)->nullable()->default('31 41 55');
+            $table->string('bg_hover', 20)->nullable()->default('243 244 246');
+            $table->string('bg_hover_dark', 20)->nullable()->default('55 65 81');
 
             // ===== TEXT COLORS =====
-            $table->string('text_primary', 20)->default('17 24 39'); // Gray-900
-            $table->string('text_secondary', 20)->default('75 85 99'); // Gray-600
-            $table->string('text_primary_dark', 20)->default('243 244 246'); // Gray-100
-            $table->string('text_secondary_dark', 20)->default('209 213 219'); // Gray-300
-            $table->string('text_disabled', 20)->default('156 163 175'); // Gray-400
+            $table->string('text_primary', 20)->nullable()->default('17 24 39');
+            $table->string('text_primary_hover', 20)->nullable()->default('17 24 39');
+            $table->string('text_primary_hover_dark', 20)->nullable()->default('17 24 39');
+            $table->string('text_secondary', 20)->nullable()->default('75 85 99');
+            $table->string('text_primary_dark', 20)->nullable()->default('243 244 246');
+            $table->string('text_secondary_dark', 20)->nullable()->default('209 213 219');
+            $table->string('text_disabled', 20)->nullable()->default('156 163 175');
 
             // ===== BORDER COLORS =====
-            $table->string('border_primary', 20)->default('229 231 235'); // Gray-200
-            $table->string('border_secondary', 20)->default('243 244 246'); // Gray-100
-            $table->string('border_primary_dark', 20)->default('55 65 81'); // Gray-700
-            $table->string('border_secondary_dark', 20)->default('75 85 99'); // Gray-600
+            $table->string('border_primary', 20)->nullable()->default('229 231 235');
+            $table->string('border_secondary', 20)->nullable()->default('243 244 246');
+            $table->string('border_primary_dark', 20)->nullable()->default('55 65 81');
+            $table->string('border_secondary_dark', 20)->nullable()->default('75 85 99');
 
             // ===== SECURITY & PERFORMANCE =====
-            $table->integer('max_upload_size')->default(10240); // KB
+            $table->integer('max_upload_size')->nullable()->default(10240);
 
             // ===== ADDITIONAL INFORMATION =====
             $table->text('footer_text')->nullable();
@@ -108,7 +114,7 @@ return new class extends Migration
             $table->text('custom_js')->nullable();
 
             // ===== METADATA =====
-            $table->string('version', 20)->default('1.0.0');
+            $table->string('version', 20)->nullable()->default('1.0.0');
             $table->text('admin_notes')->nullable();
             $table->timestamps();
         });

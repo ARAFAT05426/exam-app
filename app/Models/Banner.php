@@ -22,11 +22,9 @@ class Banner extends Model
     protected $fillable = [
         'type',
         'bg_image',
-        'heading',
-        'sub_heading',
-        'description',
-        'button_text',
-        'link',
+        'content', // Rich text content (HTML)
+        'button_text', // Separate button text field
+        'link', // Separate link field
         'status',
         'sort_order',
         'start_date',

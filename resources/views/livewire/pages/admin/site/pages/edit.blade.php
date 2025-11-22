@@ -12,6 +12,7 @@ new class extends Component {
     public string $name = '';
     public string $slug = '';
     public ?string $content = null;
+    public ?string $secondary_content = null;
 
     // SEO: Core
     public ?string $meta_title = null;
@@ -24,20 +25,17 @@ new class extends Component {
     public string $og_type = 'website';
     public ?string $og_title = null;
     public ?string $og_description = null;
-    public ?string $og_image = null; // Changed to string
+    public ?string $og_image = null;
 
     // SEO: Twitter
     public string $twitter_card = 'summary_large_image';
     public ?string $twitter_title = null;
     public ?string $twitter_description = null;
-    public ?string $twitter_image = null; // Changed to string
+    public ?string $twitter_image = null;
 
     // Scripts / Tracking
     public ?string $head_scripts = null;
     public ?string $body_scripts = null;
-
-    // Guarantee/Warranty Images
-    public array $guarantee_warranty_images = [];
 
     public function mount(Page $page)
     {
@@ -47,6 +45,7 @@ new class extends Component {
         $this->name = $page->name;
         $this->slug = $page->slug;
         $this->content = $page->content;
+        $this->secondary_content = $page->secondary_content;
 
         // SEO: Core
         $this->meta_title = $page->meta_title;
@@ -70,9 +69,6 @@ new class extends Component {
         // Scripts
         $this->head_scripts = $page->head_scripts;
         $this->body_scripts = $page->body_scripts;
-
-        // Handle guarantee/warranty images from JSON field
-        $this->guarantee_warranty_images = is_array($page->guarantee_warranty_images) ? $page->guarantee_warranty_images : json_decode($page->guarantee_warranty_images ?? '[]', true) ?? [];
     }
 
     protected function rules(): array
@@ -81,6 +77,7 @@ new class extends Component {
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('pages', 'slug')->ignore($this->page->id)],
             'content' => ['nullable', 'string'],
+            'secondary_content' => ['nullable', 'string'],
 
             // SEO: Core
             'meta_title' => ['nullable', 'string', 'max:255'],
@@ -93,37 +90,18 @@ new class extends Component {
             'og_type' => ['required', 'string', 'max:255'],
             'og_title' => ['nullable', 'string', 'max:255'],
             'og_description' => ['nullable', 'string'],
-            'og_image' => ['nullable', 'string'], // Changed from file to string
+            'og_image' => ['nullable', 'string'],
 
             // SEO: Twitter
             'twitter_card' => ['required', 'string', 'max:255'],
             'twitter_title' => ['nullable', 'string', 'max:255'],
             'twitter_description' => ['nullable', 'string'],
-            'twitter_image' => ['nullable', 'string'], // Changed from file to string
+            'twitter_image' => ['nullable', 'string'],
 
             // Scripts
             'head_scripts' => ['nullable', 'string'],
             'body_scripts' => ['nullable', 'string'],
-
-            // Guarantee/Warranty Images
-            'guarantee_warranty_images' => ['nullable', 'array'],
         ];
-    }
-
-    public function removeGuaranteeWarrantyImage($index): void
-    {
-        try {
-            if (isset($this->guarantee_warranty_images[$index])) {
-                unset($this->guarantee_warranty_images[$index]);
-                $this->guarantee_warranty_images = array_values($this->guarantee_warranty_images);
-            }
-        } catch (\Throwable $e) {
-            Log::error('Failed to remove guarantee/warranty image', [
-                'page_id' => $this->page->id,
-                'index' => $index,
-                'message' => $e->getMessage(),
-            ]);
-        }
     }
 
     public function update()
@@ -175,42 +153,16 @@ new class extends Component {
                 <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
 
                 <div class="col-span-1 md:col-span-2">
-                    <x-fields.rich-field name="content" label="Content" model="content" :value="$content"
+                    <x-fields.editor-field name="content" label="Content" model="content" :value="$content"
                         :error="$errors->first('content')" />
+                </div>
+
+                <div class="col-span-1 md:col-span-2">
+                    <x-fields.rich-field name="secondary_content" label="Secondary Content" model="secondary_content"
+                        :value="$secondary_content" :error="$errors->first('secondary_content')" />
                 </div>
             </div>
         </x-common.widget>
-
-        @if ($slug === '/')
-            <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
-                <x-slot name="title">
-                    <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Guarantee/Warranty Images</h3>
-                </x-slot>
-
-                <div class="px-5 md:px-8 py-3.5">
-                    <x-fields.media-picker name="guarantee_warranty_images" label="Select Images"
-                        model="guarantee_warranty_images" :multiple="true" accept="image/*" :error="$errors->first('guarantee_warranty_images')" />
-
-                    @if (count($guarantee_warranty_images) > 0)
-                        <div class="mt-3.5">
-                            <div class="flex flex-wrap gap-2.5">
-                                @foreach ($guarantee_warranty_images as $index => $image)
-                                    <div class="mt-1.5 relative group h-fit border-0.25">
-                                        <img src="{{ Storage::disk('public')->url($image) }}"
-                                            class="w-auto h-20 object-cover rounded-xs">
-                                        <button type="button"
-                                            wire:click="removeGuaranteeWarrantyImage({{ $index }})"
-                                            class="absolute -top-1 -right-1 p-1.5 bg-red-500 text-white rounded-sm opacity-0 group-hover:opacity-100 transition-all">
-                                            <x-icons.trash class="size-2.5" />
-                                        </button>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
-                </div>
-            </x-common.widget>
-        @endif
 
         <!-- SEO Core Settings -->
         <x-common.widget class="bg-bg-primary pb-5 mb-3.5">

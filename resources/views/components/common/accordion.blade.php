@@ -1,28 +1,29 @@
 @props([
     'isOpen' => false,
     'title' => '',
-    'class' => '', // Add this line to define the class prop with a default empty string
+    'class' => '',
 ])
+
 @php
     $id = uniqid('accordion_');
 @endphp
 
-<div x-data="{ open: @js($isOpen) }" {{ $attributes->merge(['class' => "$class border-0.5 rounded-xs overflow-hidden"]) }}
-    role="region" aria-labelledby="{{ $id }}-header">
+<div x-cloak x-data="{ open: @js($isOpen) }"
+    {{ $attributes->merge(['class' => "$class border-0.5 rounded-xs overflow-hidden"]) }} role="region"
+    aria-labelledby="{{ $id }}-header">
     <button @click="open = !open" :aria-expanded="open.toString()" :aria-controls="'{{ $id }}-content'"
         id="{{ $id }}-header" class="w-full flex justify-between items-center px-8 py-5 transition-all">
-        <span class="h7 text-left">{{ $title }}</span>
+        <span :class="open ? '' : 'line-clamp-1'" class="h7 text-left">{{ $title }}</span>
+
         <svg :class="open ? '-rotate-180' : 'rotate-0'" class="size-5 transition-transform duration-300"
-            viewBox="0 0 24 24" fill="currentColor">
-            <path
-                d="M19,8a1,1,0,0,0-1,1v7.59L5.71,4.29A1,1,0,0,0,4.29,5.71L16.59,18H9.1a1,1,0,0,0,0,2H19a1,1,0,0,0,1-1V9A1,1,0,0,0,19,8Z">
-            </path>
+            viewBox="0 0 1024 1024" fill="currentColor">
+            <path d="M903.232 256l56.768 50.432L512 768 64 306.432 120.768 256 512 659.072z" />
         </svg>
     </button>
 
-    <div x-show="open" y-transition id="{{ $id }}-content" class="overflow-hidden">
+    <div x-show="open" x-collapse id="{{ $id }}-content" class="overflow-hidden">
         <hr>
-        <div class="px-8 py-3.5 ">
+        <div class="px-8 py-3.5">
             {{ $slot }}
         </div>
     </div>

@@ -66,8 +66,12 @@ class SiteSetting extends Model
         // Brand Colors
         'primary',
         'primary_dark',
+        'primary_hover', // Added
+        'primary_hover_dark', // Added
         'secondary',
         'secondary_dark',
+        'secondary_hover', // Added
+        'secondary_hover_dark', // Added
         'accent',
         'accent_dark',
 
@@ -84,6 +88,8 @@ class SiteSetting extends Model
 
         // Text Colors
         'text_primary',
+        'text_primary_hover', // Added
+        'text_primary_hover_dark', // Added
         'text_secondary',
         'text_primary_dark',
         'text_secondary_dark',
@@ -113,5 +119,16 @@ class SiteSetting extends Model
         'pagination_limit' => 'integer',
         'max_upload_size' => 'integer',
         'working_hours' => 'string',
+        'custom_head_scripts' => 'string',
+        'custom_body_scripts' => 'string',
+        'custom_footer_scripts' => 'string',
+        'footer_text' => 'string',
+        'custom_css' => 'string',
+        'custom_js' => 'string',
+        'admin_notes' => 'string',
+        'description' => 'string',
+        'address' => 'string',
+        'google_maps_embed_url' => 'string',
+        'robots_txt_content' => 'string',
     ];
 }

@@ -2,10 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\Review;
-use App\Models\User;
-use App\Models\Product;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\Review;
 
 class ReviewFactory extends Factory
 {
@@ -13,16 +11,14 @@ class ReviewFactory extends Factory
 
     public function definition(): array
     {
-        $hasUser = $this->faker->boolean(70); // 70% chance review has a user
+        $user = $this->faker->boolean(70); // 70% chance review has a user
 
         return [
-            'user_id'     => $hasUser ? User::factory() : null,
-            'product_id'  => Product::factory(),
             'first_name'  => $this->faker->firstName(),
             'last_name'   => $this->faker->lastName(),
-            'email'       => $hasUser ? null : $this->faker->safeEmail(),
-            'rating'      => $this->faker->numberBetween(1, 5),
-            'comment'     => $this->faker->paragraph(),
+            'email'       => $user ? null : $this->faker->safeEmail(),
+            'rating'      => $this->faker->numberBetween(4, 5),
+            'comment'     => $this->faker->paragraph(10),
             'status'      => $this->faker->randomElement(['pending', 'approved', 'rejected']),
             'ip_address'  => $this->faker->ipv4(),
         ];

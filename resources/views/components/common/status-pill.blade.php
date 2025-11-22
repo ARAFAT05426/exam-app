@@ -42,10 +42,10 @@
 
 
 <span
-    {{ $attributes->merge(['class' => "flex-center gap-2 px-3.5 py-1.5 rounded-xs text-xs tracking-widest font-medium border-dashed {$variantClass} {$class}"]) }}
+    {{ $attributes->merge(['class' => "flex-center gap-2.5 px-3.5 py-1.5 rounded-xs text-xs tracking-widest uppercase font-bold border-dashed {$variantClass} {$class}"]) }}
     data-variant="{{ $variant }}">
     @if ($showBullet)
-        <b class="-mt-0.5 scale-[1.75] z-0">■</b>
+        <b class="-mt-0.5 scale-[1.75] z-0">▧</b>
     @endif
     {{ $text }}
 </span>

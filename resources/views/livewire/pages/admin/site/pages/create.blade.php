@@ -9,6 +9,7 @@ new class extends Component {
     public string $name = '';
     public string $slug = '';
     public ?string $content = null;
+    public ?string $secondary_content = null; // Added this field
 
     // SEO: Core
     public ?string $meta_title = null;
@@ -21,13 +22,13 @@ new class extends Component {
     public string $og_type = 'website';
     public ?string $og_title = null;
     public ?string $og_description = null;
-    public ?string $og_image = null; // Changed from UploadedFile to string
+    public ?string $og_image = null;
 
     // SEO: Twitter
     public string $twitter_card = 'summary_large_image';
     public ?string $twitter_title = null;
     public ?string $twitter_description = null;
-    public ?string $twitter_image = null; // Changed from UploadedFile to string
+    public ?string $twitter_image = null;
 
     // Scripts / Tracking
     public ?string $head_scripts = null;
@@ -39,6 +40,7 @@ new class extends Component {
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:pages,slug'],
             'content' => ['nullable', 'string'],
+            'secondary_content' => ['nullable', 'string'], // Added validation rule
 
             // SEO: Core
             'meta_title' => ['nullable', 'string', 'max:255'],
@@ -51,13 +53,13 @@ new class extends Component {
             'og_type' => ['required', 'string', 'max:255'],
             'og_title' => ['nullable', 'string', 'max:255'],
             'og_description' => ['nullable', 'string'],
-            'og_image' => ['nullable', 'string'], // Changed from file to string
+            'og_image' => ['nullable', 'string'],
 
             // SEO: Twitter
             'twitter_card' => ['required', 'string', 'max:255'],
             'twitter_title' => ['nullable', 'string', 'max:255'],
             'twitter_description' => ['nullable', 'string'],
-            'twitter_image' => ['nullable', 'string'], // Changed from file to string
+            'twitter_image' => ['nullable', 'string'],
 
             // Scripts
             'head_scripts' => ['nullable', 'string'],
@@ -122,6 +124,11 @@ new class extends Component {
                 <div class="col-span-1 md:col-span-2">
                     <x-fields.rich-field name="content" label="Content" model="content" :value="$content"
                         :error="$errors->first('content')" />
+                </div>
+
+                <div class="col-span-1 md:col-span-2">
+                    <x-fields.rich-field name="secondary_content" label="Secondary Content" model="secondary_content"
+                        :value="$secondary_content" :error="$errors->first('secondary_content')" />
                 </div>
             </div>
         </x-common.widget>

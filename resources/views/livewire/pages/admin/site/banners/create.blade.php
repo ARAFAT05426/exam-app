@@ -6,13 +6,15 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Log;
 
 new class extends Component {
-    public string $type = 'hero';
-    public string $heading = '';
-    public ?string $sub_heading = null;
-    public ?string $description = null;
-    public string $bg_image = ''; // Changed from file to string
+    // Banner Content
+    public string $bg_image = '';
+    public ?string $content = null;
+
+    // Button & Link
     public ?string $button_text = null;
     public ?string $link = null;
+
+    // Publishing Options
     public string $status = 'active';
     public int $sort_order = 0;
     public ?string $start_date = null;
@@ -21,14 +23,11 @@ new class extends Component {
     protected function rules(): array
     {
         return [
-            'type' => ['required', 'string', 'max:50'],
-            'heading' => ['nullable', 'string', 'max:255'],
-            'sub_heading' => ['nullable', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'bg_image' => ['required', 'string'], // Changed from file to string
+            'bg_image' => ['required', 'string'],
+            'content' => ['nullable', 'string'],
             'button_text' => ['nullable', 'string', 'max:50'],
-            'link' => ['required', 'url'],
-            'status' => ['required', Rule::in(['draft', 'active'])],
+            'link' => ['nullable', 'url'],
+            'status' => ['required', Rule::in(['active', 'draft'])],
             'sort_order' => ['required', 'integer', 'min:0', 'max:255'],
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
@@ -44,6 +43,7 @@ new class extends Component {
             $validated['start_date'] = $this->start_date ? \Carbon\Carbon::parse($this->start_date) : null;
             $validated['end_date'] = $this->end_date ? \Carbon\Carbon::parse($this->end_date) : null;
 
+            // Create banner
             Banner::create($validated);
 
             session()->flash('success', 'Banner created successfully!');
@@ -51,13 +51,14 @@ new class extends Component {
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->dispatch('alert', [
                 'type' => 'warning',
-                'message' => 'Please fix the validation errors and try again.',
+                'message' => 'Please fix validation errors and try again.',
             ]);
             throw $e;
         } catch (\Throwable $e) {
             Log::error('Banner creation failed', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
+                'data' => $this->all(),
             ]);
 
             $this->dispatch('alert', [
@@ -66,7 +67,8 @@ new class extends Component {
             ]);
         }
     }
-}; ?>
+};
+?>
 
 <section>
     @foreach (['success', 'error', 'info', 'warning'] as $msg)
@@ -76,67 +78,61 @@ new class extends Component {
     @endforeach
 
     <form wire:submit.prevent="save">
-        {{-- Banner Type and Basic Info --}}
+        {{-- Banner Type and Image --}}
         <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Banner Information</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4">Banner Settings</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <x-fields.select-field name="type" label="Banner Type" model="type" :options="[
-                    ['value' => 'main_banner', 'label' => 'Main Banner'], // Main homepage banner
-                    ['value' => 'side_banner_1', 'label' => 'Side Banner 1'], // Side banner homepage banner 1
-                    ['value' => 'side_banner_2', 'label' => 'Side Banner 2'], // Side banner homepage banner 2
-                    ['value' => 'promotion', 'label' => 'Promotion / Offer'], // Discounts, limited-time deals
-                    ['value' => 'announcement', 'label' => 'Announcement'], // Updates, important notices
-                    ['value' => 'event', 'label' => 'Event Banner'], // Webinars, launches, occasions
-                    ['value' => 'collection', 'label' => 'Collection Showcase'], // Product categories or themes
-                ]" value="hero"
+                <x-fields.select-field name="type" label="Banner Type" model="type" :options="[['value' => 'hero', 'label' => 'Hero'], ['value' => 'side', 'label' => 'Side']]"
                     :required="true" :error="$errors->first('type')" />
 
-                <x-fields.text-field name="heading" label="Heading" model="heading" :error="$errors->first('heading')" />
-
-                <x-fields.text-field class="md:col-span-2" name="sub_heading" label="Sub Heading" model="sub_heading"
-                    :error="$errors->first('sub_heading')" />
-
                 {{-- Media Picker Component for Background Image --}}
-                <x-fields.media-picker name="bg_image" class="md:col-span-2"
-                    label="Background Image (Hero: 1920×1080px • Side: 720×480px • WebP preferred)" model="bg_image"
-                    accept="image/*" :error="$errors->first('bg_image')" :required="true" />
+                <x-fields.media-picker class="col-span-1 md:col-span-2" name="bg_image"
+                    label="Background Image (Hero: 1920×1080px • WebP preferred)" model="bg_image" accept="image/*"
+                    :error="$errors->first('bg_image')" :required="true" />
+            </div>
+        </x-common.widget>
 
-                <div class="col-span-1 md:col-span-2">
-                    <x-fields.textarea-field name="description" label="Description" model="description" rows="4"
-                        :error="$errors->first('description')" />
-                </div>
+        {{-- Banner Content --}}
+        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+            <x-slot name="title">
+                <h3 class="px-5 md:px-8 py-3.5 h4">Banner Content</h3>
+            </x-slot>
+
+            <div class="px-5 md:px-8 py-3.5">
+                <x-fields.rich-field name="content" label="Banner Content" model="content"
+                    placeholder="Enter banner content with headings, text, etc." :error="$errors->first('content')" />
             </div>
         </x-common.widget>
 
         {{-- Button & Link --}}
         <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Button & Link</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4">Button & Link</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <x-fields.text-field name="button_text" label="Button Text" model="button_text" maxlength="50"
-                    :error="$errors->first('button_text')" />
+                    placeholder="e.g., Learn More" :error="$errors->first('button_text')" />
 
                 <x-fields.text-field name="link" label="Button Link" type="url" model="link"
-                    placeholder="https://example.com" :error="$errors->first('link')" :required="true" />
+                    placeholder="https://example.com" :error="$errors->first('link')" />
             </div>
         </x-common.widget>
 
-        {{-- Scheduling & Order --}}
+        {{-- Publishing Options --}}
         <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Scheduling & Order</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4">Publishing Options</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <x-fields.text-field name="sort_order" label="Sort Order" type="number" model="sort_order"
                     min="0" max="255" :required="true" :error="$errors->first('sort_order')" />
 
-                <x-fields.select-field name="status" label="Status" model="status" :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]" value="active"
+                <x-fields.select-field name="status" label="Status" model="status" :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]"
                     :required="true" :error="$errors->first('status')" />
 
                 <x-fields.date-time-field name="start_date" label="Start Date (optional)" model="start_date"
@@ -147,8 +143,8 @@ new class extends Component {
             </div>
         </x-common.widget>
 
-        {{-- Submit --}}
-        <button type="submit" class="w-full btn-primary px-5 py-2.5">
+        {{-- Submit Button --}}
+        <button type="submit" class="w-full btn-primary px-5 py-2.5 md:py-3.5">
             Create Banner
         </button>
     </form>

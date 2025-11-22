@@ -25,10 +25,19 @@ new class extends Component {
             $excluded = ['.thumbnails', 'cache', 'temp'];
             $filtered = array_filter($dirs, fn($dir) => !collect($excluded)->contains(fn($ex) => str_contains(strtolower($dir), strtolower($ex))));
 
-            $this->available = ['' => 'All Folders'] + array_combine($filtered, $filtered);
+            // Format folders for select field component
+            $this->available = collect($filtered)
+                ->map(
+                    fn($folder) => [
+                        'value' => $folder,
+                        'label' => $folder,
+                    ],
+                )
+                ->values()
+                ->toArray();
         } catch (\Exception $e) {
             $this->addError('folders', 'Failed to load folders: ' . $e->getMessage());
-            $this->available = ['' => 'All Folders'];
+            $this->available = [];
         }
     }
 
@@ -46,7 +55,7 @@ new class extends Component {
                         'url' => Storage::disk(self::DISK)->url($file),
                         'name' => basename($file),
                         'folder' => dirname($file) !== '.' ? dirname($file) : 'Root',
-                        'size' => $this->format(Storage::disk(self::DISK)->size($file)),
+                        'size' => $this->formatBytes(Storage::disk(self::DISK)->size($file)),
                     ],
                 )
                 ->sortBy('name')
@@ -80,7 +89,7 @@ new class extends Component {
         }
     }
 
-    private function format(int $bytes): string
+    private function formatBytes(int $bytes): string
     {
         if ($bytes >= 1_048_576) {
             return round($bytes / 1_048_576, 2) . ' MB';
@@ -93,7 +102,6 @@ new class extends Component {
 };
 ?>
 
-
 <div>
     {{-- Flash Messages --}}
     @foreach (['success', 'error', 'info', 'warning'] as $msg)
@@ -102,60 +110,28 @@ new class extends Component {
         @endif
     @endforeach
 
-    {{-- Folder Select Dropdown --}}
-    <div class="mb-5 p-3.5bg-bg-primary border rounded-xs relative w-full" x-data="{
-        open: false,
-        selectedLabel: '{{ $selected ?: '-- Select Folder --' }}',
-        selectedValue: '{{ $selected }}',
-        select(value, label) {
-            this.selectedValue = value;
-            this.selectedLabel = label;
-            this.open = false;
-            @this.set('selected', value);
-        }
-    }">
-        <input type="hidden" x-model="selectedValue" name="selected" />
+    {{-- Folder Filter --}}
+    <div class="mb-5">
+        <x-fields.select-field name="selected" model="selected" label="Filter by Folder" :options="$available"
+            placeholder="All Folders" :live="true" />
 
-        <button type="button" class="flex-between w-full text-left text-sm border rounded-xs px-5 py-2.5"
-            @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="listbox">
-            <span class="capitalize" x-text="selectedLabel"></span>
-            <svg :class="{ 'rotate-90': open }" class="size-3.5 transition-transform duration-200" fill="none"
-                stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-        </button>
-
-        <div x-show="open" @click.away="open = false" x-transition
-            class="absolute inset-x-0 top-full mt-1.5 w-fullbg-bg-primary border rounded-xs max-h-60 overflow-y-auto text-xs"
-            role="listbox" tabindex="-1">
-            @foreach ($available as $value => $label)
-                <div role="option" tabindex="0" @click="select('{{ $value }}', '{{ $label }}')"
-                    @keydown.enter.prevent="select('{{ $value }}', '{{ $label }}')"
-                    :class="selectedValue === '{{ $value }}' ? 'bg-primary text-white font-semibold' :
-                        'hover:bg-primary/25 cursor-pointer'"
-                    class="px-3.5 py-1.5 capitalize border-b-0.25 last:border-b-0">
-                    {{ $label }}
-                </div>
-            @endforeach
-        </div>
-
-        <div class="mt-1.5 text-center  capitalize">
+        <p class="mt-2.5 text-center text-sm text-muted-foreground">
             {{ count($images) }} {{ Str::plural('image', count($images)) }} found
-            <template x-if="selectedValue">
-                <span> in "<span x-text="selectedLabel"></span>"</span>
-            </template>
-        </div>
+            @if ($selected)
+                in "<span class="font-medium text-foreground">{{ $selected }}</span>"
+            @endif
+        </p>
     </div>
 
-    {{-- Loading Indicator --}}
-    <div wire:loading class="w-full text-center py-5">
+    {{-- Loading Skeleton --}}
+    <div wire:loading class="w-full">
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
             @foreach (range(1, 8) as $i)
                 <div wire:key="skeleton-{{ $i }}"
-                    class="p-3.5 bg-white space-y-2.5 border rounded-xs animate-pulse overflow-hidden">
+                    class="p-3.5 bg-light space-y-2.5 border rounded-xs animate-pulse overflow-hidden">
                     <div class="aspect-[4/3] bg-gray-300 rounded-sm"></div>
-                    <div class="flex justify-between gap-3.5 min-w-0 h-6 bg-gray-300 rounded-xs w-3/4"></div>
-                    <div class="flex justify-between ">
+                    <div class="h-6 bg-gray-300 rounded-xs w-3/4"></div>
+                    <div class="flex justify-between gap-2">
                         <div class="h-4 bg-gray-300 rounded-xs w-1/3"></div>
                         <div class="h-4 bg-gray-300 rounded-xs w-1/6"></div>
                     </div>
@@ -169,51 +145,69 @@ new class extends Component {
         @if (count($images))
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
                 @foreach ($images as $idx => $img)
-                    <div wire:key="image-{{ $idx }}"
-                        class="p-3.5 bg-white space-y-2.5 border rounded-xs overflow-hidden">
-                        <div class="aspect-[4/3] border-b overflow-hidden">
+                    <article wire:key="image-{{ $idx }}"
+                        class="group p-3.5 bg-light space-y-2.5 border rounded-xs overflow-hidden hover:shadow-md transition-shadow duration-300">
+                        {{-- Image Preview --}}
+                        <div class="aspect-[4/3] border-b overflow-hidden bg-gray-100">
                             <img src="{{ $img['url'] }}" alt="{{ $img['name'] }}"
-                                class="w-full h-full object-cover hover:scale-105 transition duration-200 cursor-pointer"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 cursor-pointer"
                                 loading="lazy" onclick="window.open('{{ $img['url'] }}', '_blank')">
                         </div>
-                        <div class="flex justify-between gap-3.5 min-w-0 items-center">
-                            <h3 class="truncate" title="{{ $img['name'] }}">{{ $img['name'] }}</h3>
-                            <div class="flex items-center gap-1">
-                                <button onclick="window.open('{{ $img['url'] }}', '_blank')" title="View full size"
-                                    class="text-blue-500 hover:text-blue-700 transition duration-150">
+
+                        {{-- Image Title & Actions --}}
+                        <div class="flex items-center justify-between gap-2 min-w-0">
+                            <h3 class="text-sm font-medium truncate" title="{{ $img['name'] }}">
+                                {{ $img['name'] }}
+                            </h3>
+                            <div class="flex items-center gap-1 flex-shrink-0">
+                                <button type="button" onclick="window.open('{{ $img['url'] }}', '_blank')"
+                                    title="View full size"
+                                    class="p-1 text-blue-500 hover:text-blue-700 hover:bg-blue-50 rounded transition-all duration-150"
+                                    aria-label="View {{ $img['name'] }}">
                                     <x-icons.eye class="size-5" />
                                 </button>
-                                <button wire:click="delete('{{ $img['path'] }}')" title="Delete image"
+                                <button type="button" wire:click="delete('{{ $img['path'] }}')" title="Delete image"
                                     onclick="return confirm('Are you sure you want to delete \'{{ addslashes($img['name']) }}\'? This action cannot be undone.')"
-                                    class="text-red-500 hover:text-red-700 transition duration-150">
+                                    class="p-1 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-xs transition-all duration-150"
+                                    aria-label="Delete {{ $img['name'] }}">
                                     <x-icons.trash class="size-4" />
                                 </button>
                             </div>
                         </div>
-                        <div class="flex justify-between ">
-                            <p class="truncate" title="{{ $img['folder'] }}">📁 {{ $img['folder'] }}</p>
-                            <p>{{ $img['size'] }}</p>
+
+                        {{-- Image Metadata --}}
+                        <div class="flex items-center justify-between text-xs text-muted-foreground">
+                            <p class="truncate flex-1" title="{{ $img['folder'] }}">
+                                📁 {{ $img['folder'] }}
+                            </p>
+                            <p class="font-medium flex-shrink-0">{{ $img['size'] }}</p>
                         </div>
-                    </div>
+                    </article>
                 @endforeach
             </div>
         @else
-            <div class="text-center py-16">
-                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            {{-- Empty State --}}
+            <div class="flex flex-col items-center justify-center py-16 text-center">
+                <svg class="w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                <h3 class="mt-4 text-lg font-medium text-gray-900">No images found</h3>
-                <p class="mt-2 text-gray-500">
+
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                    No images found
+                </h3>
+
+                <p class="des mb-4">
                     @if ($selected)
                         No images found in the "{{ $selected }}" folder.
                     @else
                         No images found in any folders.
                     @endif
                 </p>
+
                 @if ($selected)
-                    <button wire:click="$set('selected', '')"
-                        class="mt-4 px-4 py-2 text-sm font-medium rounded-md text-blue-700 bg-blue-100 hover:bg-blue-200 transition duration-150">
+                    <button type="button" wire:click="$set('selected', '')"
+                        class="px-5 py-2 text-sm font-medium text-blue-700 bg-blue-100 rounded-xs hover:bg-blue-200 transition-colors duration-150">
                         View all folders
                     </button>
                 @endif

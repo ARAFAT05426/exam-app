@@ -65,8 +65,12 @@ new class extends Component {
     // ===== BRAND COLORS (RGB format for Tailwind CSS) =====
     public string $primary = '99 102 241'; // Indigo-500
     public string $primary_dark = '67 56 202'; // Indigo-700
+    public string $primary_hover = '67 56 202'; // Indigo-700
+    public string $primary_hover_dark = '67 56 202'; // Indigo-700
     public string $secondary = '236 72 153'; // Pink-500
     public string $secondary_dark = '190 24 93'; // Pink-700
+    public string $secondary_hover = '67 56 202'; // Indigo-700
+    public string $secondary_hover_dark = '67 56 202'; // Indigo-700
     public string $accent = '14 165 233'; // Sky-500
     public string $accent_dark = '3 105 161'; // Sky-700
 
@@ -83,6 +87,8 @@ new class extends Component {
 
     // ===== TEXT COLORS =====
     public string $text_primary = '17 24 39'; // Gray-900
+    public string $text_primary_hover = '17 24 39'; // Gray-900
+    public string $text_primary_hover_dark = '17 24 39'; // Gray-900
     public string $text_secondary = '75 85 99'; // Gray-600
     public string $text_primary_dark = '243 244 246'; // Gray-100
     public string $text_secondary_dark = '209 213 219'; // Gray-300
@@ -171,8 +177,12 @@ new class extends Component {
             // Brand Colors
             'primary' => ['required', 'string', 'max:20'],
             'primary_dark' => ['required', 'string', 'max:20'],
+            'primary_hover' => ['required', 'string', 'max:20'],
+            'primary_hover_dark' => ['required', 'string', 'max:20'],
             'secondary' => ['required', 'string', 'max:20'],
             'secondary_dark' => ['required', 'string', 'max:20'],
+            'secondary_hover' => ['required', 'string', 'max:20'],
+            'secondary_hover_dark' => ['required', 'string', 'max:20'],
             'accent' => ['required', 'string', 'max:20'],
             'accent_dark' => ['required', 'string', 'max:20'],
 
@@ -189,6 +199,8 @@ new class extends Component {
 
             // Text Colors
             'text_primary' => ['required', 'string', 'max:20'],
+            'text_primary_hover' => ['required', 'string', 'max:20'],
+            'text_primary_hover_dark' => ['required', 'string', 'max:20'],
             'text_secondary' => ['required', 'string', 'max:20'],
             'text_primary_dark' => ['required', 'string', 'max:20'],
             'text_secondary_dark' => ['required', 'string', 'max:20'],
@@ -420,17 +432,29 @@ new class extends Component {
                 <x-fields.color-field name="primary_dark" label="Primary Dark" model="primary_dark"
                     :required="true" :error="$errors->first('primary_dark')" />
 
+                <x-fields.color-field name="primary_hover" label="Primary Hover" model="primary_hover"
+                    :required="true" :error="$errors->first('primary_hover')" />
+
+                {{-- <x-fields.color-field name="primary_hover_dark" label="Primary Hover Dark" model="primary_hover_dark"
+                    :required="true" :error="$errors->first('primary_hover_dark')" /> --}}
+
                 <x-fields.color-field name="secondary" label="Secondary" model="secondary" :required="true"
                     :error="$errors->first('secondary')" />
 
-                <x-fields.color-field name="secondary_dark" label="Secondary Dark" model="secondary_dark"
-                    :required="true" :error="$errors->first('secondary_dark')" />
+                {{-- <x-fields.color-field name="secondary_dark" label="Secondary Dark" model="secondary_dark"
+                    :required="true" :error="$errors->first('secondary_dark')" /> --}}
+
+                <x-fields.color-field name="secondary_hover" label="Secondary Hover" model="secondary_hover"
+                    :required="true" :error="$errors->first('secondary_hover')" />
+
+                {{-- <x-fields.color-field name="secondary_hover_dark" label="Secondary Hover Dark"
+                    model="secondary_hover_dark" :required="true" :error="$errors->first('secondary_hover_dark')" /> --}}
 
                 <x-fields.color-field name="accent" label="Accent" model="accent" :required="true"
                     :error="$errors->first('accent')" />
 
-                <x-fields.color-field name="accent_dark" label="Accent Dark" model="accent_dark" :required="true"
-                    :error="$errors->first('accent_dark')" />
+                {{-- <x-fields.color-field name="accent_dark" label="Accent Dark" model="accent_dark" :required="true"
+                    :error="$errors->first('accent_dark')" /> --}}
             </div>
         </x-common.widget>
 
@@ -450,8 +474,8 @@ new class extends Component {
                 <x-fields.color-field name="bg_primary_dark" label="Primary Dark" model="bg_primary_dark"
                     :required="true" :error="$errors->first('bg_primary_dark')" />
 
-                <x-fields.color-field name="bg_secondary_dark" label="Secondary Dark" model="bg_secondary_dark"
-                    :required="true" :error="$errors->first('bg_secondary_dark')" />
+                {{-- <x-fields.color-field name="bg_secondary_dark" label="Secondary Dark" model="bg_secondary_dark"
+                    :required="true" :error="$errors->first('bg_secondary_dark')" /> --}}
 
                 <x-fields.color-field name="bg_overlay" label="Overlay" model="bg_overlay" :required="true"
                     :error="$errors->first('bg_overlay')" />
@@ -459,14 +483,14 @@ new class extends Component {
                 <x-fields.color-field name="bg_card" label="Card" model="bg_card" :required="true"
                     :error="$errors->first('bg_card')" />
 
-                <x-fields.color-field name="bg_card_dark" label="Card Dark" model="bg_card_dark" :required="true"
-                    :error="$errors->first('bg_card_dark')" />
+                {{-- <x-fields.color-field name="bg_card_dark" label="Card Dark" model="bg_card_dark" :required="true"
+                    :error="$errors->first('bg_card_dark')" /> --}}
 
                 <x-fields.color-field name="bg_hover" label="Hover" model="bg_hover" :required="true"
                     :error="$errors->first('bg_hover')" />
-
+                {{--
                 <x-fields.color-field name="bg_hover_dark" label="Hover Dark" model="bg_hover_dark"
-                    :required="true" :error="$errors->first('bg_hover_dark')" />
+                    :required="true" :error="$errors->first('bg_hover_dark')" /> --}}
             </div>
         </x-common.widget>
 
@@ -480,14 +504,20 @@ new class extends Component {
                 <x-fields.color-field name="text_primary" label="Primary" model="text_primary" :required="true"
                     :error="$errors->first('text_primary')" />
 
+                <x-fields.color-field name="text_primary_hover" label="Primary Hover" model="text_primary_hover"
+                    :required="true" :error="$errors->first('text_primary_hover')" />
+
+                {{-- <x-fields.color-field name="text_primary_hover_dark" label="Primary Hover Dark"
+                    model="text_primary_hover_dark" :required="true" :error="$errors->first('text_primary_hover_dark')" /> --}}
+
                 <x-fields.color-field name="text_secondary" label="Secondary" model="text_secondary"
                     :required="true" :error="$errors->first('text_secondary')" />
 
-                <x-fields.color-field name="text_primary_dark" label="Primary Dark" model="text_primary_dark"
-                    :required="true" :error="$errors->first('text_primary_dark')" />
+                {{-- <x-fields.color-field name="text_primary_dark" label="Primary Dark" model="text_primary_dark"
+                    :required="true" :error="$errors->first('text_primary_dark')" /> --}}
 
-                <x-fields.color-field name="text_secondary_dark" label="Secondary Dark" model="text_secondary_dark"
-                    :required="true" :error="$errors->first('text_secondary_dark')" />
+                {{-- <x-fields.color-field name="text_secondary_dark" label="Secondary Dark" model="text_secondary_dark"
+                    :required="true" :error="$errors->first('text_secondary_dark')" /> --}}
 
                 <x-fields.color-field name="text_disabled" label="Disabled" model="text_disabled" :required="true"
                     :error="$errors->first('text_disabled')" />
@@ -507,11 +537,11 @@ new class extends Component {
                 <x-fields.color-field name="border_secondary" label="Secondary" model="border_secondary"
                     :required="true" :error="$errors->first('border_secondary')" />
 
-                <x-fields.color-field name="border_primary_dark" label="Primary Dark" model="border_primary_dark"
+                {{-- <x-fields.color-field name="border_primary_dark" label="Primary Dark" model="border_primary_dark"
                     :required="true" :error="$errors->first('border_primary_dark')" />
 
                 <x-fields.color-field name="border_secondary_dark" label="Secondary Dark"
-                    model="border_secondary_dark" :required="true" :error="$errors->first('border_secondary_dark')" />
+                    model="border_secondary_dark" :required="true" :error="$errors->first('border_secondary_dark')" /> --}}
             </div>
         </x-common.widget>
 

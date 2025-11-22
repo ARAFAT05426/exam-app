@@ -20,7 +20,7 @@ class FaqFactory extends Factory
             'question'   => $this->faker->sentence(8),  // A question-like sentence
             'answer'     => $this->faker->paragraph(3), // A multi-sentence answer
             'sort_order' => $this->faker->numberBetween(0, 100), // Random sort order
-            'status'     => $this->faker->randomElement(['active', 'inactive']),
+            'status'     => $this->faker->randomElement(['active', 'draft']),
         ];
     }
 }

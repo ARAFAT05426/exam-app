@@ -1,13 +1,10 @@
 <?php
 
-use App\Http\Controllers\ProductController;
-use App\Models\Order;
-use App\Models\Page;
-use App\Mail\OrderConfirmation;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
-use Livewire\Volt\Volt;
+use App\Models\Page;
+use App\Models\Blog;
 
 // Home page
 Route::get('/', function () {
@@ -20,42 +17,44 @@ Route::get('/', function () {
     }
 })->name('home');
 
-// Products
-Route::resource('products', ProductController::class);
+Route::get('/blogs', function () {
+    try {
+        $page = Page::where('slug', 'blogs')->first();
+        return view('pages.guest.blogs.index', compact('page'));
+    } catch (\Exception $e) {
+        // Catch any other exceptions and show an error page
+        abort(500, 'An error occurred while retrieving the service.');
+    }
+})->name('blogs.index');
 
-// Wishlist & Compare (Volt)
-Volt::route('wishlist', 'pages.guest.wishlist')->name('wishlist');
-Volt::route('compare', 'pages.guest.compare')->name('compare');
+Route::get('/blogs/{slug}', function (string $slug) {
+    try {
+        // Fetch the service based on slug and status
+        $blog = Blog::where('slug', $slug)
+            ->where('status', 'active')
+            ->firstOrFail();
 
-// Checkout routes
-Route::prefix('checkout')->name('checkout.')->group(function () {
-    Route::get('/', function () {
-        try {
-            return view('pages.guest.checkout.index');
-        } catch (\Throwable $e) {
-            Log::error("Checkout Error: " . $e->getMessage());
-            abort(500, "Unable to load checkout.");
-        }
-    })->name('index');
+        return view('pages.guest.blogs.show', compact('blog'));
+    } catch (ModelNotFoundException $e) {
+        // Handle blog not found
+        abort(404, 'blog not found.');
+    } catch (\Exception $e) {
+        // Catch any other exceptions and show an error page
+        abort(500, 'An error occurred while retrieving the blog.');
+    }
+})->name('blogs.show');
 
-    Route::get('/success', function () {
-        try {
-            return view('pages.guest.checkout.success');
-        } catch (\Throwable $e) {
-            Log::error("Checkout Success Error: " . $e->getMessage());
-            abort(500, "Unable to load checkout success page.");
-        }
-    })->name('success');
 
-    Route::get('/failed', function () {
-        try {
-            return view('pages.guest.checkout.failed');
-        } catch (\Throwable $e) {
-            Log::error("Checkout Failed Error: " . $e->getMessage());
-            abort(500, "Unable to load checkout failed page.");
-        }
-    })->name('failed');
-});
+// Dynamic pages with slugs
+Route::get('/about-us', function () {
+    try {
+        $page = Page::where('slug', 'about-us')->firstOrFail();
+        return view('pages.guest.about-us', compact('page'));
+    } catch (\Throwable $e) {
+        Log::error("About Us Page Error: " . $e->getMessage());
+        abort(500, "Unable to load About Us page.");
+    }
+})->name('about');
 
 // Static pages
 Route::get('/faqs', function () {
@@ -76,26 +75,6 @@ Route::get('/contact-us', function () {
     }
 })->name('contact');
 
-Route::get('/track-order', function () {
-    try {
-        return view('pages.guest.track-order');
-    } catch (\Throwable $e) {
-        Log::error("Track Order Page Error: " . $e->getMessage());
-        abort(500, "Unable to load track order page.");
-    }
-})->name('track-order');
-
-// Dynamic pages with slugs
-Route::get('/about-us', function () {
-    try {
-        $page = Page::where('slug', 'about-us')->firstOrFail();
-        return view('pages.guest.about-us', compact('page'));
-    } catch (\Throwable $e) {
-        Log::error("About Us Page Error: " . $e->getMessage());
-        abort(500, "Unable to load About Us page.");
-    }
-})->name('about');
-
 Route::get('/privacy-policy', function () {
     try {
         $page = Page::where('slug', 'privacy-policy')->firstOrFail();
@@ -115,44 +94,3 @@ Route::get('/terms-and-conditions', function () {
         abort(500, "Unable to load Terms & Conditions.");
     }
 })->name('terms');
-
-Route::get('/refund-and-return', function () {
-    try {
-        $page = Page::where('slug', 'refund-and-return')->firstOrFail();
-        return view('pages.guest.show', compact('page'));
-    } catch (\Throwable $e) {
-        Log::error("Refund & Return Error: " . $e->getMessage());
-        abort(500, "Unable to load Refund & Return page.");
-    }
-})->name('refund');
-
-// Development/Testing routes (remove in production)
-if (app()->environment(['local', 'staging'])) {
-    Route::get('/test-email', function () {
-        try {
-            $order = Order::factory()->make([
-                'payment_status' => 'paid',
-                'subtotal' => 1500,
-                'discount' => 100,
-                'shipping_cost' => 50,
-                'tax' => 120,
-                'total' => 1570,
-            ]);
-            return view('emails.order-confirmation', compact('order'));
-        } catch (\Throwable $e) {
-            Log::error("Test Email View Error: " . $e->getMessage());
-            abort(500, "Unable to render test email.");
-        }
-    });
-
-    Route::get('/send-test-email', function () {
-        try {
-            $order = Order::factory()->make();
-            Mail::to('arafat05426@gmail.com')->send(new OrderConfirmation($order));
-            return 'Email sent!';
-        } catch (\Throwable $e) {
-            Log::error("Send Test Email Error: " . $e->getMessage());
-            abort(500, "Unable to send test email.");
-        }
-    });
-}

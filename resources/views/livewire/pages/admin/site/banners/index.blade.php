@@ -75,7 +75,6 @@ new class extends Component {
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">#</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Image</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Order</th>
-                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Type</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-left">Status</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Last Updated</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Actions</th>
@@ -97,9 +96,6 @@ new class extends Component {
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ $banner->sort_order }}
-                            </td>
-                            <td class="px-5 py-2.5 text-center border border-dashed">
-                                {{ $banner->type }}
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed">
                                 <x-common.status-pill :variant="strtolower($banner->status)" :text="strtolower($banner->status)" />

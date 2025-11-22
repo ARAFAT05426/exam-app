@@ -38,15 +38,6 @@ class PagesSeeder extends Seeder
                 HTML,
             ],
 
-            'Refund And Return' => [
-                'name' => 'Refund And Return',
-                'content' => <<<HTML
-                    <h1>Refund and Return Policy</h1>
-                    <p>If you are not satisfied with your purchase, you may return it within 30 days for a full refund.</p>
-                    <p>Please ensure the product is unused and in its original packaging. Contact our support team to initiate a return.</p>
-                HTML,
-            ],
-
             'Terms and Conditions' => [
                 'name' => 'Terms and Conditions',
                 'content' => <<<HTML
@@ -66,30 +57,32 @@ class PagesSeeder extends Seeder
                 [
                     'name' => $page['name'],
                     'slug' => $slug,
+                    'protected' => true,
                     'content' => $page['content'],
+                    'secondary_content' => null,
 
-                    // SEO: Core
-                    'meta_title' => "{$page['name']} | " . config('app.name'),
-                    'meta_description' => fake()->sentence(15),
-                    'meta_keywords' => implode(', ', fake()->words(6)),
+                    // SEO: Core (left empty as requested)
+                    'meta_title' => null,
+                    'meta_description' => null,
+                    'meta_keywords' => null,
                     'canonical_url' => null,
                     'meta_robots' => 'index,follow',
 
-                    // SEO: Open Graph
+                    // SEO: Open Graph (left empty as requested)
                     'og_type' => 'website',
-                    'og_title' => $page['name'],
-                    'og_description' => fake()->sentence(12),
-                    'og_image' => fake()->imageUrl(1200, 630, 'business', true, 'SEO'),
+                    'og_title' => null,
+                    'og_description' => null,
+                    'og_image' => null,
 
-                    // SEO: Twitter
+                    // SEO: Twitter (left empty as requested)
                     'twitter_card' => 'summary_large_image',
-                    'twitter_title' => $page['name'],
-                    'twitter_description' => fake()->sentence(12),
-                    'twitter_image' => fake()->imageUrl(800, 418, 'business', true, 'Twitter'),
+                    'twitter_title' => null,
+                    'twitter_description' => null,
+                    'twitter_image' => null,
 
-                    // Scripts
-                    'head_scripts' => '<script></script>',
-                    'body_scripts' => '<script></script>',
+                    // Scripts (left empty as requested)
+                    'head_scripts' => null,
+                    'body_scripts' => null,
                 ]
             );
         }

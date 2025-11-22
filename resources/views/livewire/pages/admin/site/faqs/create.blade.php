@@ -16,7 +16,7 @@ new class extends Component {
             'question' => ['required', 'string', 'max:255'],
             'answer' => ['required', 'string'],
             'sort_order' => ['required', 'integer', 'min:0'],
-            'status' => ['required', Rule::in(['active', 'inactive'])],
+            'status' => ['required', Rule::in(['active', 'draft'])],
         ];
     }
 
@@ -74,10 +74,7 @@ new class extends Component {
                     <x-fields.numeric-field name="sort_order" label="Sort Order" model="sort_order" min="0"
                         :error="$errors->first('sort_order')" />
 
-                    <x-fields.select-field name="status" label="Status" model="status" :options="[
-                        ['value' => 'active', 'label' => 'Active'],
-                        ['value' => 'inactive', 'label' => 'Inactive'],
-                    ]"
+                    <x-fields.select-field name="status" label="Status" model="status" :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]"
                         :required="true" :error="$errors->first('status')" />
                 </div>
             </div>

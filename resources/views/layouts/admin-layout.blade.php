@@ -27,8 +27,12 @@
             /* Brand Colors */
             --primary: {{ $site_setting->primary }};
             --primary-dark: {{ $site_setting->primary_dark }};
+            --primary-hover: {{ $site_setting->primary_hover }};
+            --primary-hover-dark: {{ $site_setting->primary_hover_dark }};
             --secondary: {{ $site_setting->secondary }};
             --secondary-dark: {{ $site_setting->secondary_dark }};
+            --secondary-hover: {{ $site_setting->secondary_hover }};
+            --secondary-hover-dark: {{ $site_setting->secondary_hover_dark }};
             --accent: {{ $site_setting->accent }};
             --accent-dark: {{ $site_setting->accent_dark }};
 
@@ -45,6 +49,8 @@
 
             /* Text Colors */
             --text-primary: {{ $site_setting->text_primary }};
+            --text-primary-hover: {{ $site_setting->text_primary_hover }};
+            --text-primary-hover-dark: {{ $site_setting->text_primary_hover_dark }};
             --text-secondary: {{ $site_setting->text_secondary }};
             --text-primary-dark: {{ $site_setting->text_primary_dark }};
             --text-secondary-dark: {{ $site_setting->text_secondary_dark }};
@@ -63,7 +69,8 @@
     $sections = require resource_path('views/items/admin-sidebar-items.php');
 @endphp
 
-<body x-data="{ sidebarOpen: false }" class="flex h-screen bg-bg-secondary font-josefin_sans">
+<body x-data="{ sidebarOpen: false }" class="flex h-screen bg-accent text-text-primary"
+    style="font-family: 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
     <x-side-bar :sections="$sections" />
     <div class="flex-1 flex flex-col gap-1.5 mx-2.5 overflow-hidden">
         <header class="bg-bg-primary border-b-0.25 px-3.5 py-1.5 flex items-center gap-2.5">

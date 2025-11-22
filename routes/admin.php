@@ -1,19 +1,18 @@
 <?php
 
-use App\Http\Controllers\admin\ProductController as AdminProductController;
-use App\Http\Controllers\admin\ProductCategoryController;
-use App\Http\Controllers\admin\ProductBrandController;
-use App\Http\Controllers\admin\ContackController;
-use App\Http\Controllers\admin\BannerController;
+use App\Http\Controllers\admin\CategoriesController;
 use App\Http\Controllers\admin\ReviewController;
-use App\Http\Controllers\admin\CouponController;
-use App\Http\Controllers\admin\OrderController;
+use App\Http\Controllers\admin\BannerController;
+use App\Http\Controllers\admin\PagesController;
+use App\Http\Controllers\admin\BlogController;
 use App\Http\Controllers\admin\FaqController;
-use App\Http\Controllers\PageController;
-use App\Models\EmailSetting;
-use App\Models\SiteSetting;
+use App\Http\Controllers\admin\PackagesController;
+use App\Http\Controllers\admin\QuestionsController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Log;
+use App\Models\EmailSetting;
+use App\Models\SiteSetting;
+use App\Models\Contact;
 
 Route::prefix('/admin')->middleware([])->name('admin.')->group(function () {
     // Dashboard
@@ -27,23 +26,33 @@ Route::prefix('/admin')->middleware([])->name('admin.')->group(function () {
     })->name('index');
 
     // Resource routes
-    Route::resource('/products', AdminProductController::class);
-    Route::resource('/categories', ProductCategoryController::class);
-    Route::resource('/brands', ProductBrandController::class);
-    Route::resource('/coupons', CouponController::class);
+    Route::resource('/categories', CategoriesController::class);
+    Route::resource('/packages', PackagesController::class);
+    Route::resource('/questions', QuestionsController::class);
+    Route::resource('/blogs', BlogController::class);
     Route::resource('/reviews', ReviewController::class);
-    Route::resource('/contacts', ContackController::class);
 
-    // Orders with status filtering
-    Route::prefix('/orders')->name('orders.')->group(function () {
-        Route::get('/pending', [OrderController::class, 'pending'])->name('pending');
-        Route::get('/processing', [OrderController::class, 'processing'])->name('processing');
-        Route::get('/shipped', [OrderController::class, 'shipped'])->name('shipped');
-        Route::get('/delivered', [OrderController::class, 'delivered'])->name('delivered');
-        Route::get('/cancelled', [OrderController::class, 'cancelled'])->name('cancelled');
+    Route::get('/contacts', function () {
+        try {
+            return view('pages.admin.contacts.index');
+        } catch (\Throwable $e) {
+            return redirect()
+                ->route('admin.index')
+                ->withErrors(['failed' => 'Failed to load faqs. Please try again.']);
+        }
+    })->name('contacts.index');
 
-        Route::resource('/', OrderController::class)->parameters(['' => 'order']);
-    });
+    Route::get('/contacts/{id}', function (string $id) {
+        try {
+            $contact = Contact::findOrFail($id);
+
+            return view('pages.admin.contacts.show', compact('contact'));
+        } catch (\Exception $e) {
+            return redirect()
+                ->route('admin.contacts.index')
+                ->withErrors(['failed' => 'Failed to load edit form. Please try again.']);
+        }
+    })->name('contacts.show');
 
     // Uploads
     Route::get('/uploads', function () {
@@ -59,11 +68,13 @@ Route::prefix('/admin')->middleware([])->name('admin.')->group(function () {
 // Site management routes
 Route::prefix('/site')->middleware([])->name('site.')->group(function () {
     Route::resource('/banners', BannerController::class);
-    Route::resource('/pages', PageController::class);
+    Route::resource('/pages', PagesController::class);
     Route::resource('/faqs', FaqController::class);
 });
 
-Route::prefix('/settings')->middleware([])->name('settings.')->group(function () {
+Route::prefix('settings')->name('settings.')->group(function () {
+
+    // Site settings edit page
     // Site settings
     Route::get('/site', function () {
         try {

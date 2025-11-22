@@ -79,7 +79,7 @@ new class extends Component {
                             <td class="px-5 py-2.5 border border-dashed font-medium">
                                 {{ Str::limit($faq->question, 25) }}
                             </td>
-                            <td class="px-5 py-2.5 text-center border border-dashed font-mono">
+                            <td class="px-5 py-2.5 text-center border border-dashed ">
                                 {{ $faq->sort_order }}
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed font-semibold capitalize">

@@ -22,8 +22,7 @@ return new class extends Migration
             $table->string('city')->nullable();
             $table->string('state')->nullable();
             $table->string('postal_code')->nullable();
-            $table->string('country')->nullable();
-            $table->string('role')->default('customer')->comment('User role: customer, admin, vendor, etc.');
+            $table->string('role')->default('student')->comment('User role: student, admin, teacher, etc.');
             $table->rememberToken();
             $table->timestamps();
         });

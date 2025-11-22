@@ -44,11 +44,6 @@ export default {
                     '4xl': '1680px',
                 },
             },
-
-            fontFamily: {
-                josefin_sans: ['Josefin Sans', 'sans-serif'],
-                montserrat: ['Montserrat', 'sans-serif']
-            },
             fontSize: {
                 xsm: ['0.5rem', { lineHeight: '0.5rem' }],
                 xxs: ['0.625rem', { lineHeight: '0.75rem' }],
@@ -56,8 +51,12 @@ export default {
             colors: {
                 'primary': 'rgb(var(--primary) / <alpha-value>)',
                 'primary-dark': 'rgb(var(--primary-dark) / <alpha-value>)',
+                'primary-hover': 'rgb(var(--primary-hover) / <alpha-value>)',
+                'primary-hover-dark': 'rgb(var(--primary-hover-dark) / <alpha-value>)',
                 'secondary': 'rgb(var(--secondary) / <alpha-value>)',
                 'secondary-dark': 'rgb(var(--secondary-dark) / <alpha-value>)',
+                'secondary-hover': 'rgb(var(--secondary-hover) / <alpha-value>)',
+                'secondary-hover-dark': 'rgb(var(--secondary-hover-dark) / <alpha-value>)',
                 'accent': 'rgb(var(--accent) / <alpha-value>)',
                 'accent-dark': 'rgb(var(--accent-dark) / <alpha-value>)',
 
@@ -72,6 +71,8 @@ export default {
                 'bg-hover-dark': 'rgb(var(--bg-hover-dark) / <alpha-value>)',
 
                 'text-primary': 'rgb(var(--text-primary) / <alpha-value>)',
+                'text-primary-hover': 'rgb(var(--text-primary-hover) / <alpha-value>)',
+                'text-primary-hover-dark': 'rgb(var(--text-primary-hover-dark) / <alpha-value>)',
                 'text-secondary': 'rgb(var(--text-secondary) / <alpha-value>)',
                 'text-primary-dark': 'rgb(var(--text-primary-dark) / <alpha-value>)',
                 'text-secondary-dark': 'rgb(var(--text-secondary-dark) / <alpha-value>)',
@@ -131,6 +132,10 @@ export default {
                     from: { transform: 'scale(0.5)', opacity: '0' },
                     to: { transform: 'scale(1)', opacity: '1' },
                 },
+                'zoom-in-slow': {
+                    from: { transform: 'scale(1)' },
+                    to: { transform: 'scale(1.125)' },
+                },
                 'zoom-out': {
                     from: { transform: 'scale(1)', opacity: '1' },
                     to: { transform: 'scale(0.5)', opacity: '0' },
@@ -141,6 +146,7 @@ export default {
                 'fade-in-up': 'fade-in-up 0.35s ease-in forwards',
                 'fade-in-down': 'fade-in-down 0.35s ease-in forwards',
                 'zoom-in': 'zoom-in 0.25s ease-out forwards',
+                'zoom-in-slow': 'zoom-in-slow 12.5s ease-out forwards',
                 'zoom-out': 'zoom-out 0.25s ease-out forwards',
             },
         },

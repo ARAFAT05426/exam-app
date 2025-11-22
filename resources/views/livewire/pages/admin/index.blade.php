@@ -1,118 +1,52 @@
 <?php
+
 use Livewire\Volt\Component;
-use App\Models\User;
-use App\Models\Product;
-use App\Models\Order;
-use App\Models\ProductBrand;
-use App\Models\ProductCategory;
-use Carbon\Carbon;
+use App\Models\Review;
+use App\Models\Banner;
+use App\Models\Page;
+use App\Models\Faq;
 
 new class extends Component {
-    public array $mainStats = [];
-    public array $secondaryStats = [];
+    public array $stats = [];
 
-    public function mount()
+    public function mount(): void
     {
-        $this->loadStats();
-    }
-
-    private function loadStats()
-    {
-        $currentPeriod = Carbon::now()->subDays(30);
-        $previousPeriod = Carbon::now()->subDays(60);
-
-        // Current month data
-        $currentUsers = User::where('created_at', '>=', $currentPeriod)->count();
-        $currentOrders = Order::where('created_at', '>=', $currentPeriod)->count();
-        $currentRevenue = Order::where('created_at', '>=', $currentPeriod)->sum('total') ?? 0;
-
-        // Previous month data
-        $previousUsers = User::whereBetween('created_at', [$previousPeriod, $currentPeriod])->count();
-        $previousOrders = Order::whereBetween('created_at', [$previousPeriod, $currentPeriod])->count();
-        $previousRevenue = Order::whereBetween('created_at', [$previousPeriod, $currentPeriod])->sum('total') ?? 0;
-
-        // All stats combined for the stats component
-        $this->mainStats = [
-            'users' => [
-                'total' => User::count(),
-                'growth' => $this->calculateGrowth($currentUsers, $previousUsers),
-                'label' => 'Total Users',
-                'icon' => 'users',
-                'color' => 'blue',
-                'type' => 'primary',
-            ],
-            'revenue' => [
-                'total' => Order::sum('total') ?? 0,
-                'growth' => $this->calculateGrowth($currentRevenue, $previousRevenue),
-                'label' => 'Total Revenue',
-                'icon' => 'currency',
-                'color' => 'green',
-                'prefix' => '৳',
-                'type' => 'primary',
-            ],
-            'orders' => [
-                'total' => Order::count(),
-                'growth' => $this->calculateGrowth($currentOrders, $previousOrders),
-                'label' => 'Total Orders',
-                'icon' => 'shopping-bag',
-                'color' => 'purple',
-                'type' => 'primary',
-            ],
-            'products' => [
-                'total' => Product::count(),
-                'in_stock' => Product::inStock()->count(),
-                'label' => 'Products',
-                'icon' => 'package',
-                'color' => 'indigo',
-                'type' => 'primary',
-            ],
-            'pending_orders' => [
-                'total' => Order::where('status', 'pending')->count(),
-                'label' => 'Pending Orders',
-                'description' => 'Need attention',
-                'icon' => 'clock',
-                'color' => 'yellow',
-                'type' => 'secondary',
-            ],
-            'brands' => [
-                'total' => ProductBrand::count(),
-                'label' => 'Brands',
-                'description' => 'Available',
-                'icon' => 'tag',
-                'color' => 'orange',
-                'type' => 'secondary',
-            ],
-            'categories' => [
-                'total' => ProductCategory::count(),
-                'label' => 'Categories',
-                'description' => 'Active',
-                'icon' => 'grid',
-                'color' => 'teal',
-                'type' => 'secondary',
-            ],
+        $this->stats = [
+            'pages' => Page::count(),
+            'banners' => Banner::count(),
+            'faqs' => Faq::count(),
+            'reviews_total' => Review::count(),
+            'reviews_pending' => Review::where('status', 'pending')->count(),
         ];
-
-        // Keep secondary stats separate for any other use
-        $this->secondaryStats = array_filter($this->mainStats, fn($stat) => $stat['type'] === 'secondary');
-    }
-
-    private function calculateGrowth($current, $previous): float
-    {
-        if ($previous <= 0) {
-            return $current > 0 ? 100 : 0; // If no previous data but current exists, show 100% growth
-        }
-        return round((($current - $previous) / $previous) * 100, 1);
     }
 };
 ?>
 
-<section class="space-y-5">
-    {{-- All Stats Cards - Primary and Secondary --}}
-    <livewire:pages.admin.partial.stats :stats="$mainStats" />
+<section class="h-full space-y-1.5 md:space-y-2.5 lg:space-y-3.5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <x-cards.stat-card title="Total Pages" :value="$stats['pages']"
+            icon='<i class="fa-solid fa-file-lines h3 text-white"></i>' iconClass="bg-blue-500"
+            description="Static and dynamic pages" />
 
-    {{-- Data Tables --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <livewire:pages.admin.partial.recent-order />
-        <livewire:pages.admin.partial.low-stock />
+        <x-cards.stat-card title="Banners" :value="$stats['banners']" icon='<i class="fa-solid fa-image h3 text-white"></i>'
+            iconClass="bg-indigo-500" description="Active promotional banners" />
+
+        <x-cards.stat-card title="FAQs" :value="$stats['faqs']"
+            icon='<i class="fa-solid fa-circle-question h3 text-white"></i>' iconClass="bg-green-500"
+            description="Frequently asked questions" />
+
+        <x-cards.stat-card title="Reviews" :value="$stats['reviews_total']" icon='<i class="fa-solid fa-star h3 text-white"></i>'
+            iconClass="bg-yellow-500" trend='<span class="des">Pending: {{ $stats['reviews_pending'] }}</span>'
+            description="Customer feedback" />
     </div>
+
+    <x-icons.empty class="col-span-full size-full border-0.25" />
 </section>
+
+@once
+    @push('styles')
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+            integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+            crossorigin="anonymous" referrerpolicy="no-referrer" />
+    @endpush
+@endonce

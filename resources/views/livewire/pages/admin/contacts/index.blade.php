@@ -74,7 +74,7 @@ new class extends Component {
                             <td class="px-5 py-2.5 border border-dashed font-medium">
                                 {{ $contact->first_name }} {{ $contact->last_name }}
                             </td>
-                            <td class="px-5 py-2.5 border border-dashed font-mono">
+                            <td class="px-5 py-2.5 border border-dashed ">
                                 {{ $contact->email }}
                             </td>
                             <td class="px-5 py-2.5 border border-dashed">
