@@ -46,6 +46,8 @@ class Question extends Model
         'order' => 'integer',
         'points' => 'integer',
         'estimated_time' => 'integer',
+        // Added calculation to casts
+        'calculation' => 'string',
     ];
 
     /**

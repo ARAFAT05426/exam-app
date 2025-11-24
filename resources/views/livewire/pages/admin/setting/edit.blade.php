@@ -62,46 +62,46 @@ new class extends Component {
     public ?string $schema_markup = null;
     public ?string $robots_txt_content = null;
 
-    // ===== BRAND COLORS (RGB format for Tailwind CSS) =====
-    public string $primary = '99 102 241'; // Indigo-500
-    public string $primary_dark = '67 56 202'; // Indigo-700
-    public string $primary_hover = '67 56 202'; // Indigo-700
-    public string $primary_hover_dark = '67 56 202'; // Indigo-700
-    public string $secondary = '236 72 153'; // Pink-500
-    public string $secondary_dark = '190 24 93'; // Pink-700
-    public string $secondary_hover = '67 56 202'; // Indigo-700
-    public string $secondary_hover_dark = '67 56 202'; // Indigo-700
-    public string $accent = '14 165 233'; // Sky-500
-    public string $accent_dark = '3 105 161'; // Sky-700
+    // ===== CORE BRAND COLORS =====
+    public string $primary = '37 99 235';
+    public string $primary_dark = '29 78 216';
+    public string $primary_hover = '29 78 216';
 
-    // ===== BACKGROUND COLORS =====
-    public string $bg_primary = '255 255 255'; // White
-    public string $bg_secondary = '249 250 251'; // Gray-50
-    public string $bg_primary_dark = '17 24 39'; // Gray-900
-    public string $bg_secondary_dark = '31 41 55'; // Gray-800
-    public string $bg_overlay = '0 0 0'; // Black for overlays
-    public string $bg_card = '255 255 255'; // White
-    public string $bg_card_dark = '31 41 55'; // Gray-800
-    public string $bg_hover = '243 244 246'; // Gray-100
-    public string $bg_hover_dark = '55 65 81'; // Gray-700
+    public string $secondary = '100 116 139';
+    public string $secondary_dark = '71 85 105';
+    public string $secondary_hover = '71 85 105';
+
+    public string $accent = '14 165 233';
+    public string $accent_dark = '3 105 161';
+    public string $accent_hover = '3 105 161';
+
+    public string $neutral = '156 163 175';
+    public string $neutral_dark = '75 85 99';
+    public string $neutral_hover = '75 85 99';
+
+    public string $card = '255 255 255';
+    public string $card_dark = '255 255 255';
+    public string $card_hover = '255 255 255';
+
+    // ===== BACKGROUNDS =====
+    public string $background = '248 250 252';
+    public string $surface = '255 255 255';
+    public string $surface_alt = '241 245 249';
+    public string $overlay = '0 0 0';
 
     // ===== TEXT COLORS =====
-    public string $text_primary = '17 24 39'; // Gray-900
-    public string $text_primary_hover = '17 24 39'; // Gray-900
-    public string $text_primary_hover_dark = '17 24 39'; // Gray-900
-    public string $text_secondary = '75 85 99'; // Gray-600
-    public string $text_primary_dark = '243 244 246'; // Gray-100
-    public string $text_secondary_dark = '209 213 219'; // Gray-300
-    public string $text_disabled = '156 163 175'; // Gray-400
+    public string $text_primary = '30 41 59';
+    public string $text_primary_dark = '30 41 59';
+    public string $text_secondary = '71 85 105';
+    public string $text_secondary_dark = '71 85 105';
 
     // ===== BORDER COLORS =====
-    public string $border_primary = '229 231 235'; // Gray-200
-    public string $border_secondary = '243 244 246'; // Gray-100
-    public string $border_primary_dark = '55 65 81'; // Gray-700
-    public string $border_secondary_dark = '75 85 99'; // Gray-600
+    public string $border = '226 232 240';
+    public string $border_dark = '226 232 240';
+    public string $border_hover = '75 85 99';
 
     // ===== SECURITY & PERFORMANCE =====
-    public int $max_upload_size = 10240; // KB
+    public int $max_upload_size = 10240;
 
     // ===== ADDITIONAL INFORMATION =====
     public ?string $footer_text = null;
@@ -174,43 +174,39 @@ new class extends Component {
             'schema_markup' => ['nullable', 'string'],
             'robots_txt_content' => ['nullable', 'string', 'max:2000'],
 
-            // Brand Colors
+            // Core Brand Colors
             'primary' => ['required', 'string', 'max:20'],
             'primary_dark' => ['required', 'string', 'max:20'],
             'primary_hover' => ['required', 'string', 'max:20'],
-            'primary_hover_dark' => ['required', 'string', 'max:20'],
             'secondary' => ['required', 'string', 'max:20'],
             'secondary_dark' => ['required', 'string', 'max:20'],
             'secondary_hover' => ['required', 'string', 'max:20'],
-            'secondary_hover_dark' => ['required', 'string', 'max:20'],
             'accent' => ['required', 'string', 'max:20'],
             'accent_dark' => ['required', 'string', 'max:20'],
+            'accent_hover' => ['required', 'string', 'max:20'],
+            'neutral' => ['required', 'string', 'max:20'],
+            'neutral_dark' => ['required', 'string', 'max:20'],
+            'neutral_hover' => ['required', 'string', 'max:20'],
+            'card' => ['required', 'string', 'max:20'],
+            'card_dark' => ['required', 'string', 'max:20'],
+            'card_hover' => ['required', 'string', 'max:20'],
 
-            // Background Colors
-            'bg_primary' => ['required', 'string', 'max:20'],
-            'bg_secondary' => ['required', 'string', 'max:20'],
-            'bg_primary_dark' => ['required', 'string', 'max:20'],
-            'bg_secondary_dark' => ['required', 'string', 'max:20'],
-            'bg_overlay' => ['required', 'string', 'max:20'],
-            'bg_card' => ['required', 'string', 'max:20'],
-            'bg_card_dark' => ['required', 'string', 'max:20'],
-            'bg_hover' => ['required', 'string', 'max:20'],
-            'bg_hover_dark' => ['required', 'string', 'max:20'],
+            // Backgrounds
+            'background' => ['required', 'string', 'max:20'],
+            'surface' => ['required', 'string', 'max:20'],
+            'surface_alt' => ['required', 'string', 'max:20'],
+            'overlay' => ['required', 'string', 'max:20'],
 
             // Text Colors
             'text_primary' => ['required', 'string', 'max:20'],
-            'text_primary_hover' => ['required', 'string', 'max:20'],
-            'text_primary_hover_dark' => ['required', 'string', 'max:20'],
-            'text_secondary' => ['required', 'string', 'max:20'],
             'text_primary_dark' => ['required', 'string', 'max:20'],
+            'text_secondary' => ['required', 'string', 'max:20'],
             'text_secondary_dark' => ['required', 'string', 'max:20'],
-            'text_disabled' => ['required', 'string', 'max:20'],
 
             // Border Colors
-            'border_primary' => ['required', 'string', 'max:20'],
-            'border_secondary' => ['required', 'string', 'max:20'],
-            'border_primary_dark' => ['required', 'string', 'max:20'],
-            'border_secondary_dark' => ['required', 'string', 'max:20'],
+            'border' => ['required', 'string', 'max:20'],
+            'border_dark' => ['required', 'string', 'max:20'],
+            'border_hover' => ['required', 'string', 'max:20'],
 
             // Security & Performance
             'max_upload_size' => ['required', 'integer'],
@@ -265,7 +261,7 @@ new class extends Component {
 
     <form wire:submit.prevent="update">
         {{-- Basic Site Information --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 ">Basic Site Information</h3>
             </x-slot>
@@ -282,7 +278,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Contact Information --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 ">Contact Information</h3>
             </x-slot>
@@ -318,7 +314,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Media Assets --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 ">Media Assets</h3>
             </x-slot>
@@ -339,7 +335,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Social Media Links --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 ">Social Media Links</h3>
             </x-slot>
@@ -387,7 +383,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Map & Location Services --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 ">Map & Location Services</h3>
             </x-slot>
@@ -400,7 +396,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Business Information --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 ">Business Information</h3>
             </x-slot>
@@ -419,10 +415,10 @@ new class extends Component {
             </div>
         </x-common.widget>
 
-        {{-- Brand Colors --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        {{-- Core Brand Colors --}}
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 ">Brand Colors</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 ">Core Brand Colors</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -435,118 +431,106 @@ new class extends Component {
                 <x-fields.color-field name="primary_hover" label="Primary Hover" model="primary_hover"
                     :required="true" :error="$errors->first('primary_hover')" />
 
-                {{-- <x-fields.color-field name="primary_hover_dark" label="Primary Hover Dark" model="primary_hover_dark"
-                    :required="true" :error="$errors->first('primary_hover_dark')" /> --}}
-
                 <x-fields.color-field name="secondary" label="Secondary" model="secondary" :required="true"
                     :error="$errors->first('secondary')" />
 
-                {{-- <x-fields.color-field name="secondary_dark" label="Secondary Dark" model="secondary_dark"
-                    :required="true" :error="$errors->first('secondary_dark')" /> --}}
+                <x-fields.color-field name="secondary_dark" label="Secondary Dark" model="secondary_dark"
+                    :required="true" :error="$errors->first('secondary_dark')" />
 
                 <x-fields.color-field name="secondary_hover" label="Secondary Hover" model="secondary_hover"
                     :required="true" :error="$errors->first('secondary_hover')" />
 
-                {{-- <x-fields.color-field name="secondary_hover_dark" label="Secondary Hover Dark"
-                    model="secondary_hover_dark" :required="true" :error="$errors->first('secondary_hover_dark')" /> --}}
-
                 <x-fields.color-field name="accent" label="Accent" model="accent" :required="true"
                     :error="$errors->first('accent')" />
 
-                {{-- <x-fields.color-field name="accent_dark" label="Accent Dark" model="accent_dark" :required="true"
-                    :error="$errors->first('accent_dark')" /> --}}
+                <x-fields.color-field name="accent_dark" label="Accent Dark" model="accent_dark" :required="true"
+                    :error="$errors->first('accent_dark')" />
+
+                <x-fields.color-field name="accent_hover" label="Accent Hover" model="accent_hover"
+                    :required="true" :error="$errors->first('accent_hover')" />
+
+                <x-fields.color-field name="neutral" label="Neutral" model="neutral" :required="true"
+                    :error="$errors->first('neutral')" />
+
+                <x-fields.color-field name="neutral_dark" label="Neutral Dark" model="neutral_dark"
+                    :required="true" :error="$errors->first('neutral_dark')" />
+
+                <x-fields.color-field name="neutral_hover" label="Neutral Hover" model="neutral_hover"
+                    :required="true" :error="$errors->first('neutral_hover')" />
+
+                <x-fields.color-field name="card" label="Card" model="card" :required="true"
+                    :error="$errors->first('card')" />
+
+                <x-fields.color-field name="card_dark" label="Card Dark" model="card_dark" :required="true"
+                    :error="$errors->first('card_dark')" />
+
+                <x-fields.color-field name="card_hover" label="Card Hover" model="card_hover" :required="true"
+                    :error="$errors->first('card_hover')" />
             </div>
         </x-common.widget>
 
         {{-- Background Colors --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 ">Background Colors</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                <x-fields.color-field name="bg_primary" label="Primary" model="bg_primary" :required="true"
-                    :error="$errors->first('bg_primary')" />
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <x-fields.color-field name="background" label="Background" model="background" :required="true"
+                    :error="$errors->first('background')" />
 
-                <x-fields.color-field name="bg_secondary" label="Secondary" model="bg_secondary" :required="true"
-                    :error="$errors->first('bg_secondary')" />
+                <x-fields.color-field name="surface" label="Surface" model="surface" :required="true"
+                    :error="$errors->first('surface')" />
 
-                <x-fields.color-field name="bg_primary_dark" label="Primary Dark" model="bg_primary_dark"
-                    :required="true" :error="$errors->first('bg_primary_dark')" />
+                <x-fields.color-field name="surface_alt" label="Surface Alt" model="surface_alt" :required="true"
+                    :error="$errors->first('surface_alt')" />
 
-                {{-- <x-fields.color-field name="bg_secondary_dark" label="Secondary Dark" model="bg_secondary_dark"
-                    :required="true" :error="$errors->first('bg_secondary_dark')" /> --}}
-
-                <x-fields.color-field name="bg_overlay" label="Overlay" model="bg_overlay" :required="true"
-                    :error="$errors->first('bg_overlay')" />
-
-                <x-fields.color-field name="bg_card" label="Card" model="bg_card" :required="true"
-                    :error="$errors->first('bg_card')" />
-
-                {{-- <x-fields.color-field name="bg_card_dark" label="Card Dark" model="bg_card_dark" :required="true"
-                    :error="$errors->first('bg_card_dark')" /> --}}
-
-                <x-fields.color-field name="bg_hover" label="Hover" model="bg_hover" :required="true"
-                    :error="$errors->first('bg_hover')" />
-                {{--
-                <x-fields.color-field name="bg_hover_dark" label="Hover Dark" model="bg_hover_dark"
-                    :required="true" :error="$errors->first('bg_hover_dark')" /> --}}
+                <x-fields.color-field name="overlay" label="Overlay" model="overlay" :required="true"
+                    :error="$errors->first('overlay')" />
             </div>
         </x-common.widget>
 
         {{-- Text Colors --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 ">Text Colors</h3>
             </x-slot>
 
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <x-fields.color-field name="text_primary" label="Primary" model="text_primary" :required="true"
                     :error="$errors->first('text_primary')" />
 
-                <x-fields.color-field name="text_primary_hover" label="Primary Hover" model="text_primary_hover"
-                    :required="true" :error="$errors->first('text_primary_hover')" />
-
-                {{-- <x-fields.color-field name="text_primary_hover_dark" label="Primary Hover Dark"
-                    model="text_primary_hover_dark" :required="true" :error="$errors->first('text_primary_hover_dark')" /> --}}
+                <x-fields.color-field name="text_primary_dark" label="Primary Dark" model="text_primary_dark"
+                    :required="true" :error="$errors->first('text_primary_dark')" />
 
                 <x-fields.color-field name="text_secondary" label="Secondary" model="text_secondary"
                     :required="true" :error="$errors->first('text_secondary')" />
 
-                {{-- <x-fields.color-field name="text_primary_dark" label="Primary Dark" model="text_primary_dark"
-                    :required="true" :error="$errors->first('text_primary_dark')" /> --}}
-
-                {{-- <x-fields.color-field name="text_secondary_dark" label="Secondary Dark" model="text_secondary_dark"
-                    :required="true" :error="$errors->first('text_secondary_dark')" /> --}}
-
-                <x-fields.color-field name="text_disabled" label="Disabled" model="text_disabled" :required="true"
-                    :error="$errors->first('text_disabled')" />
+                <x-fields.color-field name="text_secondary_dark" label="Secondary Dark" model="text_secondary_dark"
+                    :required="true" :error="$errors->first('text_secondary_dark')" />
             </div>
         </x-common.widget>
 
         {{-- Border Colors --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 ">Border Colors</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                <x-fields.color-field name="border_primary" label="Primary" model="border_primary" :required="true"
-                    :error="$errors->first('border_primary')" />
+                <x-fields.color-field name="border" label="Border" model="border" :required="true"
+                    :error="$errors->first('border')" />
 
-                <x-fields.color-field name="border_secondary" label="Secondary" model="border_secondary"
-                    :required="true" :error="$errors->first('border_secondary')" />
+                <x-fields.color-field name="border_dark" label="Border Dark" model="border_dark" :required="true"
+                    :error="$errors->first('border_dark')" />
 
-                {{-- <x-fields.color-field name="border_primary_dark" label="Primary Dark" model="border_primary_dark"
-                    :required="true" :error="$errors->first('border_primary_dark')" />
-
-                <x-fields.color-field name="border_secondary_dark" label="Secondary Dark"
-                    model="border_secondary_dark" :required="true" :error="$errors->first('border_secondary_dark')" /> --}}
+                <x-fields.color-field name="border_hover" label="Border Hover" model="border_hover"
+                    :required="true" :error="$errors->first('border_hover')" />
             </div>
         </x-common.widget>
 
         {{-- SEO & Analytics --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 ">SEO & Analytics</h3>
             </x-slot>
@@ -577,7 +561,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- System Configuration --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 ">System Configuration</h3>
             </x-slot>
@@ -592,7 +576,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Additional Information --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 ">Additional Information</h3>
             </x-slot>

@@ -52,17 +52,17 @@ class SiteSettingFactory extends Factory
             // Business Information
             'working_hours' => "Mon-Fri: 9am-5pm\nSat: 10am-2pm\nSun: Closed",
             'currency' => $this->faker->randomElement(['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD']),
-            'currency_symbol' => fn($attributes) => [
+            'currency_symbol' => fn($attrs) => [
                 'USD' => '$',
                 'EUR' => '€',
                 'GBP' => '£',
                 'JPY' => '¥',
                 'CAD' => 'C$',
                 'AUD' => 'A$'
-            ][$attributes['currency']] ?? '$',
+            ][$attrs['currency']] ?? '$',
             'pagination_limit' => $this->faker->numberBetween(10, 50),
 
-            // SEO
+            // SEO & Scripts
             'custom_head_scripts' => '<script>console.log("head");</script>',
             'custom_body_scripts' => '<script>console.log("body");</script>',
             'custom_footer_scripts' => '<script>console.log("footer");</script>',
@@ -74,45 +74,41 @@ class SiteSettingFactory extends Factory
             ]),
             'robots_txt_content' => "User-agent: *\nAllow: /\nSitemap: " . $this->faker->url . "/sitemap.xml",
 
-            // Brand Colors
-            'primary' => '52 152 219',        // blue
-            'primary_dark' => '41 128 185',   // dark blue
-            'primary_hover' => '41 128 185',  // dark blue (same as primary_dark)
-            'primary_hover_dark' => '31 97 141', // darker blue
-            'secondary' => '46 204 113',      // green
-            'secondary_dark' => '39 174 96',  // dark green
-            'secondary_hover' => '39 174 96', // dark green (same as secondary_dark)
-            'secondary_hover_dark' => '29 132 74', // darker green
-            'accent' => '230 126 34',         // orange
-            'accent_dark' => '211 84 0',      // dark orange
+            // Brand Colors (professional RGB values)
+            'primary' => '37 99 235',
+            'primary_dark' => '29 78 216',
+            'primary_hover' => '59 130 246',
+            'secondary' => '243 244 246',
+            'secondary_dark' => '229 231 235',
+            'secondary_hover' => '209 213 219',
+            'accent' => '16 185 129',
+            'accent_dark' => '5 150 105',
+            'accent_hover' => '34 197 94',
+            'neutral' => '107 114 128',
+            'neutral_dark' => '75 85 99',
+            'neutral_hover' => '55 65 81',
+            'card' => '255 255 255',
+            'card_dark' => '243 244 246',
+            'card_hover' => '229 231 235',
 
             // Background Colors
-            'bg_primary' => '250 250 250',
-            'bg_secondary' => '245 245 245',
-            'bg_primary_dark' => '220 220 220',
-            'bg_secondary_dark' => '200 200 200',
-            'bg_overlay' => '0 0 0',
-            'bg_card' => '255 255 255',
-            'bg_card_dark' => '240 240 240',
-            'bg_hover' => '235 235 235',
-            'bg_hover_dark' => '215 215 215',
+            'background' => '255 255 255',
+            'surface' => '249 250 251',
+            'surface_alt' => '243 244 246',
+            'overlay' => '0 0 0',
 
             // Text Colors
-            'text_primary' => '34 34 34',
-            'text_primary_hover' => '34 34 34',  // same as text_primary
-            'text_primary_hover_dark' => '0 0 0', // black
-            'text_secondary' => '85 85 85',
-            'text_primary_dark' => '0 0 0',
-            'text_secondary_dark' => '50 50 50',
-            'text_disabled' => '160 160 160',
+            'text_primary' => '17 24 39',
+            'text_primary_dark' => '15 23 42',
+            'text_secondary' => '55 65 81',
+            'text_secondary_dark' => '31 41 55',
 
             // Border Colors
-            'border_primary' => '200 200 200',
-            'border_secondary' => '180 180 180',
-            'border_primary_dark' => '150 150 150',
-            'border_secondary_dark' => '130 130 130',
+            'border' => '209 213 219',
+            'border_dark' => '156 163 175',
+            'border_hover' => '107 114 128',
 
-            // Security
+            // Security & Performance
             'max_upload_size' => $this->faker->numberBetween(5120, 20480),
 
             // Additional Information

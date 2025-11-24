@@ -8,6 +8,7 @@ use App\Http\Controllers\admin\BlogController;
 use App\Http\Controllers\admin\FaqController;
 use App\Http\Controllers\admin\PackagesController;
 use App\Http\Controllers\admin\QuestionsController;
+use App\Http\Controllers\admin\SubscriptionsController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Log;
 use App\Models\EmailSetting;
@@ -29,6 +30,7 @@ Route::prefix('/admin')->middleware([])->name('admin.')->group(function () {
     Route::resource('/categories', CategoriesController::class);
     Route::resource('/packages', PackagesController::class);
     Route::resource('/questions', QuestionsController::class);
+    Route::resource('/subscriptions', SubscriptionsController::class);
     Route::resource('/blogs', BlogController::class);
     Route::resource('/reviews', ReviewController::class);
 

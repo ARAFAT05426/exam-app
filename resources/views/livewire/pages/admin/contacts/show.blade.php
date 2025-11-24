@@ -12,7 +12,7 @@ new class extends Component {
     }
 }; ?>
 
-<div class="bg-bg-primary p-5 space-y-5">
+<div class="bg-background p-5 space-y-5">
     <div class="flex-between">
         <div class="space-y-1.5">
             <h1 class="h4 font-montserrat">Contact Details</h1>

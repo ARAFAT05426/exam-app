@@ -19,11 +19,18 @@ new class extends Component {
     public string $type = 'calculation';
     public array $options = [];
     public array $answers = [];
-    public ?string $correct_calculation = null;
+    public ?string $calculation = null;
     public string $difficulty = 'medium';
     public ?string $hint = null;
     public ?string $explanation = null;
     public string $status = 'active';
+
+    // Initialize the component
+    public function mount()
+    {
+        // Debug: Log that the component has mounted
+        \Log::info('Create Question component mounted');
+    }
 
     // Auto-generate slug from title
     public function updatedTitle($value)
@@ -54,29 +61,50 @@ new class extends Component {
                 },
             ],
             'answers' => ['required', 'array', 'min:1'],
-            'correct_calculation' => ['nullable', 'string'],
+            'calculation' => ['nullable', 'string'],
             'difficulty' => ['required', Rule::in(['easy', 'medium', 'hard'])],
             'hint' => ['nullable', 'string'],
             'explanation' => ['nullable', 'string'],
-            'status' => ['required', Rule::in(['active', 'draft', 'archived'])],
+            'status' => ['required', Rule::in(['active', 'draft'])],
         ];
     }
 
     public function store()
     {
+        // Debug: Log that the store method was called
+        \Log::info('Store method called', [
+            'package_id' => $this->package_id,
+            'title' => $this->title,
+            'slug' => $this->slug,
+            'question_text' => $this->question_text,
+            'answers' => $this->answers,
+        ]);
+
         try {
             $validated = $this->validate();
+
+            // Debug: Log the validated data
+            \Log::info('Validation passed', ['validated' => $validated]);
 
             // If empty, set to null — otherwise leave the array as-is
             if (empty($validated['options'])) {
                 $validated['options'] = null;
             }
 
-            Question::create($validated);
+            // Debug: Log before creating the question
+            \Log::info('About to create question', ['data' => $validated]);
+
+            $question = Question::create($validated);
+
+            // Debug: Log after creating the question
+            \Log::info('Question created', ['question_id' => $question->id]);
 
             session()->flash('success', 'Question created successfully!');
             return redirect()->route('admin.questions.index');
         } catch (\Illuminate\Validation\ValidationException $e) {
+            // Debug: Log validation errors
+            \Log::warning('Validation failed', ['errors' => $e->errors()]);
+
             $this->dispatch('alert', [
                 'type' => 'warning',
                 'message' => 'Please fix validation errors and try again.',
@@ -106,7 +134,7 @@ new class extends Component {
 
     <form wire:submit.prevent="store">
         {{-- Question Identity --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Question Identity</h3>
             </x-slot>
@@ -145,16 +173,12 @@ new class extends Component {
                         ['value' => 'hard', 'label' => 'Hard'],
                     ]" :error="$errors->first('difficulty')" />
                 <x-fields.select-field name="status" label="Status" model="status" :required="true"
-                    :options="[
-                        ['value' => 'active', 'label' => 'Active'],
-                        ['value' => 'draft', 'label' => 'Draft'],
-                        ['value' => 'archived', 'label' => 'Archived'],
-                    ]" :error="$errors->first('status')" />
+                    :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]" :error="$errors->first('status')" />
             </div>
         </x-common.widget>
 
         {{-- Question Content --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Question Content</h3>
             </x-slot>
@@ -169,7 +193,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Answer Configuration --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Answer Configuration</h3>
             </x-slot>
@@ -192,14 +216,13 @@ new class extends Component {
                         enter the correct answer(s).</p>
                 </div>
 
-                <x-fields.textarea-field name="correct_calculation" label="Correct Calculation Steps (Optional)"
-                    model="correct_calculation" rows="4" placeholder="Step 1: ...&#10;Step 2: ..."
-                    :error="$errors->first('correct_calculation')" />
+                <x-fields.textarea-field name="calculation" label="Correct Calculation Steps (Optional)"
+                    model="calculation" rows="4" placeholder="Step 1: ...&#10;Step 2: ..." :error="$errors->first('calculation')" />
             </div>
         </x-common.widget>
 
         {{-- Hints & Explanations --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Hints & Explanations</h3>
             </x-slot>

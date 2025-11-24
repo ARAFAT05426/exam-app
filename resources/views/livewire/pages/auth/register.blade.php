@@ -16,7 +16,7 @@ new #[Layout('layouts.guest')] class extends Component {
         $validated['password'] = Hash::make($validated['password']);
         event(new Registered(($user = User::create($validated))));
         Auth::login($user);
-        $this->redirect(route('dashboard.index', absolute: false), navigate: true);
+        $this->redirect(route('user.dashboard.index', absolute: false), navigate: true);
     }
 }; ?>
 
@@ -24,7 +24,7 @@ new #[Layout('layouts.guest')] class extends Component {
     <x-common.breadcrumb :title="'Register'" :items="[['label' => 'Home', 'url' => route('home')], ['label' => 'Sign Up']]" />
     <section class="bg-gray-50 py-8 md:py-12 xl:py-16">
         <div class="container flex-center">
-            <form class="bg-bg-primary w-full max-w-lg p-8 md:p-12 lg:p-14 space-y-3.5 border-0.25"
+            <form class="bg-background w-full max-w-lg p-8 md:p-12 lg:p-14 space-y-3.5 border-0.25"
                 wire:submit="register">
                 <!-- Name -->
                 <x-fields.text-field model="name" name="name" label="{{ __('Name') }}"

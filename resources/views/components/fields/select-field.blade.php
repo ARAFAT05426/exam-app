@@ -15,7 +15,7 @@
 @php
     $selectId = $id ?: ($name ?: 'select-field-' . uniqid());
     $bind = $model ? "wire:model={$model}" : '';
-    $borderClass = $error ? 'border-red-500 text-red-500' : 'border-[hsl(240_5.9%_90%)]';
+    $borderClass = $error ? 'border-red-500 text-red-500' : 'border-border';
     $current = old($name, $value);
 
     // Recursive function to render nested options

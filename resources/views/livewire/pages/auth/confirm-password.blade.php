@@ -30,7 +30,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
         session(['auth.password_confirmed_at' => time()]);
 
-        $this->redirectIntended(default: route('dashboard.index', absolute: false), navigate: true);
+        $this->redirectIntended(default: route('user.dashboard.index', absolute: false), navigate: true);
     }
 };
 ?>
@@ -40,7 +40,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
     <section class="bg-gray-50 py-8 md:py-12 xl:py-16">
         <div class="container flex-center">
-            <form class="bg-bg-primary w-full max-w-md p-8 md:p-12 space-y-3.5 border-0.25" wire:submit="confirmPassword">
+            <form class="bg-background w-full max-w-md p-8 md:p-12 space-y-3.5 border-0.25" wire:submit="confirmPassword">
 
                 <!-- Info Text -->
                 <p class=" text-center">

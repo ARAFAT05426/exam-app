@@ -14,7 +14,7 @@
 
 @php
     $inputId = $id ?: ($name ?: 'tag-input-' . uniqid());
-    $borderClass = $error ? 'border-red-500' : 'border-[hsl(240_5.9%_90%)]';
+    $borderClass = $error ? 'border-red-500' : 'border-border';
 @endphp
 
 <div class="w-full flex flex-col gap-1.5 {{ $class }}">
@@ -107,7 +107,7 @@
         {{-- Edit Panel --}}
         <div x-show="editing" class="mt-2.5 p-2.5 border-0.25 rounded-xs">
             <input type="text" x-model="editValue"
-                class="w-full px-2.5 py-1.5 text-sm bg-transparent border-0.25 border-[hsl(240_5.9%_90%)] rounded-xs outline-none focus:ring-0"
+                class="w-full px-2.5 py-1.5 text-sm bg-transparent border-0.25 border-border rounded-xs outline-none focus:ring-0"
                 @keydown.enter.prevent="update()">
 
             <div class="flex gap-2 mt-2">

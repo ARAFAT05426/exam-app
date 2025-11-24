@@ -66,40 +66,36 @@ class SiteSetting extends Model
         // Brand Colors
         'primary',
         'primary_dark',
-        'primary_hover', // Added
-        'primary_hover_dark', // Added
+        'primary_hover',
         'secondary',
         'secondary_dark',
-        'secondary_hover', // Added
-        'secondary_hover_dark', // Added
+        'secondary_hover',
         'accent',
         'accent_dark',
+        'accent_hover',
+        'neutral',
+        'neutral_dark',
+        'neutral_hover',
+        'card',
+        'card_dark',
+        'card_hover',
 
         // Background Colors
-        'bg_primary',
-        'bg_secondary',
-        'bg_primary_dark',
-        'bg_secondary_dark',
-        'bg_overlay',
-        'bg_card',
-        'bg_card_dark',
-        'bg_hover',
-        'bg_hover_dark',
+        'background',
+        'surface',
+        'surface_alt',
+        'overlay',
 
         // Text Colors
         'text_primary',
-        'text_primary_hover', // Added
-        'text_primary_hover_dark', // Added
-        'text_secondary',
         'text_primary_dark',
+        'text_secondary',
         'text_secondary_dark',
-        'text_disabled',
 
         // Border Colors
-        'border_primary',
-        'border_secondary',
-        'border_primary_dark',
-        'border_secondary_dark',
+        'border',
+        'border_dark',
+        'border_hover',
 
         // Security & Performance
         'max_upload_size',

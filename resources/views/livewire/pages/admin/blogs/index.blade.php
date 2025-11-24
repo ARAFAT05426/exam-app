@@ -51,7 +51,7 @@ new class extends Component {
         @endif
     @endforeach
 
-    <div class="bg-bg-primary p-5 overflow-x-auto">
+    <div class="bg-background p-5 overflow-x-auto">
         <div class="flex items-center justify-start md:justify-end mb-5">
             <a href="{{ route('admin.blogs.create') }}" class="btn-primary px-5 py-2 text-sm">
                 Add New Blog

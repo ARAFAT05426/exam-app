@@ -11,7 +11,7 @@
             x-transition:leave-end="opacity-0 translate-y-10 scale-75" class="fixed bottom-24 right-6 w-full max-w-xs"
             role="dialog" aria-modal="true" aria-labelledby="whatsapp-chat-title"
             aria-describedby="whatsapp-chat-description">
-            <div class="bg-bg-primary rounded-sm border-0.25 border-green-400 overflow-hidden">
+            <div class="bg-background rounded-sm border-0.25 border-green-400 overflow-hidden">
                 <!-- Header -->
                 <header class="bg-gradient-to-r from-green-500 to-green-600 px-5 py-2.5">
                     <div class="flex items-center justify-between text-white">
@@ -45,7 +45,7 @@
                         </label>
                         <div>
                             <textarea id="whatsapp-message" x-model="message" x-ref="messageInput" @keydown.enter.prevent="send()"
-                                class="w-full px-5 py-3.5 text-sm bg-transparent border-0.25 border-[hsl(240_5.9%_90%)] rounded-sm outline-none resize-y focus:ring-0 focus:border-green-500"
+                                class="w-full px-5 py-3.5 text-sm bg-transparent border-0.25 border-border rounded-sm outline-none resize-y focus:ring-0 focus:border-green-500"
                                 placeholder="Hi! I'd like to chat..." rows="5" maxlength="1000" aria-describedby="char-count"></textarea>
                             <span id="char-count" class="block -mt-0.5 text-xxs italic opacity-75"
                                 x-text="`${message.length}/1000`"></span>

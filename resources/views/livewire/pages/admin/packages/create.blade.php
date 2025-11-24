@@ -10,7 +10,10 @@ new class extends Component {
     public string $name = '';
     public string $slug = '';
     public ?string $description = null;
+    public ?string $instructions = null;
     public array $features = [];
+    public ?float $passing_score = null;
+    public ?int $duration = null;
     public float $price = 0.0;
     public string $billing_interval = 'one_time';
     public int $order = 0;
@@ -23,7 +26,10 @@ new class extends Component {
             'name' => ['required', 'string', 'max:255', 'unique:packages,name'],
             'slug' => ['required', 'string', 'max:255', 'unique:packages,slug'],
             'description' => ['nullable', 'string'],
+            'instructions' => ['nullable', 'string'],
             'features' => ['required', 'array'],
+            'passing_score' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'duration' => ['nullable', 'integer', 'min:1'],
             'price' => ['required', 'numeric', 'min:0'],
             'billing_interval' => ['required', Rule::in(['one_time', 'monthly', 'yearly'])],
             'order' => ['required', 'integer', 'min:0'],
@@ -76,7 +82,7 @@ new class extends Component {
 
     <form wire:submit.prevent="store">
         {{-- Basic Package Information --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Package Information</h3>
             </x-slot>
@@ -100,9 +106,19 @@ new class extends Component {
                 </div>
 
                 <div class="col-span-1 md:col-span-2">
+                    <x-fields.rich-field name="instructions" label="Instructions" model="instructions"
+                        :error="$errors->first('instructions')" />
+                </div>
+
+                <div class="col-span-1 md:col-span-2">
                     <x-fields.tag-field name="features" label="Features" model="features"
                         placeholder="Add a feature and press Enter" :required="true" :error="$errors->first('features')" />
                 </div>
+
+                <x-fields.numeric-field name="passing_score" label="Passing Score (%)" model="passing_score"
+                    type="number" step="0.01" placeholder="e.g., 70.00" :error="$errors->first('passing_score')" />
+                <x-fields.numeric-field name="duration" label="Duration (minutes)" model="duration" type="number"
+                    placeholder="Leave blank for no time limit" :error="$errors->first('duration')" />
 
                 <x-fields.numeric-field name="price" label="Price" model="price" type="number" step="any"
                     :required="true" :error="$errors->first('price')" />

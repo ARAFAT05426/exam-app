@@ -19,7 +19,7 @@
     $storage_url = \Illuminate\Support\Facades\Storage::url('');
 @endphp
 
-<div class="flex flex-col gap-1.5 w-full {{ $class }}" wire:ignore>
+<div class="flex flex-col gap-1.5 w-full {{ $class }}" x-data="summernoteField('{{ $textareaId }}', @entangle($model).live)" x-init="init()" wire:ignore>
     @if ($label)
         <label for="{{ $textareaId }}" class="font-medium tracking-wide text-base lg:text-lg">
             {{ $label }}
@@ -29,8 +29,8 @@
         </label>
     @endif
 
-    <textarea id="{{ $textareaId }}-textarea" style="display:none;" wire:model="{{ $model }}"
-        name="{{ $name }}">{{ old($name, $value) }}</textarea>
+    <textarea id="{{ $textareaId }}-textarea" style="display:none;" name="{{ $name }}"
+        placeholder="{{ $placeholder }}">{{ old($name, $value) }}</textarea>
 
     <div id="{{ $textareaId }}" class="border {{ $borderClass }}"></div>
 
@@ -47,221 +47,261 @@
     @push('scripts')
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.js"></script>
-        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
         <script>
+            // Global state management
             window.summernoteInstances = window.summernoteInstances || {};
+            window.summernoteMediaPickerInitialized = false;
 
-            function initSummernote(id, model) {
-                const el = document.getElementById(id);
-                const textarea = document.getElementById(id + '-textarea');
+            // Alpine.js component for individual Summernote fields
+            document.addEventListener('alpine:init', () => {
+                Alpine.data('summernoteField', (id, wireModel) => ({
+                    id: id,
+                    wireModel: wireModel,
+                    isInitialized: false,
+                    isUpdating: false,
 
-                if (!el || el.hasAttribute('data-initialized')) return;
+                    init() {
+                        this.$nextTick(() => {
+                            this.initializeSummernote();
+                        });
+                    },
 
-                $(el).summernote({
-                    placeholder: textarea.getAttribute('placeholder') || 'Enter your text...',
-                    height: 250,
-                    toolbar: [
-                        ['style', ['style']],
-                        ['font', ['fontname', 'fontsize', 'bold', 'underline', 'clear']],
-                        ['color', ['color']],
-                        ['para', ['paragraph', 'ul', 'ol']],
-                        ['table', ['table']],
-                        ['insert', ['link', 'mediapicker']],
-                        ['view', ['fullscreen', 'codeview', 'help']]
-                    ],
-                    fontNames: [
-                        'Arial', 'Verdana', 'Tahoma', 'Trebuchet MS',
-                        'Times New Roman', 'Georgia', 'Garamond',
-                        'Courier New', 'Lucida Console',
-                        'Roboto', 'Open Sans', 'Poppins', 'Montserrat', 'Lato', 'Nunito', 'Inter'
-                    ],
-                    fontNamesIgnoreCheck: ['Roboto', 'Open Sans', 'Poppins', 'Montserrat', 'Lato', 'Nunito', 'Inter'],
-                    buttons: {
-                        mediapicker: function(context) {
-                            const ui = $.summernote.ui;
+                    initializeSummernote() {
+                        const el = document.getElementById(this.id);
+                        const textarea = document.getElementById(this.id + '-textarea');
 
-                            // Create button
-                            const button = ui.button({
-                                contents: '<i class="note-icon-picture"></i>',
-                                tooltip: 'Select Image from Media Library',
-                                click: function() {
-                                    // Store the context for later use
-                                    window.summernoteContext = context;
+                        if (!el || !textarea || this.isInitialized) return;
 
-                                    // Open media picker modal
-                                    const mediaPickerModal = document.getElementById(
-                                        'summernote-media-picker-modal');
-                                    if (mediaPickerModal) {
-                                        mediaPickerModal.style.display = 'flex';
-                                    } else {
-                                        // Create modal if it doesn't exist
-                                        createMediaPickerModal();
+                        const self = this;
+
+                        $(el).summernote({
+                            placeholder: textarea.getAttribute('placeholder') ||
+                                'Enter your text...',
+                            height: 250,
+                            toolbar: [
+                                ['style', ['style']],
+                                ['font', ['fontname', 'fontsize', 'bold', 'underline',
+                                    'clear'
+                                ]],
+                                ['color', ['color']],
+                                ['para', ['paragraph', 'ul', 'ol']],
+                                ['table', ['table']],
+                                ['insert', ['link', 'mediapicker']],
+                                ['view', ['fullscreen', 'codeview', 'help']]
+                            ],
+                            fontNames: [
+                                'Arial', 'Verdana', 'Tahoma', 'Trebuchet MS',
+                                'Times New Roman', 'Georgia', 'Garamond',
+                                'Courier New', 'Lucida Console',
+                                'Roboto', 'Open Sans', 'Poppins', 'Montserrat', 'Lato',
+                                'Nunito', 'Inter'
+                            ],
+                            fontNamesIgnoreCheck: ['Roboto', 'Open Sans', 'Poppins', 'Montserrat',
+                                'Lato', 'Nunito', 'Inter'
+                            ],
+                            buttons: {
+                                mediapicker: function(context) {
+                                    const ui = $.summernote.ui;
+                                    return ui.button({
+                                        contents: '<i class="note-icon-picture"></i>',
+                                        tooltip: 'Select Image from Media Library',
+                                        click: function() {
+                                            self.openMediaPicker(context);
+                                        }
+                                    }).render();
+                                }
+                            },
+                            callbacks: {
+                                onInit: function() {
+                                    // Set initial content from Livewire
+                                    const initialContent = self.wireModel || textarea.value ||
+                                        '';
+                                    $(el).summernote('code', initialContent);
+                                },
+                                onChange: function(contents) {
+                                    if (!self.isUpdating) {
+                                        self.isUpdating = true;
+                                        self.wireModel = contents;
+                                        self.$nextTick(() => {
+                                            self.isUpdating = false;
+                                        });
                                     }
                                 }
-                            });
+                            }
+                        });
 
-                            return button.render();
+                        this.isInitialized = true;
+
+                        // Watch for Livewire updates
+                        this.$watch('wireModel', (value) => {
+                            if (!this.isUpdating) {
+                                const currentContent = $(el).summernote('code');
+                                if (currentContent !== value) {
+                                    this.isUpdating = true;
+                                    $(el).summernote('code', value || '');
+                                    this.$nextTick(() => {
+                                        this.isUpdating = false;
+                                    });
+                                }
+                            }
+                        });
+
+                        // Store instance reference
+                        window.summernoteInstances[this.id] = {
+                            element: el,
+                            textarea: textarea,
+                            component: this
+                        };
+                    },
+
+                    openMediaPicker(context) {
+                        // Initialize media picker modal if needed
+                        if (!window.summernoteMediaPickerInitialized) {
+                            this.createMediaPickerModal();
+                        }
+
+                        // Store context for image insertion
+                        window.summernoteContext = context;
+
+                        // Open modal
+                        const modal = document.getElementById('summernote-media-picker-modal');
+                        if (modal) {
+                            modal.style.display = 'flex';
+                            // Trigger Alpine to refresh images
+                            const alpineComponent = Alpine.$data(modal);
+                            if (alpineComponent && alpineComponent.open) {
+                                alpineComponent.open();
+                            }
                         }
                     },
-                    callbacks: {
-                        onInit: function() {
-                            $(el).summernote('code', textarea.value || '');
-                        },
-                        onChange: function(contents) {
-                            textarea.value = contents;
-                            textarea.dispatchEvent(new Event('input', {
-                                bubbles: true
-                            }));
-                        }
-                    }
-                });
 
-                el.setAttribute('data-initialized', 'true');
-                window.summernoteInstances[id] = {
-                    element: el,
-                    textarea: textarea,
-                    model: model
-                };
-            }
+                    createMediaPickerModal() {
+                        if (window.summernoteMediaPickerInitialized) return;
 
-            function createMediaPickerModal() {
-                const modal = document.createElement('div');
-                modal.id = 'summernote-media-picker-modal';
-                modal.setAttribute('x-data',
-                    `summernotePicker('{{ route('image.all') }}', '{{ $upload_url }}', '{{ $storage_url }}')`);
-                modal.className = 'fixed inset-0 z-50 flex-center';
-                modal.style.display = 'none';
+                        const modal = document.createElement('div');
+                        modal.id = 'summernote-media-picker-modal';
+                        modal.setAttribute('x-data',
+                            `summernotePicker('{{ route('image.all') }}', '{{ $upload_url }}', '{{ $storage_url }}')`
+                        );
+                        modal.className = 'fixed inset-0 z-50 flex items-center justify-center';
+                        modal.style.display = 'none';
 
-                modal.innerHTML = `
-                    <div class="absolute inset-0 bg-black/25 backdrop-blur-md" aria-hidden="true" @click="close()"></div>
+                        modal.innerHTML = `
+                            <div class="absolute inset-0 bg-black/25 backdrop-blur-md"
+                                 @click="close()"></div>
 
-                    <dialog open aria-labelledby="media-picker-title"
-                        class="relative size-[90%] md:w-3/4 lg:w-1/2 md:h-3/4 flex flex-col bg-bg-primary rounded-sm shadow"
-                        x-transition.scale.duration.300ms>
+                            <dialog open
+                                class="relative w-[90%] md:w-3/4 lg:w-1/2 h-[90%] md:h-3/4 flex flex-col bg-white rounded-lg shadow-xl"
+                                x-transition.scale.duration.300ms>
 
-                        <header class="sticky top-0 flex-between px-5 md:px-8 py-3.5 md:py-5 border-b-0.25 rounded-sm z-1">
-                            <h2 id="media-picker-title" class="h7">Media Picker</h2>
-                            <button @click="close()" aria-label="Close media picker"
-                                class="w-8 h-8 flex-center border-0.25 rounded-full">✕</button>
-                        </header>
+                                <header class="sticky top-0 flex items-center justify-between px-5 md:px-8 py-3.5 md:py-5 border-b">
+                                    <h2 class="text-xl font-semibold">Media Picker</h2>
+                                    <button @click="close()"
+                                            class="w-8 h-8 flex items-center justify-center border rounded-full hover:bg-gray-100">
+                                        ✕
+                                    </button>
+                                </header>
 
-                        <div class="border-b-0.25">
-                            <div class="flex gap-3.5">
-                                <button type="button" @click="tab = 'library'"
-                                    :class="tab === 'library' ? 'bg-primary text-white' : ''"
-                                    class="w-full py-2.5 md:py-3.5 uppercase font-medium text-sm transition-all duration-300">
-                                    Media Library
-                                </button>
-                                <button type="button" @click="tab = 'upload'"
-                                    :class="tab === 'upload' ? 'bg-primary text-white' : ''"
-                                    class="w-full py-2.5 md:py-3.5 uppercase font-medium text-sm transition-all duration-300">
-                                    Upload New
-                                </button>
-                            </div>
-                        </div>
+                                <div class="border-b">
+                                    <div class="flex gap-0">
+                                        <button type="button"
+                                                @click="tab = 'library'"
+                                                :class="tab === 'library' ? 'bg-blue-600 text-white' : 'bg-gray-100'"
+                                                class="w-full py-2.5 md:py-3.5 uppercase font-medium text-sm transition-all duration-300">
+                                            Media Library
+                                        </button>
+                                        <button type="button"
+                                                @click="tab = 'upload'"
+                                                :class="tab === 'upload' ? 'bg-blue-600 text-white' : 'bg-gray-100'"
+                                                class="w-full py-2.5 md:py-3.5 uppercase font-medium text-sm transition-all duration-300">
+                                            Upload New
+                                        </button>
+                                    </div>
+                                </div>
 
-                        <div class="flex-1 overflow-y-auto relative">
+                                <div class="flex-1 overflow-y-auto relative">
+                                    <!-- Loading -->
+                                    <div x-show="loading"
+                                         class="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
+                                        <svg class="animate-spin h-8 w-8 text-blue-600"
+                                             xmlns="http://www.w3.org/2000/svg"
+                                             fill="none"
+                                             viewBox="0 0 24 24">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10"
+                                                    stroke="currentColor" stroke-width="4"></circle>
+                                            <path class="opacity-75" fill="currentColor"
+                                                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                        </svg>
+                                    </div>
 
-                            <!-- Loader Overlay -->
-                            <div x-show="loading" class="absolute inset-0 flex-center z-5">
-                                <svg class="animate-spin h-8 w-8 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
-                            </div>
-
-                            <!-- Library Tab -->
-                            <div x-show="tab === 'library' && !loading" class="px-5 md:px-8 py-3.5 md:py-5 relative z-0">
-                                <div x-show="images.length > 0">
-                                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
-                                        <template x-for="image in images" :key="image.path">
-                                            <div @click="selectImage(image.path)"
-                                                class="group relative cursor-pointer border-0.25 rounded-sm overflow-hidden transition duration-300"
-                                                :class="selected === image.path ? 'border-2.5 border-primary' : ''">
-                                                <img :src="storage_url + image.path" alt="Image"
-                                                    class="w-full h-36 object-cover">
-                                                <div x-show="selected === image.path"
-                                                    class="absolute inset-0 flex-center bg-primary/25">
-                                                    <svg class="size-5 md:size-8 text-primary" fill="currentColor"
-                                                        viewBox="0 0 20 20">
-                                                        <path fill-rule="evenodd"
-                                                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                                            clip-rule="evenodd" />
-                                                    </svg>
-                                                </div>
+                                    <!-- Library Tab -->
+                                    <div x-show="tab === 'library' && !loading"
+                                         class="px-5 md:px-8 py-3.5 md:py-5">
+                                        <div x-show="images.length > 0">
+                                            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+                                                <template x-for="image in images" :key="image.path">
+                                                    <div @click="selectImage(image.path)"
+                                                         class="relative cursor-pointer border rounded overflow-hidden transition duration-300 hover:shadow-lg"
+                                                         :class="selected === image.path ? 'ring-2 ring-blue-600' : ''">
+                                                        <img :src="storage_url + image.path"
+                                                             alt="Image"
+                                                             class="w-full h-36 object-cover">
+                                                        <div x-show="selected === image.path"
+                                                             class="absolute inset-0 flex items-center justify-center bg-blue-600/25">
+                                                            <svg class="w-8 h-8 text-blue-600"
+                                                                 fill="currentColor"
+                                                                 viewBox="0 0 20 20">
+                                                                <path fill-rule="evenodd"
+                                                                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                                                                      clip-rule="evenodd" />
+                                                            </svg>
+                                                        </div>
+                                                    </div>
+                                                </template>
                                             </div>
-                                        </template>
+                                        </div>
+                                        <div x-show="images.length === 0"
+                                             class="text-center py-12">
+                                            <h3 class="text-lg font-medium">No images</h3>
+                                            <p class="mt-1.5 text-gray-600">Get started by uploading a new image.</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Upload Tab -->
+                                    <div x-show="tab === 'upload' && !loading"
+                                         class="px-5 md:px-8 py-3.5 md:py-5">
+                                        <div class="p-8 md:p-12 text-center border-2 border-dashed rounded-lg">
+                                            <label for="summernote-file-upload" class="cursor-pointer">
+                                                <span class="block text-sm font-medium text-blue-600 hover:text-blue-800">
+                                                    Choose a file
+                                                </span>
+                                                <input id="summernote-file-upload"
+                                                       type="file"
+                                                       @change="uploadFile($event)"
+                                                       accept="image/*"
+                                                       class="sr-only">
+                                            </label>
+                                            <p class="mt-1.5 text-sm text-gray-600">PNG, JPG, GIF up to 3MB</p>
+
+                                            <div x-show="error" class="mt-2.5">
+                                                <p class="text-xs text-red-600" x-text="error"></p>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                                <div x-show="images.length === 0" class="text-center py-12">
-                                    <h3 class="mt-2.5 h7 font-medium">No images</h3>
-                                    <p class="mt-1.5">Get started by uploading a new image.</p>
-                                </div>
-                            </div>
+                            </dialog>
+                        `;
 
-                            <!-- Upload Tab -->
-                            <div x-show="tab === 'upload' && !loading" class="px-5 md:px-8 py-3.5 md:py-5 relative z-0">
-                                <div class="p-8 md:p-12 h-48 text-center border-2.5 border-dashed rounded-xs">
-                                    <label for="summernote-file-upload" class="cursor-pointer">
-                                        <span class="mt-1.5 block text-sm font-medium text-primary hover:text-primary/80">
-                                            Choose a file
-                                        </span>
-                                        <input id="summernote-file-upload" type="file" @change="uploadFile($event)"
-                                            accept="image/*" class="sr-only">
-                                    </label>
-                                    <p class="mt-1.5">PNG, JPG, GIF up to 3072KB</p>
-
-                                    <div x-show="error" class="mt-2.5">
-                                        <p class="text-xs text-red-600" x-text="error"></p>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-                    </dialog>
-                `;
-
-                document.body.appendChild(modal);
-
-                // Initialize Alpine.js on the new element
-                if (window.Alpine) {
-                    window.Alpine.initTree(modal);
-                }
-            }
-
-            function initAllSummernotes() {
-                document.querySelectorAll('[id^="summernote-"]:not([data-initialized])').forEach(function(el) {
-                    const textarea = document.getElementById(el.id + '-textarea');
-                    if (textarea) {
-                        const model = textarea.getAttribute('wire:model');
-                        initSummernote(el.id, model);
+                        document.body.appendChild(modal);
+                        window.summernoteMediaPickerInitialized = true;
                     }
-                });
-            }
+                }));
+            });
 
-            // Livewire sync
-            if (typeof Livewire !== 'undefined') {
-                Livewire.hook('message.processed', (message, component) => {
-                    Object.keys(window.summernoteInstances).forEach(id => {
-                        const instance = window.summernoteInstances[id];
-                        const serverValue = component.serverMemo.data[instance.model];
-                        if (serverValue !== undefined && $(instance.element).summernote('code') !==
-                            serverValue) {
-                            $(instance.element).summernote('code', serverValue);
-                        }
-                    });
-                });
-            }
-
-            document.addEventListener('DOMContentLoaded', initAllSummernotes);
-            document.addEventListener('livewire:load', initAllSummernotes);
-        </script>
-
-        <script>
+            // Media picker Alpine component
             function summernotePicker(all_images, upload_url, storage_url) {
                 return {
-                    modal: true,
                     tab: 'library',
                     selected: null,
                     images: [],
@@ -270,32 +310,37 @@
                     storage_url: storage_url,
 
                     init() {
-                        this.loadImages(true);
+                        this.loadImages();
                     },
 
                     open() {
-                        this.modal = true;
-                        // force load every time modal opens
                         this.loadImages(true);
                     },
 
                     close() {
-                        this.modal = false;
                         const modal = document.getElementById('summernote-media-picker-modal');
                         if (modal) {
                             modal.style.display = 'none';
                         }
+                        this.selected = null;
+                        this.error = null;
                     },
 
                     async loadImages(force = false) {
-                        if (!force && this.images.length) return; // skip if already loaded
+                        if (!force && this.images.length) return;
+
                         this.loading = true;
+                        this.error = null;
+
                         try {
                             const response = await fetch(all_images);
                             const data = await response.json();
-                            if (data.success) this.images = data.images;
+                            if (data.success) {
+                                this.images = data.images;
+                            }
                         } catch (err) {
                             console.error('Failed to load images:', err);
+                            this.error = 'Failed to load images';
                         } finally {
                             this.loading = false;
                         }
@@ -304,6 +349,12 @@
                     async uploadFile(event) {
                         const file = event.target.files[0];
                         if (!file) return;
+
+                        // Validate file size (3MB)
+                        if (file.size > 3 * 1024 * 1024) {
+                            this.error = 'File size must be less than 3MB';
+                            return;
+                        }
 
                         this.loading = true;
                         this.error = null;
@@ -319,15 +370,17 @@
                                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                                 }
                             });
+
                             const data = await response.json();
+
                             if (data.success) {
-                                this.selected = data.path;
-                                // Insert the uploaded image into the editor
+                                // Insert the uploaded image
                                 if (window.summernoteContext) {
-                                    window.summernoteContext.invoke('editor.insertImage', this.storage_url + data.path);
-                                    this.close();
+                                    window.summernoteContext.invoke('editor.insertImage',
+                                        this.storage_url + data.path);
                                 }
-                                await this.loadImages(true); // refresh library after upload
+                                await this.loadImages(true);
+                                this.close();
                             } else {
                                 this.error = data.message || 'Upload failed';
                             }
@@ -341,9 +394,9 @@
 
                     selectImage(path) {
                         this.selected = path;
-                        // Insert the selected image into the editor
                         if (window.summernoteContext) {
-                            window.summernoteContext.invoke('editor.insertImage', this.storage_url + path);
+                            window.summernoteContext.invoke('editor.insertImage',
+                                this.storage_url + path);
                             this.close();
                         }
                     }
@@ -471,7 +524,6 @@
         max-width: 100%;
         height: auto;
         margin: 1rem 0;
-        border-radius: 0.375rem;
     }
 
     .note-editor .note-editable blockquote {

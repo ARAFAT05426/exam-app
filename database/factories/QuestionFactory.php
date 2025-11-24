@@ -68,7 +68,7 @@ class QuestionFactory extends Factory
             'difficulty' => $this->faker->randomElement(['easy', 'medium', 'hard']),
             'hint' => $this->faker->optional(0.5)->sentence(3),
             'explanation' => $this->faker->paragraph(2),
-            'status' => $this->faker->randomElement(['active', 'draft', 'archived']),
+            'status' => 'active',
         ];
     }
 }

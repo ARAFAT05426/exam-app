@@ -27,7 +27,7 @@ class CategoryFactory extends Factory
             'slug'        => Str::slug($name),
             'description' => $this->faker->sentence(10), // optional description
             'order'       => $this->faker->numberBetween(1, 100),
-            'status'      => $this->faker->randomElement(['active', 'draft']),
+            'status'      => 'active',
         ];
     }
 }

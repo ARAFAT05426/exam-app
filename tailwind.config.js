@@ -49,39 +49,43 @@ export default {
                 xxs: ['0.625rem', { lineHeight: '0.75rem' }],
             },
             colors: {
-                'primary': 'rgb(var(--primary) / <alpha-value>)',
-                'primary-dark': 'rgb(var(--primary-dark) / <alpha-value>)',
-                'primary-hover': 'rgb(var(--primary-hover) / <alpha-value>)',
-                'primary-hover-dark': 'rgb(var(--primary-hover-dark) / <alpha-value>)',
-                'secondary': 'rgb(var(--secondary) / <alpha-value>)',
-                'secondary-dark': 'rgb(var(--secondary-dark) / <alpha-value>)',
-                'secondary-hover': 'rgb(var(--secondary-hover) / <alpha-value>)',
-                'secondary-hover-dark': 'rgb(var(--secondary-hover-dark) / <alpha-value>)',
-                'accent': 'rgb(var(--accent) / <alpha-value>)',
-                'accent-dark': 'rgb(var(--accent-dark) / <alpha-value>)',
+                // Core Brand Colors
+                primary: 'rgb(var(--primary) / <alpha-value>)',
+                primary_dark: 'rgb(var(--primary_dark) / <alpha-value>)',
+                primary_hover: 'rgb(var(--primary_hover) / <alpha-value>)',
 
-                'bg-primary': 'rgb(var(--bg-primary) / <alpha-value>)',
-                'bg-secondary': 'rgb(var(--bg-secondary) / <alpha-value>)',
-                'bg-primary-dark': 'rgb(var(--bg-primary-dark) / <alpha-value>)',
-                'bg-secondary-dark': 'rgb(var(--bg-secondary-dark) / <alpha-value>)',
-                'bg-overlay': 'rgb(var(--bg-overlay) / <alpha-value>)',
-                'bg-card': 'rgb(var(--bg-card) / <alpha-value>)',
-                'bg-card-dark': 'rgb(var(--bg-card-dark) / <alpha-value>)',
-                'bg-hover': 'rgb(var(--bg-hover) / <alpha-value>)',
-                'bg-hover-dark': 'rgb(var(--bg-hover-dark) / <alpha-value>)',
+                secondary: 'rgb(var(--secondary) / <alpha-value>)',
+                secondary_dark: 'rgb(var(--secondary_dark) / <alpha-value>)',
+                secondary_hover: 'rgb(var(--secondary_hover) / <alpha-value>)',
 
-                'text-primary': 'rgb(var(--text-primary) / <alpha-value>)',
-                'text-primary-hover': 'rgb(var(--text-primary-hover) / <alpha-value>)',
-                'text-primary-hover-dark': 'rgb(var(--text-primary-hover-dark) / <alpha-value>)',
-                'text-secondary': 'rgb(var(--text-secondary) / <alpha-value>)',
-                'text-primary-dark': 'rgb(var(--text-primary-dark) / <alpha-value>)',
-                'text-secondary-dark': 'rgb(var(--text-secondary-dark) / <alpha-value>)',
-                'text-disabled': 'rgb(var(--text-disabled) / <alpha-value>)',
+                accent: 'rgb(var(--accent) / <alpha-value>)',
+                accent_dark: 'rgb(var(--accent_dark) / <alpha-value>)',
+                accent_hover: 'rgb(var(--accent_hover) / <alpha-value>)',
 
-                'border-primary': 'rgb(var(--border-primary) / <alpha-value>)',
-                'border-secondary': 'rgb(var(--border-secondary) / <alpha-value>)',
-                'border-primary-dark': 'rgb(var(--border-primary-dark) / <alpha-value>)',
-                'border-secondary-dark': 'rgb(var(--border-secondary-dark) / <alpha-value>)',
+                neutral: 'rgb(var(--neutral) / <alpha-value>)',
+                neutral_dark: 'rgb(var(--neutral_dark) / <alpha-value>)',
+                neutral_hover: 'rgb(var(--neutral_hover) / <alpha-value>)',
+
+                card: 'rgb(var(--card) / <alpha-value>)',
+                card_dark: 'rgb(var(--card_dark) / <alpha-value>)',
+                card_hover: 'rgb(var(--card_hover) / <alpha-value>)',
+
+                // Backgrounds
+                background: 'rgb(var(--background) / <alpha-value>)',
+                surface: 'rgb(var(--surface) / <alpha-value>)',
+                surface_alt: 'rgb(var(--surface_alt) / <alpha-value>)',
+                overlay: 'rgb(var(--overlay) / <alpha-value>)',
+
+                // Text Colors
+                text_primary: 'rgb(var(--text_primary) / <alpha-value>)',
+                text_primary_dark: 'rgb(var(--text_primary_dark) / <alpha-value>)',
+                text_secondary: 'rgb(var(--text_secondary) / <alpha-value>)',
+                text_secondary_dark: 'rgb(var(--text_secondary_dark) / <alpha-value>)',
+
+                // Borders
+                border: 'rgb(var(--border) / <alpha-value>)',
+                border_dark: 'rgb(var(--border_dark) / <alpha-value>)',
+                border_hover: 'rgb(var(--border_hover) / <alpha-value>)',
             },
 
             borderWidth: {
@@ -96,6 +100,10 @@ export default {
             // Border Radius
             borderRadius: {
                 'xs': '1',
+            },
+
+            boxShadow: {
+                '3d': "5px 7.5px 0 0 rgb(var(--primary)/0.5)"
             },
 
             aspectRatio: {
@@ -115,6 +123,8 @@ export default {
                 '3.5': '3.5',
                 '4': '4',
                 '5': '5',
+                '8': '8',
+                '10': '10',
                 '9999': '9999',
             },
 

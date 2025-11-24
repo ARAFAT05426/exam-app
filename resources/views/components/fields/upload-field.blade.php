@@ -13,9 +13,7 @@
 @php
     $inputId = $id ?: ($name ?: 'file-' . uniqid());
     $bind = $model ? "wire:model.defer={$model}" : '';
-    $borderClass = $error
-        ? 'border-red-500 text-red-500 file:bg-red-500 file:hover:bg-red-600'
-        : 'border-[hsl(240_5.9%_90%)]';
+    $borderClass = $error ? 'border-red-500 text-red-500 file:bg-red-500 file:hover:bg-red-600' : 'border-border';
 @endphp
 
 <div x-data="{

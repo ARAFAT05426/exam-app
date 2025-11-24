@@ -28,7 +28,8 @@ new class extends Component {
     public string $type = 'calculation';
     public array $options = [];
     public array $answers = [];
-    public ?string $correct_calculation = null;
+    // Fixed: Changed from correct_calculation to calculation to match the database schema
+    public ?string $calculation = null;
 
     // Difficulty & Categorization
     public string $difficulty = 'medium';
@@ -60,7 +61,8 @@ new class extends Component {
         $this->type = $question->type;
         $this->options = $question->options ?? []; // Decode JSON to array for tag-input
         $this->answers = $question->answers ?? []; // Decode JSON to array for tag-input
-        $this->correct_calculation = $question->correct_calculation;
+        // Fixed: Changed from correct_calculation to calculation
+        $this->calculation = $question->calculation;
 
         $this->difficulty = $question->difficulty;
 
@@ -102,11 +104,12 @@ new class extends Component {
                 },
             ],
             'answers' => ['required', 'array', 'min:1'],
-            'correct_calculation' => ['nullable', 'string'],
+            // Fixed: Changed from correct_calculation to calculation
+            'calculation' => ['nullable', 'string'],
             'difficulty' => ['required', Rule::in(['easy', 'medium', 'hard'])],
             'hint' => ['nullable', 'string'],
             'explanation' => ['nullable', 'string'],
-            'status' => ['required', Rule::in(['active', 'draft', 'archived'])],
+            'status' => ['required', Rule::in(['active', 'draft'])],
         ];
     }
 
@@ -157,7 +160,7 @@ new class extends Component {
 
     <form wire:submit.prevent="update">
         {{-- Question Identity --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Question Identity</h3>
             </x-slot>
@@ -196,16 +199,12 @@ new class extends Component {
                         ['value' => 'hard', 'label' => 'Hard'],
                     ]" :error="$errors->first('difficulty')" />
                 <x-fields.select-field name="status" label="Status" model="status" :required="true"
-                    :options="[
-                        ['value' => 'active', 'label' => 'Active'],
-                        ['value' => 'draft', 'label' => 'Draft'],
-                        ['value' => 'archived', 'label' => 'Archived'],
-                    ]" :error="$errors->first('status')" />
+                    :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]" :error="$errors->first('status')" />
             </div>
         </x-common.widget>
 
         {{-- Question Content --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Question Content</h3>
             </x-slot>
@@ -220,7 +219,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Answer Configuration --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Answer Configuration</h3>
             </x-slot>
@@ -243,14 +242,14 @@ new class extends Component {
                         enter the correct answer(s).</p>
                 </div>
 
-                <x-fields.textarea-field name="correct_calculation" label="Correct Calculation Steps (Optional)"
-                    model="correct_calculation" rows="4" placeholder="Step 1: ...&#10;Step 2: ..."
-                    :error="$errors->first('correct_calculation')" />
+                <!-- Fixed: Changed from correct_calculation to calculation -->
+                <x-fields.textarea-field name="calculation" label="Correct Calculation Steps (Optional)"
+                    model="calculation" rows="4" placeholder="Step 1: ...&#10;Step 2: ..." :error="$errors->first('calculation')" />
             </div>
         </x-common.widget>
 
         {{-- Hints & Explanations --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Hints & Explanations</h3>
             </x-slot>

@@ -48,7 +48,7 @@ new class extends Component {
             @forelse($packages as $index => $package)
                 <div class="w-full">
                     <div
-                        class="relative h-full flex flex-col p-5 md:p-8 space-y-3.5 md:space-y-5 rounded-xl overflow-hidden
+                        class="relative h-full flex flex-col p-5 md:p-8 space-y-3.5 md:space-y-5 rounded-xl shadow-3d overflow-hidden
                         {{ $index === 1 ? 'border-2.5 border-primary shadow-xl' : 'border-0.25 shadow' }}">
 
                         @if ($index === 1)

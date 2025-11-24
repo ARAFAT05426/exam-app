@@ -22,7 +22,10 @@ class Package extends Model
         'name',
         'slug',
         'description',
+        'instructions',
         'features',
+        'passing_score',
+        'duration',
         'price',
         'billing_interval',
         'order',
@@ -36,6 +39,8 @@ class Package extends Model
      */
     protected $casts = [
         'price' => 'decimal:2',
+        'passing_score' => 'decimal:2',
+        'duration' => 'integer',
         'features' => 'array',
         'order' => 'integer',
         'category_id' => 'integer',
@@ -50,11 +55,35 @@ class Package extends Model
     }
 
     /**
+     * Relationship: Package has many questions.
+     */
+    public function questions()
+    {
+        return $this->hasMany(Question::class);
+    }
+
+    /**
      * Scope a query to only include active packages.
      */
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', 'active');
+    }
+
+    /**
+     * Scope a query to only include packages with a time limit.
+     */
+    public function scopeWithTimeLimit(Builder $query): Builder
+    {
+        return $query->whereNotNull('duration');
+    }
+
+    /**
+     * Scope a query to only include packages with a passing score requirement.
+     */
+    public function scopeWithPassingScore(Builder $query): Builder
+    {
+        return $query->whereNotNull('passing_score');
     }
 
     /**
@@ -66,16 +95,27 @@ class Package extends Model
     }
 
     /**
-     * Boot method to automatically generate slug from name.
+     * Accessor for formatted passing score.
      */
-    protected static function boot()
+    public function getFormattedPassingScoreAttribute(): string
     {
-        parent::boot();
+        return $this->passing_score ? number_format($this->passing_score, 2) . '%' : 'N/A';
+    }
 
-        static::creating(function ($package) {
-            if (empty($package->slug)) {
-                $package->slug = Str::slug($package->name);
-            }
-        });
+    /**
+     * Accessor for formatted duration.
+     */
+    public function getFormattedDurationAttribute(): string
+    {
+        return $this->duration ? $this->duration . ' minutes' : 'No time limit';
+    }
+
+    /**
+     * Mutator to automatically set the slug from the name.
+     */
+    public function setNameAttribute($value)
+    {
+        $this->attributes['name'] = $value;
+        $this->attributes['slug'] = Str::slug($value);
     }
 }

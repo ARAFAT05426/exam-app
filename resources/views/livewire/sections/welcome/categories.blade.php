@@ -21,8 +21,7 @@ new class extends Component {
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-3.5">
             @forelse ($categories as $category)
-                <div class="bg-bg-primary border-0.25 transition-all duration-300 overflow-hidden
-            hover:shadow-[5px_5px_0_0_rgb(var(--primary)/0.5)]
+                <div class="bg-background border-0.25 shadow-3d transition-all duration-300 overflow-hidden
             hover:-translate-y-1.5"
                     wire:key="category-{{ $category->id }}">
                     <div class="p-5 md:p-8 space-y-2.5 md:space-y-3.5">

@@ -19,7 +19,7 @@
 
     $inputId = $id ?: ($name ?: 'media-' . uniqid());
     $bind = $model ? "wire:model.defer={$model}" : '';
-    $borderClass = $error ? 'border-red-500' : 'border-[hsl(240_5.9%_90%)]';
+    $borderClass = $error ? 'border-red-500' : 'border-border';
     $storage_url = Storage::url('');
 @endphp
 
@@ -63,15 +63,18 @@
 
         <div class="absolute inset-0 bg-black/25 backdrop-blur-md" aria-hidden="true" @click="close()"></div>
 
-        <dialog open aria-labelledby="media-picker-title"
-            class="relative size-[90%] md:w-3/4 lg:w-1/2 md:h-3/4 flex flex-col bg-bg-primary rounded-sm shadow"
+        <div class="relative size-[90%] md:w-3/4 lg:w-1/2 md:h-3/4 flex flex-col bg-background rounded-sm shadow"
             x-transition.scale.duration.300ms>
 
             <header class="sticky top-0 flex-between px-5 md:px-8 py-3.5 md:py-5 border-b-0.25 rounded-sm z-1">
                 <h2 id="media-picker-title" class="h7">Media Picker</h2>
-                <button @click="close()" aria-label="Close media picker"
-                    class="w-8 h-8 flex-center border-0.25 rounded-full">✕</button>
+
+                <button type="button" @click.prevent="close()" aria-label="Close media picker"
+                    class="w-8 h-8 flex-center border-0.25 rounded-full">
+                    ✕
+                </button>
             </header>
+
 
             <div class="border-b-0.25">
                 <div class="flex gap-3.5">
@@ -101,8 +104,9 @@
                         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
                             <template x-for="image in images" :key="image.path">
                                 <div @click="selectImage(image.path)"
-                                    class="group relative cursor-pointer border-0.25 rounded-sm overflow-hidden transition duration-300"
-                                    :class="selected === image.path ? 'border-2.5 border-primary' : ''">
+                                    class="group relative cursor-pointer border-0.25 rounded-sm overflow-hidden transition-all duration-300"
+                                    :class="selected === image.path ? 'border-2.5 border-primary' :
+                                        'border-2.5 hover:border-primary'">
                                     <img :src="storage_url + image.path" alt="Image"
                                         class="w-full h-36 object-cover">
                                     <div x-show="selected === image.path"
@@ -143,83 +147,84 @@
                 </div>
 
             </div>
-        </dialog>
+            </dialog>
+        </div>
     </div>
-</div>
 
-<script>
-    function picker(all_images, upload_url, storage_url, selected) {
-        return {
-            modal: false,
-            tab: 'library',
-            selected: selected,
-            images: [],
-            loading: false,
-            error: null,
-            storage_url: storage_url,
+    <script>
+        function picker(all_images, upload_url, storage_url, selected) {
+            return {
+                modal: false,
+                tab: 'library',
+                selected: selected,
+                images: [],
+                loading: false,
+                error: null,
+                storage_url: storage_url,
 
-            open() {
-                this.modal = true;
-                // force load every time modal opens
-                this.loadImages(true);
-            },
+                open() {
+                    this.modal = true;
+                    // force load every time modal opens
+                    this.loadImages(true);
+                },
 
-            close() {
-                this.modal = false;
-            },
+                close() {
+                    this.modal = false;
+                },
 
-            async loadImages(force = false) {
-                if (!force && this.images.length) return; // skip if already loaded
-                this.loading = true;
-                try {
-                    const response = await fetch(all_images);
-                    const data = await response.json();
-                    if (data.success) this.images = data.images;
-                } catch (err) {
-                    console.error('Failed to load images:', err);
-                } finally {
-                    this.loading = false;
-                }
-            },
-
-            async uploadFile(event) {
-                const file = event.target.files[0];
-                if (!file) return;
-
-                this.loading = true;
-                this.error = null;
-
-                const formData = new FormData();
-                formData.append('image', file);
-
-                try {
-                    const response = await fetch(upload_url, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
-                        }
-                    });
-                    const data = await response.json();
-                    if (data.success) {
-                        this.selected = data.path;
-                        await this.loadImages(true); // refresh library after upload
-                        this.close();
-                    } else {
-                        this.error = data.message || 'Upload failed';
+                async loadImages(force = false) {
+                    if (!force && this.images.length) return; // skip if already loaded
+                    this.loading = true;
+                    try {
+                        const response = await fetch(all_images);
+                        const data = await response.json();
+                        if (data.success) this.images = data.images;
+                    } catch (err) {
+                        console.error('Failed to load images:', err);
+                    } finally {
+                        this.loading = false;
                     }
-                } catch (err) {
-                    this.error = 'Upload failed: ' + err.message;
-                } finally {
-                    this.loading = false;
-                    event.target.value = '';
-                }
-            },
+                },
 
-            selectImage(path) {
-                this.selected = path;
-                this.close();
+                async uploadFile(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+
+                    this.loading = true;
+                    this.error = null;
+
+                    const formData = new FormData();
+                    formData.append('image', file);
+
+                    try {
+                        const response = await fetch(upload_url, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
+                            }
+                        });
+                        const data = await response.json();
+                        if (data.success) {
+                            this.selected = data.path;
+                            await this.loadImages(true); // refresh library after upload
+                            this.close();
+                        } else {
+                            this.error = data.message || 'Upload failed';
+                        }
+                    } catch (err) {
+                        this.error = 'Upload failed: ' + err.message;
+                    } finally {
+                        this.loading = false;
+                        event.target.value = '';
+                    }
+                },
+
+                selectImage(path) {
+                    this.selected = path;
+                    this.close();
+                }
             }
         }
-    }
-</script>
+    </script>
+</div>

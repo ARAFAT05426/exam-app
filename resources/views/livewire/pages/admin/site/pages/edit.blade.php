@@ -143,7 +143,7 @@ new class extends Component {
 
     <form wire:submit.prevent="update">
         <!-- Basic Page Information -->
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Basic Information</h3>
             </x-slot>
@@ -165,7 +165,7 @@ new class extends Component {
         </x-common.widget>
 
         <!-- SEO Core Settings -->
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">SEO Settings</h3>
             </x-slot>
@@ -192,7 +192,7 @@ new class extends Component {
         </x-common.widget>
 
         <!-- Open Graph Meta -->
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Open Graph Meta</h3>
             </x-slot>
@@ -222,7 +222,7 @@ new class extends Component {
         </x-common.widget>
 
         <!-- Twitter Meta -->
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Twitter Meta</h3>
             </x-slot>
@@ -253,7 +253,7 @@ new class extends Component {
         </x-common.widget>
 
         <!-- Scripts / Tracking -->
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Custom Scripts</h3>
             </x-slot>

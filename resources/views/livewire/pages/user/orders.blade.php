@@ -29,7 +29,7 @@ new class extends Component {
 ?>
 
 
-<section class="bg-bg-primary p-5 rounded-xs border-0.25 shadow-sm">
+<section class="bg-background p-5 rounded-xs border-0.25 shadow-sm">
     <h2 class="mb-3.5 h6">Recent Orders</h2>
 
     @if (count($recentOrders) > 0)

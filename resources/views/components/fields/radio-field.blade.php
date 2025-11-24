@@ -17,7 +17,7 @@
 @php
     $inputId = $id ?: ($name ?: 'input-' . uniqid());
     $bind = $model ? "wire:model.defer={$model}" : '';
-    $borderClass = $error ? 'border-red-500 text-red-500' : 'border-[hsl(240_5.9%_90%)]';
+    $borderClass = $error ? 'border-red-500 text-red-500' : 'border-border';
 @endphp
 
 <div class="flex flex-col gap-1.5 w-full {{ $class }}">

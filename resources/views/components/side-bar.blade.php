@@ -1,7 +1,7 @@
 @php use Illuminate\Support\Str; @endphp
 
 <aside
-    class="w-full lg:w-1/4 xl:w-[17.5%] bg-bg-primary h-screen border-r-0.25 flex flex-col fixed lg:static top-0 left-0 z-20 transform transition-transform duration-300"
+    class="w-full lg:w-1/4 xl:w-[17.5%] bg-background h-screen border-r-0.25 flex flex-col fixed lg:static top-0 left-0 z-20 transform transition-transform duration-300"
     :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'" x-cloak>
     <!-- Logo Header -->
     <div class="px-8 py-1.5 flex-between border-b-0.25">

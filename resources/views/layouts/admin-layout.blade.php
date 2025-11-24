@@ -24,56 +24,58 @@
 
     <style>
         :root {
-            /* Brand Colors */
+            /* Core Brand Colors */
             --primary: {{ $site_setting->primary }};
-            --primary-dark: {{ $site_setting->primary_dark }};
-            --primary-hover: {{ $site_setting->primary_hover }};
-            --primary-hover-dark: {{ $site_setting->primary_hover_dark }};
+            --primary_dark: {{ $site_setting->primary_dark }};
+            --primary_hover: {{ $site_setting->primary_hover }};
+
             --secondary: {{ $site_setting->secondary }};
-            --secondary-dark: {{ $site_setting->secondary_dark }};
-            --secondary-hover: {{ $site_setting->secondary_hover }};
-            --secondary-hover-dark: {{ $site_setting->secondary_hover_dark }};
+            --secondary_dark: {{ $site_setting->secondary_dark }};
+            --secondary_hover: {{ $site_setting->secondary_hover }};
+
             --accent: {{ $site_setting->accent }};
-            --accent-dark: {{ $site_setting->accent_dark }};
+            --accent_dark: {{ $site_setting->accent_dark }};
+            --accent_hover: {{ $site_setting->accent_hover }};
+
+            --neutral: {{ $site_setting->neutral }};
+            --neutral_dark: {{ $site_setting->neutral_dark }};
+            --neutral_hover: {{ $site_setting->neutral_hover }};
 
             /* Background Colors */
-            --bg-primary: {{ $site_setting->bg_primary }};
-            --bg-secondary: {{ $site_setting->bg_secondary }};
-            --bg-primary-dark: {{ $site_setting->bg_primary_dark }};
-            --bg-secondary-dark: {{ $site_setting->bg_secondary_dark }};
-            --bg-overlay: {{ $site_setting->bg_overlay }};
-            --bg-card: {{ $site_setting->bg_card }};
-            --bg-card-dark: {{ $site_setting->bg_card_dark }};
-            --bg-hover: {{ $site_setting->bg_hover }};
-            --bg-hover-dark: {{ $site_setting->bg_hover_dark }};
+            --background: {{ $site_setting->background }};
+            --surface: {{ $site_setting->surface }};
+            --surface_alt: {{ $site_setting->surface_alt }};
+            --overlay: {{ $site_setting->overlay }};
+
+            --card: {{ $site_setting->card }};
+            --card_dark: {{ $site_setting->card_dark }};
+            --card_hover: {{ $site_setting->card_hover }};
 
             /* Text Colors */
-            --text-primary: {{ $site_setting->text_primary }};
-            --text-primary-hover: {{ $site_setting->text_primary_hover }};
-            --text-primary-hover-dark: {{ $site_setting->text_primary_hover_dark }};
-            --text-secondary: {{ $site_setting->text_secondary }};
-            --text-primary-dark: {{ $site_setting->text_primary_dark }};
-            --text-secondary-dark: {{ $site_setting->text_secondary_dark }};
-            --text-disabled: {{ $site_setting->text_disabled }};
+            --text_primary: {{ $site_setting->text_primary }};
+            --text_primary_dark: {{ $site_setting->text_primary_dark }};
+            --text_secondary: {{ $site_setting->text_secondary }};
+            --text_secondary_dark: {{ $site_setting->text_secondary_dark }};
+            --text_disabled: {{ $site_setting->text_disabled }};
 
             /* Border Colors */
-            --border-primary: {{ $site_setting->border_primary }};
-            --border-secondary: {{ $site_setting->border_secondary }};
-            --border-primary-dark: {{ $site_setting->border_primary_dark }};
-            --border-secondary-dark: {{ $site_setting->border_secondary_dark }};
+            --border: {{ $site_setting->border }};
+            --border_dark: {{ $site_setting->border_dark }};
+            --border_hover: {{ $site_setting->border_hover }};
         }
     </style>
+
 </head>
 
 @php
     $sections = require resource_path('views/items/admin-sidebar-items.php');
 @endphp
 
-<body x-data="{ sidebarOpen: false }" class="flex h-screen bg-accent text-text-primary"
+<body x-data="{ sidebarOpen: false }" class="flex h-screen bg-surface text-text_primary"
     style="font-family: 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
     <x-side-bar :sections="$sections" />
     <div class="flex-1 flex flex-col gap-1.5 mx-2.5 overflow-hidden">
-        <header class="bg-bg-primary border-b-0.25 px-3.5 py-1.5 flex items-center gap-2.5">
+        <header class="bg-background border-b-0.25 px-3.5 py-1.5 flex items-center gap-2.5">
             <button class="md:hidden" @click="sidebarOpen = !sidebarOpen" aria-label="Toggle sidebar">
                 <svg class="-mt-1 size-6" viewBox="0 0 24 24" fill="none">
                     <path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -89,7 +91,7 @@
             {{ $slot }}
             <livewire:alert />
         </main>
-        <footer class="mt-3.5 bg-bg-primary px-5 py-3.5 text-xs tracking-widest text-center rounded-t-sm shadow-sm">
+        <footer class="mt-3.5 bg-background px-5 py-3.5 text-xs tracking-widest text-center rounded-t-sm shadow-sm">
             Crafted with ❤️ by <a classe="underline text-xxs" href="https://khan-05426.vercel.app">KHAN05426</a>
         </footer>
         @livewireScripts

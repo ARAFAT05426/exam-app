@@ -11,9 +11,12 @@ use App\Models\Review;
 use App\Models\Banner;
 use App\Models\User;
 use App\Models\Blog;
+use App\Models\ExamAttempt;
 use App\Models\Faq;
 use App\Models\Package;
 use App\Models\Question;
+use App\Models\Subscription;
+use App\Models\UserAnswer;
 
 class DatabaseSeeder extends Seeder
 {
@@ -22,17 +25,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        SiteSetting::factory()->create();
-        EmailSetting::factory()->create();
-        Banner::factory()->create();
-        Faq::factory(25)->create();
-        Category::factory(5)->create();
-        Package::factory(5)->create();
-        Question::factory(20)->create();
-        Review::factory(20)->create();
-        Blog::factory(3)->create();
-        $this->call(PagesSeeder::class);
-
         // Create a default test user
         User::factory()->create([
             'name' => 'Admin',
@@ -48,5 +40,19 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('Pa$$w0rd!'),
             'role' => 'developer',
         ]);
+        SiteSetting::factory()->create();
+        EmailSetting::factory()->create();
+        Banner::factory()->create();
+        Faq::factory(25)->create();
+        Category::factory(5)->create();
+        Package::factory(10)->create();
+        Question::factory(50)->create();
+        Subscription::factory(5)->create();
+        ExamAttempt::factory(5)->create();
+        UserAnswer::factory(25)->create();
+        Subscription::factory(5)->create();
+        Review::factory(20)->create();
+        Blog::factory(3)->create();
+        $this->call(PagesSeeder::class);
     }
 }

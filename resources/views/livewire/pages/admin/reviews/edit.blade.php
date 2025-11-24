@@ -93,7 +93,7 @@ new class extends Component {
     @endforeach
 
     <form wire:submit.prevent="update">
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Edit Review</h3>
             </x-slot>

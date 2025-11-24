@@ -54,7 +54,7 @@ new class extends Component {
                 <div class="w-full md:w-2/5">
                     <div class="relative">
                         <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search blog posts..."
-                            class="bg-transparent w-full px-5 py-3 pl-10 text-sm border-0.25 border-[hsl(240_5.9%_90%)] rounded-xs outline-none focus:ring-0 transition-all">
+                            class="bg-transparent w-full px-5 py-3 pl-10 text-sm border-0.25 border-border rounded-xs outline-none focus:ring-0 transition-all">
                         <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 size-5 opacity-75" fill="none"
                             stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

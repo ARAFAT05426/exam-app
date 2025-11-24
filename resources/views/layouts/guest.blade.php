@@ -77,48 +77,50 @@
 
     <style>
         :root {
-            /* Brand Colors */
+            /* Core Brand Colors */
             --primary: {{ $site_setting->primary }};
-            --primary-dark: {{ $site_setting->primary_dark }};
-            --primary-hover: {{ $site_setting->primary_hover }};
-            --primary-hover-dark: {{ $site_setting->primary_hover_dark }};
+            --primary_dark: {{ $site_setting->primary_dark }};
+            --primary_hover: {{ $site_setting->primary_hover }};
+
             --secondary: {{ $site_setting->secondary }};
-            --secondary-dark: {{ $site_setting->secondary_dark }};
-            --secondary-hover: {{ $site_setting->secondary_hover }};
-            --secondary-hover-dark: {{ $site_setting->secondary_hover_dark }};
+            --secondary_dark: {{ $site_setting->secondary_dark }};
+            --secondary_hover: {{ $site_setting->secondary_hover }};
+
             --accent: {{ $site_setting->accent }};
-            --accent-dark: {{ $site_setting->accent_dark }};
+            --accent_dark: {{ $site_setting->accent_dark }};
+            --accent_hover: {{ $site_setting->accent_hover }};
+
+            --neutral: {{ $site_setting->neutral }};
+            --neutral_dark: {{ $site_setting->neutral_dark }};
+            --neutral_hover: {{ $site_setting->neutral_hover }};
 
             /* Background Colors */
-            --bg-primary: {{ $site_setting->bg_primary }};
-            --bg-secondary: {{ $site_setting->bg_secondary }};
-            --bg-primary-dark: {{ $site_setting->bg_primary_dark }};
-            --bg-secondary-dark: {{ $site_setting->bg_secondary_dark }};
-            --bg-overlay: {{ $site_setting->bg_overlay }};
-            --bg-card: {{ $site_setting->bg_card }};
-            --bg-card-dark: {{ $site_setting->bg_card_dark }};
-            --bg-hover: {{ $site_setting->bg_hover }};
-            --bg-hover-dark: {{ $site_setting->bg_hover_dark }};
+            --background: {{ $site_setting->background }};
+            --surface: {{ $site_setting->surface }};
+            --surface_alt: {{ $site_setting->surface_alt }};
+            --overlay: {{ $site_setting->overlay }};
+
+            --card: {{ $site_setting->card }};
+            --card_dark: {{ $site_setting->card_dark }};
+            --card_hover: {{ $site_setting->card_hover }};
 
             /* Text Colors */
-            --text-primary: {{ $site_setting->text_primary }};
-            --text-primary-hover: {{ $site_setting->text_primary_hover }};
-            --text-primary-hover-dark: {{ $site_setting->text_primary_hover_dark }};
-            --text-secondary: {{ $site_setting->text_secondary }};
-            --text-primary-dark: {{ $site_setting->text_primary_dark }};
-            --text-secondary-dark: {{ $site_setting->text_secondary_dark }};
-            --text-disabled: {{ $site_setting->text_disabled }};
+            --text_primary: {{ $site_setting->text_primary }};
+            --text_primary_dark: {{ $site_setting->text_primary_dark }};
+            --text_secondary: {{ $site_setting->text_secondary }};
+            --text_secondary_dark: {{ $site_setting->text_secondary_dark }};
+            --text_disabled: {{ $site_setting->text_disabled }};
 
             /* Border Colors */
-            --border-primary: {{ $site_setting->border_primary }};
-            --border-secondary: {{ $site_setting->border_secondary }};
-            --border-primary-dark: {{ $site_setting->border_primary_dark }};
-            --border-secondary-dark: {{ $site_setting->border_secondary_dark }};
+            --border: {{ $site_setting->border }};
+            --border_dark: {{ $site_setting->border_dark }};
+            --border_hover: {{ $site_setting->border_hover }};
         }
     </style>
+
 </head>
 
-<body class="bg-bg-primary text-text-primary antialiased"
+<body class="bg-background text-text_primary antialiased"
     style="font-family: 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
     <!-- Header -->
     <livewire:header.index />

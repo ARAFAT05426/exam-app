@@ -1,3 +1,7 @@
-<x-user-layout>
+<x-user-layout :title="'My Exams'" :breadcrumbs="[
+    ['label' => 'Home', 'url' => route('home')],
+    ['label' => 'User Panel', 'url' => route('user.dashboard.index')],
+    ['label' => 'My Exams'],
+]">
     <livewire:pages.user.index />
 </x-user-layout>

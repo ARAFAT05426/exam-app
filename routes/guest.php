@@ -31,7 +31,7 @@ Route::get('/blogs/{slug}', function (string $slug) {
     try {
         // Fetch the service based on slug and status
         $blog = Blog::where('slug', $slug)
-            ->where('status', 'active')
+            ->active()
             ->firstOrFail();
 
         return view('pages.guest.blogs.show', compact('blog'));

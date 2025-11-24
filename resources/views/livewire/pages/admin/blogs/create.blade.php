@@ -226,7 +226,7 @@ new class extends Component {
     <form wire:submit.prevent="save" enctype="multipart/form-data">
 
         {{-- Blog Information --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Blog Information</h3>
             </x-slot>
@@ -253,7 +253,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Gallery --}}
-        {{-- <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        {{-- <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Gallery</h3>
             </x-slot>
@@ -282,7 +282,7 @@ new class extends Component {
         </x-common.widget> --}}
 
         {{-- Content --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Content</h3>
             </x-slot>
@@ -293,7 +293,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- SEO & Content --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">SEO & Meta Tags</h3>
             </x-slot>
@@ -320,7 +320,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Open Graph --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Open Graph (Social Media)</h3>
             </x-slot>
@@ -339,7 +339,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Twitter Card --}}
-        <x-common.widget class="bg-bg-primary pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Twitter Card</h3>
             </x-slot>

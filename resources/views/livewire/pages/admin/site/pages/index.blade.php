@@ -49,7 +49,7 @@ new class extends Component {
         @endif
     @endforeach
 
-    <div class="bg-bg-primary p-5 mx-0.5 custom-scroll overflow-x-auto">
+    <div class="bg-background p-5 mx-0.5 custom-scroll overflow-x-auto">
 
         <div class="flex items-center justify-start md:justify-end mb-5">
             <a href="{{ route('site.pages.create') }}" class="btn-primary px-4 py-2 text-sm">

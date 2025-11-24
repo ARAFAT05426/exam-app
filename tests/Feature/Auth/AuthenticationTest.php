@@ -22,7 +22,7 @@ test('users can authenticate using the login screen', function () {
 
     $component
         ->assertHasNoErrors()
-        ->assertRedirect(route('dashboard.index', absolute: false));
+        ->assertRedirect(route('user.dashboard.index', absolute: false));
 
     $this->assertAuthenticated();
 });

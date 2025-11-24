@@ -67,43 +67,43 @@ return new class extends Migration
             $table->text('schema_markup')->nullable();
             $table->string('robots_txt_content', 2000)->nullable();
 
-            // ===== BRAND COLORS =====
-            $table->string('primary', 20)->nullable()->default('99 102 241');
-            $table->string('primary_dark', 20)->nullable()->default('67 56 202');
-            $table->string('primary_hover', 20)->nullable()->default('67 56 202');
-            $table->string('primary_hover_dark', 20)->nullable()->default('67 56 202');
-            $table->string('secondary', 20)->nullable()->default('236 72 153');
-            $table->string('secondary_dark', 20)->nullable()->default('190 24 93');
-            $table->string('secondary_hover', 20)->nullable()->default('67 56 202');
-            $table->string('secondary_hover_dark', 20)->nullable()->default('67 56 202');
+            // ===== CORE BRAND COLORS =====
+            $table->string('primary', 20)->nullable()->default('37 99 235');
+            $table->string('primary_dark', 20)->nullable()->default('29 78 216');
+            $table->string('primary_hover', 20)->nullable()->default('29 78 216');
+
+            $table->string('secondary', 20)->nullable()->default('100 116 139');
+            $table->string('secondary_dark', 20)->nullable()->default('71 85 105');
+            $table->string('secondary_hover', 20)->nullable()->default('71 85 105');
+
             $table->string('accent', 20)->nullable()->default('14 165 233');
             $table->string('accent_dark', 20)->nullable()->default('3 105 161');
+            $table->string('accent_hover', 20)->nullable()->default('3 105 161');
 
-            // ===== BACKGROUND COLORS =====
-            $table->string('bg_primary', 20)->nullable()->default('255 255 255');
-            $table->string('bg_secondary', 20)->nullable()->default('249 250 251');
-            $table->string('bg_primary_dark', 20)->nullable()->default('17 24 39');
-            $table->string('bg_secondary_dark', 20)->nullable()->default('31 41 55');
-            $table->string('bg_overlay', 20)->nullable()->default('0 0 0');
-            $table->string('bg_card', 20)->nullable()->default('255 255 255');
-            $table->string('bg_card_dark', 20)->nullable()->default('31 41 55');
-            $table->string('bg_hover', 20)->nullable()->default('243 244 246');
-            $table->string('bg_hover_dark', 20)->nullable()->default('55 65 81');
+            $table->string('neutral', 20)->nullable()->default('156 163 175');
+            $table->string('neutral_dark', 20)->nullable()->default('75 85 99');
+            $table->string('neutral_hover', 20)->nullable()->default('75 85 99');
+
+            $table->string('card', 20)->nullable()->default('255 255 255');
+            $table->string('card_dark', 20)->nullable()->default('255 255 255');
+            $table->string('card_hover', 20)->nullable()->default('255 255 255');
+
+            // ===== BACKGROUNDS =====
+            $table->string('background', 20)->nullable()->default('248 250 252');
+            $table->string('surface', 20)->nullable()->default('255 255 255');
+            $table->string('surface_alt', 20)->nullable()->default('241 245 249');
+            $table->string('overlay', 20)->nullable()->default('0 0 0');
 
             // ===== TEXT COLORS =====
-            $table->string('text_primary', 20)->nullable()->default('17 24 39');
-            $table->string('text_primary_hover', 20)->nullable()->default('17 24 39');
-            $table->string('text_primary_hover_dark', 20)->nullable()->default('17 24 39');
-            $table->string('text_secondary', 20)->nullable()->default('75 85 99');
-            $table->string('text_primary_dark', 20)->nullable()->default('243 244 246');
-            $table->string('text_secondary_dark', 20)->nullable()->default('209 213 219');
-            $table->string('text_disabled', 20)->nullable()->default('156 163 175');
+            $table->string('text_primary', 20)->nullable()->default('30 41 59');
+            $table->string('text_primary_dark', 20)->nullable()->default('30 41 59');
+            $table->string('text_secondary', 20)->nullable()->default('71 85 105');
+            $table->string('text_secondary_dark', 20)->nullable()->default('71 85 105');
 
             // ===== BORDER COLORS =====
-            $table->string('border_primary', 20)->nullable()->default('229 231 235');
-            $table->string('border_secondary', 20)->nullable()->default('243 244 246');
-            $table->string('border_primary_dark', 20)->nullable()->default('55 65 81');
-            $table->string('border_secondary_dark', 20)->nullable()->default('75 85 99');
+            $table->string('border', 20)->nullable()->default('226 232 240');
+            $table->string('border_dark', 20)->nullable()->default('226 232 240');
+            $table->string('border_hover', 20)->nullable()->default('75 85 99');
 
             // ===== SECURITY & PERFORMANCE =====
             $table->integer('max_upload_size')->nullable()->default(10240);
@@ -116,6 +116,7 @@ return new class extends Migration
             // ===== METADATA =====
             $table->string('version', 20)->nullable()->default('1.0.0');
             $table->text('admin_notes')->nullable();
+
             $table->timestamps();
         });
     }

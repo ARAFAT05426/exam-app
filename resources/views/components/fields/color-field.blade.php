@@ -13,7 +13,7 @@
 
 @php
     $inputId = $id ?: ($name ?: 'color-input-' . uniqid());
-    $borderClass = $error ? 'border-red-500' : 'border-[hsl(240_5.9%_90%)]';
+    $borderClass = $error ? 'border-red-500' : 'border-border';
 
     $defaultValue = $rgb ? ($value ?: '255 255 255') : ($value ?: '#ffffff');
 @endphp
