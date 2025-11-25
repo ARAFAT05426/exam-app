@@ -34,8 +34,8 @@ return new class extends Migration
             $table->json('options')->nullable()->comment('For multiple choice: [{value, label}]');
 
             // Answer Configuration
-            $table->json('answers')->nullable()->comment('The correct final answer & Acceptable variations of the answer');
             $table->longText('calculation')->nullable()->comment('Model calculation steps (line by line)');
+            $table->json('answers')->nullable()->comment('The correct final answer & Acceptable variations of the answer');
 
             // Difficulty & Categorization
             $table->string('difficulty', 25)->nullable()->default('medium');

@@ -1,3 +1,3 @@
 <x-guest-layout>
-    <livewire:pages.user.exam :package="$package" />
+    <livewire:pages.user.exam.index :package="$package" />
 </x-guest-layout>

@@ -141,7 +141,7 @@
     <main class="container py-8 sm:py-10 md:py-12 xl:py-16 grid grid-cols-1 md:grid-cols-[25%_75%] gap-5">
 
         {{-- Left Sidebar --}}
-        <aside class="sticky top-32 h-fit bg-background p-5 space-y-3.5 rounded shadow-3d z-5">
+        <aside class="sticky top-32 h-fit bg-background p-5 space-y-3.5 rounded shadow-3d z-1">
             <div class="px-5 py-2.5">
                 @php
                     $user = auth()->user();

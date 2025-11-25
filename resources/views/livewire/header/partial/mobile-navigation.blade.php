@@ -37,7 +37,7 @@ new class extends Component {
             <a href="{{ route('home') }}">
                 <x-common.application-logo class="h-12 sm:h-14 md:h-16 lg:h-20 w-auto text-primary shrink-0" />
             </a>
-            <button @click="open = false" class="px-2.5 py-1 border-0.25 rounded-full hover:bg-gray-50 transition"
+            <button @click="open = false" class="px-2.5 py-1 border-0.25 rounded-full hover:bg-surface transition"
                 aria-label="Close menu">
                 <span class="scale-75">
                     ✕

@@ -31,7 +31,9 @@ return new class extends Migration
             $table->boolean('passed')->nullable();
 
             // Navigation
-            $table->json('marked_questions')->nullable(); // Store question IDs that were marked
+            $table->json('marked_questions')->nullable();
+            $table->json('answered_questions')->nullable();
+            $table->json('failed_questions')->nullable();
 
             // Timestamps
             $table->timestamps();
