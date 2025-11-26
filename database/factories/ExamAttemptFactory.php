@@ -28,6 +28,7 @@ class ExamAttemptFactory extends Factory
                 ? $this->faker->dateTimeBetween($started, 'now')
                 : null,
             'total_time_spent' => $this->faker->numberBetween(0, 3600),
+            'total_points' => $this->faker->numberBetween(0, 100),
 
             'score' => $status === 'submitted'
                 ? $this->faker->randomFloat(2, 0, 100)
@@ -45,6 +46,34 @@ class ExamAttemptFactory extends Factory
                 range(1, 50),
                 rand(0, 5)
             ),
+
+            'answered_questions' => $status === 'submitted'
+                ? $this->faker->randomElements(
+                    range(1, 50),
+                    rand(5, 20)
+                )
+                : null,
+
+            'failed_questions' => $status === 'submitted'
+                ? $this->faker->randomElements(
+                    range(1, 50),
+                    rand(0, 5)
+                )
+                : null,
+
+            'questions' => $status !== 'expired'
+                ? collect(range(1, rand(5, 15)))->map(function ($i) {
+                    return [
+                        'id' => $i,
+                        'question_text' => "Question {$i} text",
+                        'type' => 'calculation',
+                        'points' => 1,
+                        'answers' => ['Answer ' . $i],
+                        'user_answer' => null,
+                        'status' => 'unanswered',
+                    ];
+                })->toArray()
+                : null,
         ];
     }
 }

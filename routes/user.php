@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Models\Package;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
-Route::prefix('/dashboard')->middleware([])->name('user.dashboard.')->group(function () {
+Route::prefix('/dashboard')->middleware(['auth'])->name('user.dashboard.')->group(function () {
     Route::get('/', fn() => view('pages.user.index'))->name('index');
     Route::get('/exams', fn() => view('pages.user.exams'))->name('exams');
     Route::get('/exams/{slug}', function (string $slug) {

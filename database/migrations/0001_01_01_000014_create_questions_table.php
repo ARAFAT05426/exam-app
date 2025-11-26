@@ -14,13 +14,9 @@ return new class extends Migration
         Schema::create('questions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('package_id')->nullable()->constrained()->onDelete('set null');
-
-            // Question Identity
-            $table->string('title')->nullable()->comment('Optional question title for reference');
-            $table->string('slug')->unique()->comment('Unique identifier for question');
+            $table->foreignId('exam_attempt_id')->nullable()->constrained()->onDelete('cascade');
             $table->integer('points')->default(1)->comment('Points awarded for correct answer');
             $table->integer('order')->default(1);
-
 
             // Question Content
             $table->integer('estimated_time')->nullable()->comment('Estimated time in seconds');
@@ -30,7 +26,6 @@ return new class extends Migration
 
             // Question Type & Options text , multiple_choice, checkbox, fill_in_the_blank
             $table->string('type', 50)->default('calculation')->index();
-
             $table->json('options')->nullable()->comment('For multiple choice: [{value, label}]');
 
             // Answer Configuration

@@ -1,71 +1,130 @@
-<section x-data="{ started: @entangle('started') }" class="container py-8 space-y-5">
+<section class="container py-8 space-y-5">
 
-    <livewire:pages.user.exam.partial.top-bar :package="$package" />
+    {{-- Header Component --}}
+    @if ($started)
+        <livewire:pages.user.exam.partial.header :started="$started" :package="$package" :questions="$questions"
+            :current="$current" />
+    @endif
 
-    <!-- Instructions -->
-    <div x-show="!started" x-cloak class="prose max-w-none">
-        {!! $package->instructions !!}
-    </div>
-
-    <!-- Start Button -->
-    <button x-show="!started" x-cloak wire:click="start" class="w-full btn-primary px-5 py-3.5">
-        Start Exam
-    </button>
-
-    <!-- Questions -->
-    <div x-show="started" x-cloak class="p-5 bg-background space-y-5 border rounded shadow">
-        @if (count($questions) > 0)
-            @php $q = $questions[$current]; @endphp
-            <div class="space-y-5">
-                <div class="prose max-w-none">{!! $q['context'] !!}</div>
-                <div class="prose max-w-none">{!! $q['instructions'] !!}</div>
-            </div>
-
-            <h3 class="h7 font-semibold">{{ $q['question_text'] }}</h3>
-            <div>
-                @if ($q['type'] === 'multiple_choice')
-                    @foreach ($q['options'] ?? [] as $option)
-                        <label class="block">
-                            <input type="radio" wire:model="answers.{{ $q['id'] }}"
-                                value="{{ $option['value'] }}">
-                            {{ $option['label'] }}
-                        </label>
-                    @endforeach
-                @else
-                    <input type="text" wire:model="answers.{{ $q['id'] }}"
-                        class="w-full border rounded px-3 py-2">
-                @endif
-            </div>
-
-            <div class="flex justify-between mt-5">
-                <button wire:click="prevQuestion" @disabled($current === 0) class="btn-secondary px-4 py-2">
-                    Previous
-                </button>
-
-                @if ($current < count($questions) - 1)
-                    <button wire:click="nextQuestion" class="btn-primary px-4 py-2">
-                        Next
-                    </button>
-                @else
-                    <button wire:click="submitExam" class="btn-success px-4 py-2">
-                        Submit Exam
-                    </button>
-                @endif
-            </div>
-        @else
-            <p>No questions available.</p>
-        @endif
-    </div>
-
-    <!-- Results -->
-    @if ($completed)
-        <div class="p-5 bg-background space-y-5 border rounded shadow">
-            <h2 class="text-xl font-bold mb-4">Exam Results</h2>
-            <p><strong>Total Points:</strong> {{ $results['summary']['total_points'] }}</p>
-            <p><strong>Earned Points:</strong> {{ $results['summary']['earned_points'] }}</p>
-            <p><strong>Percentage:</strong> {{ $results['summary']['percentage'] }}%</p>
-            <p><strong>Status:</strong> {{ $results['summary']['passed'] ? 'Passed' : 'Failed' }}</p>
+    {{-- Instructions Screen --}}
+    @if (!$started && !$completed)
+        <div class="prose max-w-none p-5 border rounded shadow">
+            {!! $package->instructions !!}
         </div>
+
+        <button wire:click="start" class="w-full btn-primary px-5 py-3.5">
+            Start Exam
+        </button>
+    @endif
+
+    {{-- Question View --}}
+    @if ($started && !$completed)
+        <div class="p-5 bg-background space-y-5 border rounded shadow">
+            @if ($currentQuestion)
+                {{-- Question Number & Points --}}
+                <div class="flex justify-between items-center pb-3 border-b">
+                    <h2 class="text-lg font-semibold">Question {{ $current + 1 }} of {{ count($questions) }}</h2>
+                    <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+                        {{ $currentQuestion['points'] }} {{ Str::plural('point', $currentQuestion['points']) }}
+                    </span>
+                </div>
+
+                {{-- Context --}}
+                @if ($currentQuestion['context'])
+                    <div class="prose max-w-none p-4 bg-gray-50 rounded">
+                        {!! $currentQuestion['context'] !!}
+                    </div>
+                @endif
+
+                {{-- Instructions --}}
+                @if ($currentQuestion['instructions'])
+                    <div class="prose max-w-none p-4 bg-blue-50 rounded border-l-4 border-blue-500">
+                        {!! $currentQuestion['instructions'] !!}
+                    </div>
+                @endif
+
+                {{-- Question Text --}}
+                <div class="prose max-w-none">
+                    <h3 class="text-xl font-semibold">{!! $currentQuestion['question_text'] !!}</h3>
+                </div>
+
+                {{-- Answer Input --}}
+                <div class="space-y-3">
+                    @if ($currentQuestion['type'] === 'multiple_choice')
+                        @foreach ($currentQuestion['options'] as $opt)
+                            <label
+                                class="flex items-start gap-3 p-4 border rounded hover:bg-gray-50 cursor-pointer transition">
+                                <input type="radio" wire:model.live="answers.{{ $currentQuestion['id'] }}"
+                                    value="{{ $opt['value'] }}" class="mt-1">
+                                <span class="flex-1">{{ $opt['label'] }}</span>
+                            </label>
+                        @endforeach
+                    @else
+                        <input type="text" wire:model.blur="answers.{{ $currentQuestion['id'] }}"
+                            class="w-full border rounded px-4 py-3 focus:ring-2 focus:ring-blue-500"
+                            placeholder="Enter your answer here...">
+                    @endif
+                </div>
+
+                {{-- Hint --}}
+                @if (!empty($currentQuestion['hint']))
+                    <details class="p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded">
+                        <summary class="cursor-pointer font-medium text-yellow-800">💡 Need a hint?</summary>
+                        <div class="mt-2 prose prose-sm">
+                            {!! $currentQuestion['hint'] !!}
+                        </div>
+                    </details>
+                @endif
+
+                {{-- Navigation --}}
+                <div class="flex justify-between items-center pt-5 border-t">
+                    <button wire:click="prevQuestion" @disabled($current === 0)
+                        class="btn-secondary px-6 py-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                        ← Previous
+                    </button>
+
+                    <div class="flex items-center gap-3">
+                        <button wire:click="markQuestion" class="px-4 py-2 border rounded hover:bg-yellow-50"
+                            :class="@js($currentQuestion['flagged'] ?? false) ? 'bg-yellow-100 border-yellow-400' : ''">
+                            {{ $currentQuestion['flagged'] ?? false ? '🚩 Flagged' : 'Flag Question' }}
+                        </button>
+
+                        @if ($current < count($questions) - 1)
+                            <button wire:click="nextQuestion" class="btn-primary px-6 py-2">
+                                Next →
+                            </button>
+                        @else
+                            <button wire:click="submitExam"
+                                wire:confirm="Are you sure you want to submit? You cannot change your answers after submission."
+                                class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">
+                                Submit Exam
+                            </button>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Progress Bar --}}
+                <div class="pt-3">
+                    <div class="flex justify-between text-sm text-gray-600 mb-1">
+                        <span>Progress</span>
+                        <span>{{ count(array_filter($questions, fn($q) => !empty($q['user_answer']))) }} /
+                            {{ count($questions) }} answered</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-blue-600 h-2 rounded-full transition-all"
+                            style="width: {{ (count(array_filter($questions, fn($q) => !empty($q['user_answer']))) / count($questions)) * 100 }}%">
+                        </div>
+                    </div>
+                </div>
+            @else
+                <p class="text-center text-gray-500 py-8">No questions available.</p>
+            @endif
+        </div>
+    @endif
+
+    {{-- Results Component --}}
+    @if ($completed)
+        <livewire:pages.user.exam.partial.result :results="$results" />
     @endif
 
 </section>

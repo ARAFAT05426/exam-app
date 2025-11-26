@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Str;
 
 class Question extends Model
 {
@@ -17,8 +16,6 @@ class Question extends Model
      */
     protected $fillable = [
         'package_id',
-        'title',
-        'slug',
         'order',
         'points',
         'estimated_time',
@@ -46,8 +43,11 @@ class Question extends Model
         'order' => 'integer',
         'points' => 'integer',
         'estimated_time' => 'integer',
-        // Added calculation to casts
+        'context' => 'string',
+        'instructions' => 'string',
         'calculation' => 'string',
+        'hint' => 'string',
+        'explanation' => 'string',
     ];
 
     /**
@@ -58,42 +58,16 @@ class Question extends Model
         return $this->belongsTo(Package::class);
     }
 
+    public function attempt()
+    {
+        return $this->belongsTo(ExamAttempt::class, 'exam_attempt_id');
+    }
+
     /**
      * Scope a query to only include active questions.
      */
     public function scopeActive($query)
     {
         return $query->where('status', 'active');
-    }
-
-    /**
-     * Generate a unique slug for the question.
-     */
-    public static function generateUniqueSlug($title)
-    {
-        $slug = Str::slug($title);
-        $original = $slug;
-        $count = 1;
-
-        while (static::where('slug', $slug)->exists()) {
-            $slug = "{$original}-{$count}";
-            $count++;
-        }
-
-        return $slug;
-    }
-
-    /**
-     * Boot the model.
-     */
-    protected static function boot()
-    {
-        parent::boot();
-
-        static::creating(function ($question) {
-            if (empty($question->slug) && !empty($question->title)) {
-                $question->slug = static::generateUniqueSlug($question->title);
-            }
-        });
     }
 }

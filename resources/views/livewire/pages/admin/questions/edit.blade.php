@@ -2,7 +2,6 @@
 
 use Livewire\Volt\Component;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Str;
 use App\Models\Question;
 use App\Models\Package;
 
@@ -12,8 +11,6 @@ new class extends Component {
 
     // Question Identity
     public ?int $package_id = null;
-    public string $title = '';
-    public string $slug = '';
     public int $order = 1;
     public int $points = 1;
     public ?int $estimated_time = null;
@@ -28,7 +25,6 @@ new class extends Component {
     public string $type = 'calculation';
     public array $options = [];
     public array $answers = [];
-    // Fixed: Changed from correct_calculation to calculation to match the database schema
     public ?string $calculation = null;
 
     // Difficulty & Categorization
@@ -47,8 +43,6 @@ new class extends Component {
 
         // Populate all public properties from the model
         $this->package_id = $question->package_id;
-        $this->title = $question->title;
-        $this->slug = $question->slug;
         $this->order = $question->order;
         $this->points = $question->points;
         $this->estimated_time = $question->estimated_time;
@@ -59,9 +53,8 @@ new class extends Component {
         $this->instructions = $question->instructions;
 
         $this->type = $question->type;
-        $this->options = $question->options ?? []; // Decode JSON to array for tag-input
-        $this->answers = $question->answers ?? []; // Decode JSON to array for tag-input
-        // Fixed: Changed from correct_calculation to calculation
+        $this->options = $question->options ?? [];
+        $this->answers = $question->answers ?? [];
         $this->calculation = $question->calculation;
 
         $this->difficulty = $question->difficulty;
@@ -71,29 +64,19 @@ new class extends Component {
     }
 
     /**
-     * Auto-generate slug from title.
-     */
-    public function updatedTitle($value)
-    {
-        $this->slug = Str::slug($value);
-    }
-
-    /**
      * Get validation rules that apply to the request.
      */
     protected function rules(): array
     {
         return [
             'package_id' => ['nullable', 'exists:packages,id'],
-            'title' => ['nullable', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', Rule::unique('questions')->ignore($this->question->id)],
             'order' => ['required', 'integer', 'min:1'],
             'points' => ['required', 'integer', 'min:1'],
             'estimated_time' => ['nullable', 'integer', 'min:1'],
             'question_text' => ['required', 'string'],
             'context' => ['nullable', 'string'],
             'instructions' => ['nullable', 'string'],
-            'type' => ['required', Rule::in(['calculation', 'text', 'multiple_choice', 'checkbox', 'fill_in_the_blank'])],
+            'type' => ['required', Rule::in(['calculation', 'multiple_choice', 'fill_in_the_blank'])],
             'options' => [
                 'nullable',
                 'array',
@@ -166,10 +149,6 @@ new class extends Component {
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <x-fields.text-field name="title" label="Question Title (Optional)" model="title"
-                    placeholder="For internal reference" :error="$errors->first('title')" />
-                <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
-
                 <x-fields.select-field name="package_id" label="Package" model="package_id" :options="App\Models\Package::orderBy('name', 'asc')
                     ->get(['id', 'name'])
                     ->map(fn($package) => ['value' => $package->id, 'label' => $package->name])
@@ -180,9 +159,7 @@ new class extends Component {
                 <x-fields.select-field name="type" label="Question Type" model="type" :required="true"
                     :options="[
                         ['value' => 'calculation', 'label' => 'Calculation'],
-                        ['value' => 'text', 'label' => 'Text'],
                         ['value' => 'multiple_choice', 'label' => 'Multiple Choice'],
-                        ['value' => 'checkbox', 'label' => 'Checkbox (Multiple Answers)'],
                         ['value' => 'fill_in_the_blank', 'label' => 'Fill in the Blank'],
                     ]" :error="$errors->first('type')" />
 

@@ -63,7 +63,7 @@ new class extends Component {
                 <thead class="bg-gray-50/50 uppercase">
                     <tr class="tracking-wider">
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">#</th>
-                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Title</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Question</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-left">Package</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Type</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Difficulty</th>
@@ -79,7 +79,7 @@ new class extends Component {
                                 {{ ($questions->currentPage() - 1) * $questions->perPage() + $index + 1 }}
                             </td>
                             <td class="px-5 py-2.5 border border-dashed font-medium">
-                                {{ $question->title ? Str::limit($question->title, 25) : Str::limit($question->question_text, 25) }}
+                                {{ Str::limit($question->question_text, 50) }}
                             </td>
                             <td class="px-5 py-2.5 border border-dashed">
                                 {{ $question->package->name ?? 'N/A' }}
@@ -138,7 +138,7 @@ new class extends Component {
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-10 px-5 text-center italic border border-dashed opacity-75">
+                            <td colspan="7" class="py-10 px-5 text-center italic border border-dashed opacity-75">
                                 No Questions found
                             </td>
                         </tr>
@@ -153,7 +153,7 @@ new class extends Component {
 
         {{-- Loading State --}}
         <div class="w-full" wire:loading>
-            <x-skeletons.table rows="10" cols="8" />
+            <x-skeletons.table rows="10" cols="7" />
         </div>
     </div>
 </section>

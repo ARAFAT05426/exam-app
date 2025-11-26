@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Models\Package;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Question>
@@ -18,7 +17,6 @@ class QuestionFactory extends Factory
      */
     public function definition(): array
     {
-        $title = $this->faker->sentence(6);
         // Updated question types to better match the migration's examples
         $questionType = $this->faker->randomElement(['multiple_choice', 'fill_in_the_blank', 'text', 'calculation']);
 
@@ -41,18 +39,12 @@ class QuestionFactory extends Factory
                 [$this->faker->year, $this->faker->year],
                 [$this->faker->city, $this->faker->city . ' City'],
             ]),
-            'text' => $this->faker->randomElement([
-                [$this->faker->sentence(3)],
-                [$this->faker->sentence(3), $this->faker->sentence(3)],
-            ]),
             'calculation' => [(string)$this->faker->numberBetween(100, 999)],
             default => null,
         };
 
         return [
             'package_id' => Package::inRandomOrder()->first()->id,
-            'title' => $title,
-            'slug' => Str::slug($title),
             'order' => $this->faker->numberBetween(1, 100),
             'points' => $this->faker->numberBetween(1, 10),
             'estimated_time' => $this->faker->numberBetween(30, 600), // Time in seconds

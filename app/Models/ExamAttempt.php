@@ -17,10 +17,14 @@ class ExamAttempt extends Model
         'paused_at',
         'submitted_at',
         'total_time_spent',
+        'total_points',
         'score',
         'percentage',
         'passed',
         'marked_questions',
+        'answered_questions',
+        'failed_questions',
+        'questions',
     ];
 
     protected $casts = [
@@ -28,6 +32,9 @@ class ExamAttempt extends Model
         'paused_at' => 'datetime',
         'submitted_at' => 'datetime',
         'marked_questions' => 'array',
+        'answered_questions' => 'array',
+        'failed_questions' => 'array',
+        'questions' => 'array',
         'score' => 'decimal:2',
         'percentage' => 'decimal:2',
         'passed' => 'boolean',
@@ -42,5 +49,10 @@ class ExamAttempt extends Model
     public function package()
     {
         return $this->belongsTo(Package::class);
+    }
+
+    public function questions()
+    {
+        return $this->hasMany(Question::class);
     }
 }
