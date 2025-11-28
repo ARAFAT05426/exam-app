@@ -1,66 +1,77 @@
 <?php
 
 use Livewire\Volt\Component;
+use App\Models\ExamAnswer;
 
 new class extends Component {
-    public array $questions = [];
-    public int $current = 0;
+    public $questions;
+    public $attempt;
+    public $current;
 
-    public function mount(array $questions, int $current)
+    public function setQuestion(int $index): void
     {
-        $this->questions = $questions;
-        $this->current = $current;
+        $this->dispatch('set_current', $index);
     }
 
-    public function selectQuestion($index)
+    public function getAnswerStatus($questionId): string
     {
-        $this->dispatch('setCurrent', index: $index)->to('pages.user.exam.index');
-        $this->close();
-    }
+        $answer = ExamAnswer::where('exam_attempt_id', $this->attempt)->where('question_id', $questionId)->first();
 
-    public function close()
-    {
-        $this->dispatch('closeQuestions')->to('pages.user.exam.header');
+        if ($answer?->flagged) {
+            return 'bg-yellow-400 text-white';
+        }
+
+        if ($answer?->correct === true) {
+            return 'bg-green-500 text-white';
+        }
+
+        if (!empty($answer?->user_answer)) {
+            return 'bg-gray-400 text-white';
+        }
+
+        return 'bg-surface border-0.25';
     }
 }; ?>
 
-<div x-data x-show="true" @click.outside="$wire.close()" x-transition:enter="transition transform duration-300"
+<div x-cloak x-show="question_drawer" x-transition:enter="transition ease-out duration-300"
     x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
-    x-transition:leave="transition transform duration-300" x-transition:leave-start="translate-x-0"
-    x-transition:leave-end="translate-x-full"
-    class="fixed right-0 top-0 h-full w-4/5 lg:w-1/4 bg-background border-l-0.25 shadow z-50 p-5 space-y-5 overflow-y-auto">
-
-    <div class="flex justify-between items-center">
-        <h3 class="h5 font-semibold">Questions Overview</h3>
-        <button wire:click="close" class="px-3 py-1 border rounded-full hover:bg-surface_alt">✕</button>
+    x-transition:leave="transition ease-in duration-300" x-transition:leave-start="translate-x-0"
+    x-transition:leave-end="translate-x-full" @click.outside="question_drawer = false"
+    class="fixed -top-8 bottom-0 right-0 w-1/4 h-full bg-background p-5 space-y-5 border-l-0.25 z-8">
+    <div class="mb-5 flex items-center justify-between">
+        <h2 class="h5 font-bold">All Questions</h2>
+        <button @click="questionDrawer = false"
+            class="px-2.5 py-1 border-0.25 rounded-full hover:bg-gray-100 transition">
+            ✕
+        </button>
     </div>
 
+    <hr class="my-3.5 border-opacity-50">
+
     <div class="grid grid-cols-4 gap-2.5">
-        @foreach ($questions as $index => $q)
-            <button wire:click="selectQuestion({{ $index }})"
-                class="relative p-3.5 border rounded-sm hover:bg-surface cursor-pointer transition
-                    {{ $current === $index ? 'bg-blue-100 border-blue-500' : '' }}
-                    {{ $q['status'] === 'answered' ? 'bg-green-50 border-green-300' : '' }}
-                    {{ $q['flagged'] ?? false ? 'border-yellow-400' : '' }}">
-                <span class="font-semibold">{{ $loop->iteration }}</span>
-                @if ($q['flagged'] ?? false)
-                    <span class="absolute -top-1 -right-1 text-yellow-500">🚩</span>
-                @endif
+        @foreach ($questions as $index => $question)
+            <button wire:click="setQuestion({{ $index }})"
+                class="w-full p-3.5 flex-center {{ $this->getAnswerStatus($question->id) }} font-bold border-0.25 border-opacity-25">
+                {{ $index + 1 }}
             </button>
         @endforeach
     </div>
 
-    <div class="space-y-2 text-sm">
+    <div class="mt-5 space-y-2 text-sm">
         <div class="flex items-center gap-2">
-            <span class="w-4 h-4 bg-green-50 border border-green-300 rounded"></span>
+            <div class="w-8 h-8 bg-green-500 rounded"></div>
+            <span>Correct</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-yellow-400 rounded"></div>
+            <span>Flagged</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-gray-400 rounded"></div>
             <span>Answered</span>
         </div>
         <div class="flex items-center gap-2">
-            <span class="w-4 h-4 bg-blue-100 border border-blue-500 rounded"></span>
-            <span>Current</span>
-        </div>
-        <div class="flex items-center gap-2">
-            <span class="w-4 h-4 border rounded"></span>
+            <div class="w-8 h-8 bg-surface border-0.25 rounded"></div>
             <span>Unanswered</span>
         </div>
     </div>

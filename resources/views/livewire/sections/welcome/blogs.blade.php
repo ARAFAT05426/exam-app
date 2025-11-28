@@ -14,7 +14,7 @@ new class extends Component {
     }
 }; ?>
 
-<section class="py-8 sm:py-10 md:py-12 xl:py-16 bg-slate-50/25">
+<section class="py-8 sm:py-10 md:py-12 xl:py-16">
     <div class="container space-y-3.5 md:space-y-5 lg:space-y-8">
 
         <x-sections.section-header class="mb-8" title="Latest News"

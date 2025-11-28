@@ -45,7 +45,7 @@ new class extends Component {
                             <h3 class="h6 font-semibold group-hover:text-primary transition-all">
                                 {{ $subscription->package->name }}
                             </h3>
-                            <p class="mt-2 text-sm text-gray-500 line-clamp-2">
+                            <p class="mt-2.5 md:text-lg line-clamp-2">
                                 {{ Str::limit(strip_tags($subscription->package->description), 120) }}
                             </p>
                         </div>
@@ -61,9 +61,9 @@ new class extends Component {
                             d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
                         </path>
                     </svg>
-                    <h3 class="mt-2 text-sm font-medium text-gray-900">No active exams</h3>
-                    <p class="mt-1 text-sm text-gray-500">Get started by purchasing an exam package.</p>
-                    <div class="mt-6">
+                    <h3 class="text-sm font-medium">No active exams</h3>
+                    <p class="text-sm text-gray-500">Get started by purchasing an exam package.</p>
+                    <div class="">
                         {{-- <a href="{{ route('s.index') }}" class="btn-primary">
                             Browse Packages
                         </a> --}}

@@ -13,37 +13,39 @@ return new class extends Migration
     {
         Schema::create('questions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('package_id')->nullable()->constrained()->onDelete('set null');
-            $table->foreignId('exam_attempt_id')->nullable()->constrained()->onDelete('cascade');
-            $table->integer('points')->default(1)->comment('Points awarded for correct answer');
-            $table->integer('order')->default(1);
+
+            // Relationships
+            $table->foreignId('package_id')->constrained()->onDelete('cascade');
+
+            // Question Configuration
+            $table->unsignedInteger('order')->default(0);
+            $table->unsignedInteger('points')->default(1);
+            $table->unsignedInteger('estimated_time')->nullable()->comment('Seconds');
 
             // Question Content
-            $table->integer('estimated_time')->nullable()->comment('Estimated time in seconds');
-            $table->longText('question_text')->comment('Main question text/prompt');
-            $table->longText('context')->nullable()->comment('Additional context, scenario, or story');
-            $table->longText('instructions')->nullable()->comment('Specific instructions for this question');
+            $table->longText('question_text');
+            $table->longText('context')->nullable();
+            $table->longText('instructions')->nullable();
 
-            // Question Type & Options text , multiple_choice, checkbox, fill_in_the_blank
-            $table->string('type', 50)->default('calculation')->index();
-            $table->json('options')->nullable()->comment('For multiple choice: [{value, label}]');
+            // Question Type & Options
+            $table->string('type', 20)->default('text')->index();
 
-            // Answer Configuration
-            $table->longText('calculation')->nullable()->comment('Model calculation steps (line by line)');
-            $table->json('answers')->nullable()->comment('The correct final answer & Acceptable variations of the answer');
+            $table->json('options')->nullable()->comment('["value"] for multiple choice');
 
-            // Difficulty & Categorization
-            $table->string('difficulty', 25)->nullable()->default('medium');
+            // Answers & Help
+            $table->json('answers')->comment('Array of acceptable answers');
+            $table->longText('calculation')->nullable()->comment('Model solution steps');
+            $table->longText('hint')->nullable();
+            $table->longText('explanation')->nullable();
 
-            // Hints & Help
-            $table->longText('hint')->nullable()->comment('Hint text for students (shown on request)');
-            $table->longText('explanation')->nullable()->comment('Detailed explanation shown after submission');
-
-            // Metadata & Status
+            // Meta
+            $table->string('difficulty', 20)->default('medium')->index();
             $table->string('status', 20)->default('active')->index();
 
-            // Ensure unique question numbers per exam
             $table->timestamps();
+
+            // Ensure proper ordering within package
+            $table->unique(['package_id', 'order']);
         });
     }
 

@@ -3,17 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
 
 class Question extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
         'package_id',
         'order',
@@ -26,48 +23,61 @@ class Question extends Model
         'options',
         'answers',
         'calculation',
-        'difficulty',
         'hint',
         'explanation',
+        'difficulty',
         'status',
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
     protected $casts = [
-        'options' => 'array',
-        'answers' => 'array',
         'order' => 'integer',
         'points' => 'integer',
         'estimated_time' => 'integer',
-        'context' => 'string',
-        'instructions' => 'string',
-        'calculation' => 'string',
-        'hint' => 'string',
-        'explanation' => 'string',
+        'options' => 'array',
+        'answers' => 'array',
     ];
 
-    /**
-     * Get the package that owns the question.
-     */
-    public function package()
+    public function package(): BelongsTo
     {
         return $this->belongsTo(Package::class);
     }
 
-    public function attempt()
+    public function examAnswers(): HasMany
     {
-        return $this->belongsTo(ExamAttempt::class, 'exam_attempt_id');
+        return $this->hasMany(ExamAnswer::class);
     }
 
-    /**
-     * Scope a query to only include active questions.
-     */
     public function scopeActive($query)
     {
         return $query->where('status', 'active');
+    }
+    public function isAnswerCorrect(string $userAnswer): bool
+    {
+        if (empty($userAnswer)) {
+            return false;
+        }
+
+        $normalizedUserAnswer = strtolower(trim($userAnswer));
+
+        $correctAnswers = collect($this->answers)->map(function ($answer) {
+            return strtolower(trim($answer));
+        });
+
+        return $correctAnswers->contains($normalizedUserAnswer);
+    }
+
+    public function isMultipleChoice(): bool
+    {
+        return $this->type === 'multiple_choice';
+    }
+
+    public function isFillInTheBlank(): bool
+    {
+        return $this->type === 'fill_in_the_blank';
+    }
+
+    public function isCalculation(): bool
+    {
+        return $this->type === 'calculation';
     }
 }

@@ -20,7 +20,6 @@ class ExamAttemptFactory extends Factory
             'user_id' => User::inRandomOrder()->first()->id,
             'package_id' => Package::inRandomOrder()->first()->id,
             'status' => $status,
-            'started_at' => $started,
             'paused_at' => $status === 'in_progress'
                 ? $this->faker->optional()->dateTimeBetween($started, 'now')
                 : null,
