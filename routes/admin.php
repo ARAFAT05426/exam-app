@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\EmailSetting;
 use App\Models\SiteSetting;
 use App\Models\Contact;
+use App\Models\PaymentGateway;
 
 Route::prefix('/admin')->middleware([])->name('admin.')->group(function () {
     // Dashboard
@@ -89,6 +90,19 @@ Route::prefix('settings')->name('settings.')->group(function () {
                 ->withErrors(['failed' => 'Failed to load site settings. Please try again.']);
         }
     })->name('edit');
+
+    // Email settings
+    Route::get('/payment-gateways', function () {
+        try {
+            $gateway = PaymentGateway::firstOrCreate();
+            return view('pages.admin.setting.payment-gateways', compact('gateway'));
+        } catch (\Throwable $e) {
+            Log::error("Email Settings Error: " . $e->getMessage());
+            return redirect()
+                ->back()
+                ->withErrors(['failed' => 'Failed to load email settings. Please try again.']);
+        }
+    })->name('payment-gateways');
 
     // Email settings
     Route::get('/email', function () {

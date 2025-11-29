@@ -131,12 +131,15 @@ new class extends Component {
             </div>
         </div>
         {{-- Google Map --}}
-        <iframe class="w-full h-full"
-            src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d14774.260380585974!2d90.31502656635081!3d22.21862828999556!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2s!5e0!3m2!1sen!2sbd!4v1755318777726!5m2!1sen!2sbd"
-            style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        @if (!empty($site_setting->google_maps_embed_url))
+            <iframe class="size-full" src="{{ $site_setting->google_maps_embed_url }}" style="border:0;"
+                allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+        @endif
 
         {{-- Contact Form --}}
-        <form wire:submit.prevent="submit" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <form wire:submit.prevent="submit"
+            class="{{ empty($site_setting->google_maps_embed_url) ? 'md:col-span-2' : '' }} grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {{-- First Name --}}
             <x-fields.text-field name="first_name" label="First Name" model="first_name" :required="true"
                 :error="$errors->first('first_name')" />

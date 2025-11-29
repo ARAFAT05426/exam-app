@@ -8,5 +8,4 @@
             </article>
         </div>
     </section>
-    <livewire:sections.guest.welcome.what-you-get />
 </x-guest-layout>

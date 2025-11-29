@@ -65,6 +65,12 @@
         }
     </style>
 
+    @if ($site_setting?->custom_css)
+        <style>
+            {!! $site_setting->custom_css !!}
+        </style>
+    @endif
+
 </head>
 
 @php
@@ -94,9 +100,12 @@
         <footer class="mt-3.5 bg-background px-5 py-3.5 text-xs tracking-widest text-center rounded-t-sm shadow-sm">
             Crafted with ❤️ by <a classe="underline text-xxs" href="https://khan-05426.vercel.app">KHAN05426</a>
         </footer>
-        @livewireScripts
-        @stack('scripts')
     </div>
+    @livewireScripts
+    @stack('scripts')
+    {!! $site_setting?->custom_body_scripts !!}
+    {!! $site_setting?->custom_footer_scripts !!}
+    {!! $site_setting?->custom_js !!}
 </body>
 
 </html>

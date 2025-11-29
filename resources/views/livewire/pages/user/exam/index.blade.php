@@ -38,7 +38,7 @@
     @endif
     class="py-8 sm:py-10 md:py-12 xl:py-16"
     >
-    <div class="container space-y-3.5 md:space-y-5 lg:space-y-8">
+    <div class="container">
         {{-- Header --}}
         <div class="flex flex-wrap lg:flex-nowrap items-center justify-between gap-3.5 p-5 md:p-8 border-0.25 shadow-3d">
             <h3 class="h6 font-bold tracking-wider">{{ $package->name }}</h3>
@@ -47,13 +47,14 @@
                 @if ($package->duration && !$finished)
                     <div class="flex items-center gap-2.5" x-show="remaining > 0">
                         <svg class="size-5 md:size-8" viewBox="0 0 24 24" fill="none">
-                            <circle cx="12" cy="13" r="9" stroke="currentColor" stroke-width="1.5" />
-                            <path d="M12 9.5V13.5L14.5 15.5" stroke="currentColor" stroke-width="1.5"
-                                stroke-linecap="round" stroke-linejoin="round" />
-                            <path d="M10 3.5H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                            <path d="M12 3.5V2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                            <path d="M12 8V12L14.5 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                            </path>
+                            <path
+                                d="M7 3.33782C8.47087 2.48697 10.1786 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 10.1786 2.48697 8.47087 3.33782 7"
+                                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
                         </svg>
-                        <span class="h6 font-semibold" x-text="formatTime()"></span>
+                        <span class="h6 font-bold" x-text="formatTime()"></span>
                     </div>
                 @endif
 
@@ -141,79 +142,84 @@
             <livewire:pages.user.exam.partial.questions :questions="$questions" :attempt="$attempt->id" :current="$current"
                 wire:key="question-drawer" />
 
-            {{-- Question Content --}}
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 p-5 md:p-8 border-0.25 shadow-3d">
+            <div class="space-y-3.5 md:space-y-5 lg:space-y-8">
+                {{-- Question Content --}}
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 p-5 md:p-8 border-0.25 shadow-3d">
 
-                <div class="space-y-3.5 md:space-y-5 lg:space-y-8">
-                    <div>{!! $current_question->instructions !!}</div>
+                    <div class="space-y-3.5 md:space-y-5 lg:space-y-8">
+                        <div>{!! $current_question->instructions !!}</div>
+                    </div>
+
+                    <div class="space-y-2.5 md:space-y-3.5">
+                        <div>{!! $current_question->context !!}</div>
+
+                        <h2 class="mb-5 h6 font-medium">
+                            {{ $current_question->question_text }}
+                        </h2>
+
+                        <hr>
+
+                        {{-- MULTIPLE CHOICE --}}
+                        @if ($current_question->type === 'multiple_choice')
+                            <div class="space-y-1.5 md:space-y-2.5">
+                                <label class="font-medium tracking-wide text-base lg:text-lg">Choose The Right
+                                    Option</label>
+                                @foreach ($current_question->options as $opt)
+                                    <label
+                                        class="flex items-center gap-2.5 px-3.5 py-2 border-0.25 border-opacity-50 rounded-sm cursor-pointer hover:bg-surface">
+                                        <input type="radio" wire:model="user_answer" value="{{ $opt }}"
+                                            class="size-4 text-primary">
+                                        <span class="capitalize md:text-lg font-medium">{{ $opt }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        {{-- FILL IN THE BLANK --}}
+                        @if ($current_question->type === 'fill_in_the_blank')
+                            <x-fields.text-field name="user_answer" label="Write your answer here."
+                                model="user_answer" :required="true" :error="$errors->first('user_answer')" />
+                        @endif
+
+                        {{-- CALCULATION --}}
+                        @if ($current_question->type === 'calculation')
+                            <x-fields.textarea-field name="work_shown" label="Write your calculation here."
+                                model="work_shown" rows="8" :required="false" :error="$errors->first('work_shown')" />
+
+                            <x-fields.text-field name="user_answer" label="Write your answer here."
+                                model="user_answer" :required="true" :error="$errors->first('user_answer')" />
+                        @endif
+
+                    </div>
                 </div>
 
-                <div class="space-y-2.5 md:space-y-3.5">
-                    <div>{!! $current_question->context !!}</div>
+                {{-- Navigation --}}
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-2.5">
 
-                    <h2 class="mb-5 h6 font-medium">
-                        {{ $current_question->question_text }}
-                    </h2>
-
-                    <hr>
-
-                    {{-- MULTIPLE CHOICE --}}
-                    @if ($current_question->type === 'multiple_choice')
-                        <div class="space-y-1.5 md:space-y-2.5">
-                            <label class="font-medium tracking-wide text-base lg:text-lg">Choose The Right
-                                Option</label>
-                            @foreach ($current_question->options as $opt)
-                                <label
-                                    class="flex items-center gap-2.5 px-3.5 py-2 border-0.25 border-opacity-50 rounded-sm cursor-pointer hover:bg-surface">
-                                    <input type="radio" wire:model="user_answer" value="{{ $opt }}"
-                                        class="size-4 text-primary">
-                                    <span class="capitalize md:text-lg font-medium">{{ $opt }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                    @endif
-
-                    {{-- FILL IN THE BLANK --}}
-                    @if ($current_question->type === 'fill_in_the_blank')
-                        <x-fields.text-field name="user_answer" label="Write your answer here." model="user_answer"
-                            :required="true" :error="$errors->first('user_answer')" />
-                    @endif
-
-                    {{-- CALCULATION --}}
-                    @if ($current_question->type === 'calculation')
-                        <x-fields.textarea-field name="work_shown" label="Write your calculation here."
-                            model="work_shown" rows="8" :required="false" :error="$errors->first('work_shown')" />
-
-                        <x-fields.text-field name="user_answer" label="Write your answer here." model="user_answer"
-                            :required="true" :error="$errors->first('user_answer')" />
-                    @endif
-
-                </div>
-            </div>
-
-            {{-- Navigation --}}
-            <div class="mt-5 flex flex-wrap items-center justify-between gap-2.5">
-
-                <button wire:click="prev" class="flex items-center gap-2.5 btn px-5 py-2.5 bg-gray-200 font-medium"
-                    @disabled($current == 0)>
-                    <span class="inline-block scale-125">⇦</span> <span class="hidden md:inline-block">PREVIOUS</span>
-                </button>
-
-                <div class="text-base md:text-lg font-semibold">
-                    QUESTION {{ $current + 1 }} OF {{ $questions->count() }}
-                </div>
-
-                @if ($current + 1 == $questions->count())
-                    <button wire:click="finish" class="btn px-5 py-2.5 bg-green-600 text-white font-medium">
-                        FINISH EXAM
+                    <button wire:click="prev"
+                        class="flex items-center gap-2.5 btn px-5 py-2.5 bg-gray-200 font-medium"
+                        @disabled($current == 0)>
+                        <span class="inline-block scale-125">⇦</span> <span
+                            class="hidden md:inline-block">PREVIOUS</span>
                     </button>
-                @else
-                    <button wire:click="next"
-                        class="flex items-center gap-2.5 btn px-5 py-2.5 bg-primary text-white font-medium">
-                        <span class="hidden md:inline-block">NEXT</span> <span class="inline-block scale-125">⇨</span>
-                    </button>
-                @endif
 
+                    <div class="text-base md:text-lg font-semibold">
+                        QUESTION {{ $current + 1 }} OF {{ $questions->count() }}
+                    </div>
+
+                    @if ($current + 1 == $questions->count())
+                        <button wire:click="finish" class="btn px-5 py-2.5 bg-green-600 text-white font-medium">
+                            FINISH EXAM
+                        </button>
+                    @else
+                        <button wire:click="next"
+                            class="flex items-center gap-2.5 btn px-5 py-2.5 bg-primary text-white font-medium">
+                            <span class="hidden md:inline-block">NEXT</span> <span
+                                class="inline-block scale-125">⇨</span>
+                        </button>
+                    @endif
+
+                </div>
             </div>
         @endif
     </div>

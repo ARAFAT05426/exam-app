@@ -107,17 +107,22 @@ return [
                     [
                         'label' => 'Site Appearance',
                         'path' => route('settings.edit'),
-                        'active_pattern' => 'settings.edit',
+                        'active_pattern' => 'settings*',
+                    ],
+                    [
+                        'label' => 'Payment Gateways',
+                        'path' => route('settings.payment-gateways'),
+                        'active_pattern' => 'settings*',
                     ],
                     [
                         'label' => 'Email Settings',
                         'path' => route('settings.email.edit'),
-                        'active_pattern' => 'settings.email*',
+                        'active_pattern' => 'settings*',
                     ],
                     [
                         'label' => 'Change Password',
                         'path' => route('settings.change-password'),
-                        'active_pattern' => 'settings.password*',
+                        'active_pattern' => 'settings*',
                     ],
                 ],
             ],

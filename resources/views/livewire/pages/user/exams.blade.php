@@ -1,75 +1,61 @@
 <?php
 
 use Livewire\Volt\Component;
+use Livewire\WithPagination;
 use App\Models\Subscription;
 use Illuminate\Support\Str;
 
 new class extends Component {
-    /**
-     * The data used to render the component.
-     *
-     * @return array
-     */
+    use WithPagination;
+
+    protected $paginationTheme = 'tailwind';
+
     public function with(): array
     {
         $userId = auth()->id();
 
-        // If the user is not logged in, return an empty collection.
         if (!$userId) {
-            return ['subscriptions' => collect([])];
+            return [
+                'subscriptions' => collect([]),
+            ];
         }
 
-        // Get all active subscriptions for the user and eager load the related package.
-        $subscriptions = Subscription::where('user_id', $userId)
-            ->with('package') // Eager load the package to avoid N+1 queries
-            ->latest()
-            ->get();
-
         return [
-            'subscriptions' => $subscriptions,
+            'subscriptions' => Subscription::where('user_id', $userId)->with('package')->latest()->paginate(9),
         ];
     }
-};
-?>
+}; ?>
 
 <section>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" wire:loading.remove>
         @forelse ($subscriptions as $subscription)
             @if ($subscription->package)
-                <!-- Safeguard in case package is deleted but subscription remains -->
-                <a href="{{ route('user.dashboard.exams.show', $subscription->package->slug) }}"
-                    class="group block p-5 bg-background border-0.25 shadow-3d transition-all duration-300">
-                    <div class="flex items-start justify-between">
-                        <div class="flex-1">
-                            <h3 class="h6 font-semibold group-hover:text-primary transition-all">
-                                {{ $subscription->package->name }}
-                            </h3>
-                            <p class="mt-2.5 md:text-lg line-clamp-2">
-                                {{ Str::limit(strip_tags($subscription->package->description), 120) }}
-                            </p>
-                        </div>
-                    </div>
+                <a href="{{ route('user.dashboard.exams-overview', $subscription->package->slug) }}"
+                    class="group block p-5 md:p-8 bg-background border-0.25 shadow-3d transition-all duration-300">
+
+                    <h3 class="h6 font-semibold group-hover:text-primary transition-all">
+                        {{ $subscription->package->name }}
+                    </h3>
+
+                    <p class="mt-2.5 md:text-lg">
+                        {{ $subscription->package->description }}
+                    </p>
+
                 </a>
             @endif
         @empty
             <div class="col-span-full">
-                <div class="text-center py-12">
-                    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
-                        </path>
-                    </svg>
-                    <h3 class="text-sm font-medium">No active exams</h3>
-                    <p class="text-sm text-gray-500">Get started by purchasing an exam package.</p>
-                    <div class="">
-                        {{-- <a href="{{ route('s.index') }}" class="btn-primary">
-                            Browse Packages
-                        </a> --}}
-                    </div>
+                <div class="text-center py-12 opacity-75">
+                    <h3 class="h5 font-medium">No active exams</h3>
                 </div>
             </div>
         @endforelse
     </div>
+
+    {{-- Pagination --}}
+    <div class="mt-5">
+        {{ $subscriptions->links('pagination::tailwind') }}
+    </div>
+
 </section>

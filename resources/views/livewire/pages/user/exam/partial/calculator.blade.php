@@ -11,7 +11,7 @@ new class extends Component {}; ?>
     x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
     x-transition:leave="transition ease-in duration-300" x-transition:leave-start="translate-x-0"
     x-transition:leave-end="translate-x-full" @click.outside="calculator_drawer = false"
-    class="fixed -top-8 bottom-0 right-0 w-1/4 h-full bg-background p-5 space-y-5 border-l-0.25 z-8">
+    class="fixed inset-y-0 bottom-0 right-0 w-1/4 h-full bg-background p-5 space-y-5 border-l-0.25 z-8">
 
     <div class="mb-5 flex-between">
         <h2 class="h5 font-bold">Questions</h2>

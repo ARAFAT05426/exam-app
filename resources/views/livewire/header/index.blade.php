@@ -18,8 +18,6 @@ new class extends Component {
 }; ?>
 
 <section x-cloak x-data="{ open: false, scrolled: false }" x-init="window.addEventListener('scroll', () => { scrolled = window.scrollY > 100 })" class="relative">
-    <!-- Add a spacer that will maintain the header height when it becomes fixed -->
-    <div x-show="scrolled" class="h-24"></div>
 
     <header class="w-full bg-background transition-all duration-300 z-5"
         :class="{ 'fixed inset-x-0 top-0 bg-opacity-75 backdrop-blur shadow-md': scrolled }">

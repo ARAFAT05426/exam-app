@@ -98,7 +98,7 @@ new class extends Component {
                 <span class="h7 font-medium text-blue-800">Edit Profile</span>
             </a>
 
-            <a href="#"
+            <a href="{{ route('user.dashboard.exams') }}"
                 class="p-5 flex-center flex-col bg-orange-50 hover:bg-orange-100 rounded-xs transition-colors">
                 <div class="text-orange-600 mb-2">
                     <svg class="size-8 md:size-12 xl:size-16" fill="currentColor" viewBox="0 0 256 256">

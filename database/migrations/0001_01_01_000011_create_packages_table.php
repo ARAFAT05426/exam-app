@@ -32,10 +32,7 @@ return new class extends Migration
             // Sorting & Status
             $table->unsignedBigInteger('order')->default(0);
             $table->string('status', 20)->default('active')->index();
-
-            // Timestamps and Soft Deletes
             $table->timestamps();
-            $table->softDeletes();
         });
     }
 

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 new class extends Component {
-    public SiteSetting $siteSetting;
+    public SiteSetting $setting; // Changed from $siteSetting to $setting
 
     // ===== BASIC SITE INFORMATION =====
     public string $site_name = '';
@@ -114,8 +114,8 @@ new class extends Component {
 
     public function mount(): void
     {
-        $this->siteSetting = SiteSetting::firstOrFail();
-        $this->fill($this->siteSetting->toArray());
+        $this->setting = SiteSetting::firstOrFail(); // Changed from $siteSetting to $setting
+        $this->fill($this->setting->toArray()); // Changed from $siteSetting to $setting
     }
 
     protected function rules(): array
@@ -227,7 +227,7 @@ new class extends Component {
         try {
             $validated = $this->validate();
 
-            $this->siteSetting->update($validated);
+            $this->setting->update($validated); // Changed from $siteSetting to $setting
             $this->refreshCache();
 
             session()->flash('success', 'Settings updated successfully!');
@@ -247,10 +247,9 @@ new class extends Component {
     private function refreshCache(): void
     {
         Cache::forget('site_settings');
-        Cache::rememberForever('site_settings', fn() => $this->siteSetting->fresh());
+        Cache::rememberForever('site_settings', fn() => $this->setting->fresh()); // Changed from $siteSetting to $setting
     }
-};
-?>
+}; ?>
 
 <section>
     @foreach (['success', 'error'] as $msg)
@@ -326,11 +325,11 @@ new class extends Component {
                 <x-fields.media-picker name="favicon_path" label="Favicon" model="favicon_path" accept=".ico,.png,.svg"
                     :error="$errors->first('favicon_path')" />
 
-                <x-fields.media-picker name="watermark_path" label="Watermark" model="watermark_path" accept="image/*"
+                {{-- <x-fields.media-picker name="watermark_path" label="Watermark" model="watermark_path" accept="image/*"
                     :error="$errors->first('watermark_path')" />
 
                 <x-fields.media-picker name="placeholder_image_path" label="Placeholder Image"
-                    model="placeholder_image_path" accept="image/*" :error="$errors->first('placeholder_image_path')" />
+                    model="placeholder_image_path" accept="image/*" :error="$errors->first('placeholder_image_path')" /> --}}
             </div>
         </x-common.widget>
 
@@ -561,7 +560,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- System Configuration --}}
-        <x-common.widget class="bg-background pb-5 mb-3.5">
+        {{-- <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 ">System Configuration</h3>
             </x-slot>
@@ -573,10 +572,10 @@ new class extends Component {
                 <x-fields.text-field name="pagination_limit" label="Pagination Limit" model="pagination_limit"
                     type="number" :required="true" :error="$errors->first('pagination_limit')" />
             </div>
-        </x-common.widget>
+        </x-common.widget> --}}
 
         {{-- Additional Information --}}
-        <x-common.widget class="bg-background pb-5 mb-3.5">
+        {{-- <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 ">Additional Information</h3>
             </x-slot>
@@ -594,7 +593,7 @@ new class extends Component {
                 <x-fields.textarea-field name="admin_notes" label="Admin Notes" model="admin_notes" rows="3"
                     :error="$errors->first('admin_notes')" />
             </div>
-        </x-common.widget>
+        </x-common.widget> --}}
 
         {{-- Submit --}}
         <button type="submit" class="w-full btn-primary px-5 py-2.5 md:py-3.5">

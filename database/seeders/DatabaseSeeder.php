@@ -14,6 +14,7 @@ use App\Models\Blog;
 use App\Models\ExamAttempt;
 use App\Models\Faq;
 use App\Models\Package;
+use App\Models\PaymentGateway;
 use App\Models\Question;
 use App\Models\Subscription;
 use App\Models\UserAnswer;
@@ -56,5 +57,6 @@ class DatabaseSeeder extends Seeder
         Review::factory(20)->create();
         Blog::factory(3)->create();
         $this->call(PagesSeeder::class);
+        $this->call(PaymentGatewaysSeeder::class);
     }
 }

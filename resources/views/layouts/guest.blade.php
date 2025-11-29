@@ -117,7 +117,11 @@
             --border_hover: {{ $site_setting->border_hover }};
         }
     </style>
-
+    @if ($site_setting?->custom_css)
+        <style>
+            {!! $site_setting->custom_css !!}
+        </style>
+    @endif
 </head>
 
 <body class="bg-background text-text_primary antialiased"
@@ -139,7 +143,10 @@
     @stack('scripts')
 
     {!! $site_setting?->custom_body_scripts !!}
+    {!! $site_setting?->custom_footer_scripts !!}
+    {!! $site_setting?->custom_js !!}
     {!! $meta?->body_scripts !!}
+
 </body>
 
 
