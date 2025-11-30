@@ -65,8 +65,8 @@
         </select>
 
         <!-- Arrow Icon -->
-        <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none transition-transform duration-300 peer-focus:rotate-180"
-            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="absolute right-3 top-1/2 -translate-y-1/2 size-4 opacity-75 pointer-events-none transition-transform duration-300 peer-focus:rotate-180"
+            fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
         </svg>
     </div>

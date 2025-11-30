@@ -1,16 +1,22 @@
 <?php
 
-use App\Livewire\Forms\LoginForm;
 use Illuminate\Support\Facades\Session;
+use App\Livewire\Forms\LoginForm;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.guest')] class extends Component {
     public LoginForm $form;
 
-    /**
-     * Handle an incoming authentication request.
-     */
+    public function mount()
+    {
+        $url = request()->query('intended');
+
+        if ($url && !str_contains($url, 'login') && !str_contains($url, 'register')) {
+            Session::put('auth.intended', $url);
+        }
+    }
+
     public function login(): void
     {
         $this->validate();
@@ -19,10 +25,13 @@ new #[Layout('layouts.guest')] class extends Component {
 
         Session::regenerate();
 
-        $this->redirectIntended(default: route('user.dashboard.index', absolute: false), navigate: true);
+        $intended = Session::pull('auth.intended');
+
+        $redirectTo = $intended ?: route('user.dashboard.index', absolute: false);
+
+        $this->redirect($redirectTo, navigate: true);
     }
-};
-?>
+}; ?>
 
 <main>
     <x-common.breadcrumb :title="'Login'" :items="[['label' => 'Home', 'url' => route('home')], ['label' => 'Sign In']]" />

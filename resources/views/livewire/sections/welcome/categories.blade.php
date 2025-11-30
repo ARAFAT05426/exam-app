@@ -19,7 +19,7 @@ new class extends Component {
         <h2 class="h3 font-bold text-center">Top <span
                 class="relative after:content-[''] after:absolute after:inset-x-0 after:bottom-1.5 after:w-full after:h-3.5 after:bg-primary after:-z-1">Levels</span>
         </h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-3.5">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8">
             @forelse ($categories as $category)
                 <div class="bg-background border-0.25 shadow-3d transition-all duration-300 overflow-hidden
             hover:-translate-y-1.5"

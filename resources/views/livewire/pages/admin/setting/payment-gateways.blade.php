@@ -116,11 +116,11 @@ new class extends Component {
                 </h3>
             </x-slot>
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <x-fields.text-field name="paypal_sandbox_client_id" label="Sandbox Client ID"
+                <x-fields.password-field name="paypal_sandbox_client_id" label="Sandbox Client ID"
                     model="paypal_sandbox_client_id" :required="$paypal_mode === 'sandbox'" :error="$errors->first('paypal_sandbox_client_id')" />
 
-                <x-fields.text-field name="paypal_sandbox_client_secret" label="Sandbox Client Secret"
-                    model="paypal_sandbox_client_secret" type="password" :required="$paypal_mode === 'sandbox'" :error="$errors->first('paypal_sandbox_client_secret')" />
+                <x-fields.password-field name="paypal_sandbox_client_secret" label="Sandbox Client Secret"
+                    model="paypal_sandbox_client_secret" :required="$paypal_mode === 'sandbox'" :error="$errors->first('paypal_sandbox_client_secret')" />
             </div>
         </x-common.widget>
 
@@ -135,11 +135,11 @@ new class extends Component {
                 </h3>
             </x-slot>
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <x-fields.text-field name="paypal_live_client_id" label="Live Client ID" model="paypal_live_client_id"
-                    :required="$paypal_mode === 'live'" :error="$errors->first('paypal_live_client_id')" />
+                <x-fields.password-field name="paypal_live_client_id" label="Live Client ID"
+                    model="paypal_live_client_id" :required="$paypal_mode === 'live'" :error="$errors->first('paypal_live_client_id')" />
 
-                <x-fields.text-field name="paypal_live_client_secret" label="Live Client Secret"
-                    model="paypal_live_client_secret" type="password" :required="$paypal_mode === 'live'" :error="$errors->first('paypal_live_client_secret')" />
+                <x-fields.password-field name="paypal_live_client_secret" label="Live Client Secret"
+                    model="paypal_live_client_secret" :required="$paypal_mode === 'live'" :error="$errors->first('paypal_live_client_secret')" />
             </div>
         </x-common.widget>
 
@@ -169,11 +169,11 @@ new class extends Component {
                 </h3>
             </x-slot>
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <x-fields.text-field name="stripe_sandbox_publishable_key" label="Sandbox Publishable Key"
+                <x-fields.password-field name="stripe_sandbox_publishable_key" label="Sandbox Publishable Key"
                     model="stripe_sandbox_publishable_key" :required="$stripe_mode === 'sandbox'" :error="$errors->first('stripe_sandbox_publishable_key')" />
 
-                <x-fields.text-field name="stripe_sandbox_secret_key" label="Sandbox Secret Key"
-                    model="stripe_sandbox_secret_key" type="password" :required="$stripe_mode === 'sandbox'" :error="$errors->first('stripe_sandbox_secret_key')" />
+                <x-fields.password-field name="stripe_sandbox_secret_key" label="Sandbox Secret Key"
+                    model="stripe_sandbox_secret_key" :required="$stripe_mode === 'sandbox'" :error="$errors->first('stripe_sandbox_secret_key')" />
             </div>
         </x-common.widget>
 
@@ -188,11 +188,11 @@ new class extends Component {
                 </h3>
             </x-slot>
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <x-fields.text-field name="stripe_live_publishable_key" label="Live Publishable Key"
+                <x-fields.password-field name="stripe_live_publishable_key" label="Live Publishable Key"
                     model="stripe_live_publishable_key" :required="$stripe_mode === 'live'" :error="$errors->first('stripe_live_publishable_key')" />
 
-                <x-fields.text-field name="stripe_live_secret_key" label="Live Secret Key"
-                    model="stripe_live_secret_key" type="password" :required="$stripe_mode === 'live'" :error="$errors->first('stripe_live_secret_key')" />
+                <x-fields.password-field name="stripe_live_secret_key" label="Live Secret Key"
+                    model="stripe_live_secret_key" :required="$stripe_mode === 'live'" :error="$errors->first('stripe_live_secret_key')" />
             </div>
         </x-common.widget>
 

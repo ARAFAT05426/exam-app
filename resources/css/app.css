@@ -96,17 +96,17 @@ th {
 
 /* Base Button Styles */
 .btn {
-    @apply shadow-3d transition-all duration-300 active:scale-95 focus:outline-none;
+    @apply transition-all duration-300 active:scale-95 focus:outline-none;
 }
 
 /* Primary Button */
 .btn-primary {
-    @apply btn font-semibold bg-primary text-white hover:bg-primary_hover;
+    @apply btn font-semibold bg-primary text-white shadow-3d hover:bg-primary_hover;
 }
 
 /* Secondary Button */
 .btn-secondary {
-    @apply btn font-semibold border border-primary text-primary hover:bg-primary hover:text-white;
+    @apply btn font-semibold border-2.5 border-secondary text-secondary shadow-3d-secondary hover:bg-secondary hover:text-white;
 }
 
 /* Outline Button */

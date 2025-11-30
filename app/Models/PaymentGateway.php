@@ -35,7 +35,7 @@ class PaymentGateway extends Model
      * @param string $provider
      * @return array|null
      */
-    public function getCredentials(string $provider): ?array
+    public function credentials(string $provider): ?array
     {
         if ($provider === 'stripe') {
             $mode = $this->stripe_mode;

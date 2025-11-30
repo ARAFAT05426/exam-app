@@ -77,7 +77,6 @@ Route::prefix('/site')->middleware([])->name('site.')->group(function () {
 
 Route::prefix('settings')->name('settings.')->group(function () {
 
-    // Site settings edit page
     // Site settings
     Route::get('/site', function () {
         try {

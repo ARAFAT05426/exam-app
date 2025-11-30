@@ -3,10 +3,20 @@
 
 use Livewire\Volt\Component;
 use App\Models\Package;
+use Illuminate\Support\Facades\Auth;
 
 new class extends Component {
     public Package $package;
     public int $index;
+    public bool $authenticated;
+
+    /**
+     * Initialize the component
+     */
+    public function mount()
+    {
+        $this->authenticated = Auth::check();
+    }
 
     /**
      * Mapping of billing interval values to human-readable labels.
@@ -20,7 +30,7 @@ new class extends Component {
 
 <div class="w-full">
     <div @class([
-        'relative h-full flex flex-col p-5 md:p-8 space-y-3.5 md:space-y-5 rounded shadow-3d overflow-hidden',
+        'relative h-full flex flex-col p-5 md:p-8 space-y-3.5 md:space-y-5 rounded-xl shadow-3d overflow-hidden',
         'border-2.5 border-primary shadow-xl' => $index === 1,
         'border-0.25 shadow' => $index !== 1,
     ])>
@@ -78,10 +88,27 @@ new class extends Component {
             @endif
         </div>
 
-        <a href="{{ route('checkout', $package->slug) }}"
-            class="w-full mt-auto btn-primary py-3.5 md:text-lg text-center rounded">
-            Purchase Now
-        </a>
+        <!-- Show different content based on authentication status -->
+        <div class="mt-auto">
+            @if ($authenticated)
+                <!-- Show checkout component for authenticated users -->
+                <livewire:pages.guest.checkout :package="$package" :setting="$site_setting" />
+            @else
+                <!-- Show login link for guests -->
+                <a href="{{ route('login', ['intended' => url()->current()]) }}"
+                    class="w-full btn-primary py-3.5 md:text-lg text-center rounded inline-block">
+                    Login to Purchase
+                </a>
+
+                <p class="mt-2 text-sm text-center opacity-75">
+                    Don't have an account?
+                    <a href="{{ route('register', ['intended' => url()->current()]) }}"
+                        class="text-primary font-medium">
+                        Sign up
+                    </a>
+                </p>
+            @endif
+        </div>
 
         <div>
             <span class="absolute top-0 left-0 -z-1">

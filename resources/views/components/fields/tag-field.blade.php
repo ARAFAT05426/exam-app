@@ -27,7 +27,7 @@
         </label>
     @endif
 
-    <div x-data="{
+    <div x-cloak x-data="{
         input: '',
         tags: @if ($model) $wire.entangle('{{ $model }}') @else [] @endif,
     

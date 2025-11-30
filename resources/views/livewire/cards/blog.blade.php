@@ -43,7 +43,8 @@ new class extends Component {
         </p>
 
         {{-- Read More Link --}}
-        <a href="{{ route('blogs.show', $blog->slug) }}" class="mt-2.5 inline-block w-fit btn-primary px-8 py-1.5 des">
+        <a href="{{ route('blogs.show', $blog->slug) }}"
+            class="mt-2.5 inline-block w-fit btn-primary px-5 py-2.5 tracking-widest">
             Read More
         </a>
     </div>

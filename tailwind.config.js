@@ -103,7 +103,8 @@ export default {
             },
 
             boxShadow: {
-                '3d': "5px 7.5px 0 0 rgb(var(--primary)/0.5)"
+                '3d': "5px 7.5px 0 0 rgb(var(--primary)/0.5)",
+                '3d-secondary': "5px 7.5px 0 0 rgb(var(--secondary)/0.5)"
             },
 
             aspectRatio: {

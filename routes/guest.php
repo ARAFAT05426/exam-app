@@ -57,6 +57,15 @@ Route::get('/about-us', function () {
     }
 })->name('about');
 
+Route::get('/success', function () {
+    try {
+        return view('pages.guest.success');
+    } catch (\Throwable $e) {
+        Log::error("Success Page Error: " . $e->getMessage());
+        abort(500, "Unable to load Success Page.");
+    }
+})->name('success');
+
 // Static pages
 Route::get('/faqs', function () {
     try {
@@ -75,20 +84,6 @@ Route::get('/contact-us', function () {
         abort(500, "Unable to load contact page.");
     }
 })->name('contact');
-
-Route::get('/checkout/{slug}', function (string $slug) {
-    try {
-        $package = Package::where('slug', $slug)
-            // ->active()
-            ->firstOrFail();
-
-        return view('pages.guest.checkout', compact('package'));
-    } catch (ModelNotFoundException $e) {
-        abort(404, 'Exam package not found.');
-    } catch (\Exception $e) {
-        abort(500, 'An error occurred while retrieving the exam package.');
-    }
-})->middleware(['auth'])->name('checkout');
 
 Route::get('/privacy-policy', function () {
     try {

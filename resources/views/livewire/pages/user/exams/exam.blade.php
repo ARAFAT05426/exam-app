@@ -137,9 +137,9 @@
             </div>
         @else
             {{-- Drawers --}}
-            <livewire:pages.user.exam.partial.calculator wire:key="calculator-drawer" />
+            <livewire:pages.user.exams.partial.calculator wire:key="calculator-drawer" />
 
-            <livewire:pages.user.exam.partial.questions :questions="$questions" :attempt="$attempt->id" :current="$current"
+            <livewire:pages.user.exams.partial.questions :questions="$questions" :attempt="$attempt->id" :current="$current"
                 wire:key="question-drawer" />
 
             <div class="space-y-3.5 md:space-y-5 lg:space-y-8">

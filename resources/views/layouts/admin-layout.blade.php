@@ -105,7 +105,6 @@
     @stack('scripts')
     {!! $site_setting?->custom_body_scripts !!}
     {!! $site_setting?->custom_footer_scripts !!}
-    {!! $site_setting?->custom_js !!}
 </body>
 
 </html>

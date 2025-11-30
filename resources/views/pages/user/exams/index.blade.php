@@ -3,5 +3,5 @@
     ['label' => 'User Panel', 'url' => route('user.dashboard.index')],
     ['label' => 'My Exams'],
 ]">
-    <livewire:pages.user.exam.overview :package="$package" />
+    <livewire:pages.user.exams.index />
 </x-user-layout>

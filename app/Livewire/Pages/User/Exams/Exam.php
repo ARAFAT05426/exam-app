@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire\Pages\User\Exam;
+namespace App\Livewire\Pages\User\Exams;
 
 use App\Models\{ExamAttempt, Package};
 use Illuminate\Support\Collection;
@@ -9,7 +9,7 @@ use Livewire\Attributes\On;
 use Livewire\Component;
 use Carbon\Carbon;
 
-class Index extends Component
+class Exam extends Component
 {
     public Package $package;
     public ExamAttempt $attempt;
@@ -144,9 +144,8 @@ class Index extends Component
             'message' => 'Exam reset successfully. Good luck!',
         ]);
     }
-
     public function render()
     {
-        return view('livewire.pages.user.exam.index');
+        return view('livewire.pages.user.exams.exam');
     }
 }
