@@ -7,7 +7,8 @@ new class extends Component {
     public Blog $blog;
 }; ?>
 
-<article class="group bg-light border-0.25 hover:shadow-sm transition-all duration-300 overflow-hidden flex flex-col">
+<article
+    class="group bg-light border-0.25 border-opacity-35 hover:shadow-sm transition-all duration-300 overflow-hidden flex flex-col">
     {{-- Blog Featured Image --}}
     <a href="{{ route('blogs.show', $blog->slug) }}" class="block overflow-hidden">
         @if ($blog->featured_image)

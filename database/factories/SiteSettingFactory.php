@@ -36,7 +36,7 @@ class SiteSettingFactory extends Factory
             'twitter_url' => 'https://twitter.com/' . $this->faker->userName,
             'instagram_url' => 'https://instagram.com/' . $this->faker->userName,
             'youtube_url' => 'https://youtube.com/' . $this->faker->userName,
-            'linkedin_url' => 'https://linkedin.com/company/' . $this->faker->company,
+            'linkedin_url' => 'https://linkedin.com/company/' . $this->faker->userName,
             'pinterest_url' => 'https://pinterest.com/' . $this->faker->userName,
             'tiktok_url' => 'https://tiktok.com/@' . $this->faker->userName,
             'snapchat_url' => 'https://snapchat.com/add/' . $this->faker->userName,

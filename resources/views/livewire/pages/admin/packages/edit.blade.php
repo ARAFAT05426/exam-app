@@ -59,18 +59,23 @@ new class extends Component {
     {
         return [
             'name' => ['required', 'string', 'max:255', Rule::unique('packages')->ignore($this->package->id)],
-            'slug' => ['required', 'string', 'max:255', Rule::unique('packages')->ignore($this->package->id)],
+            'slug' => ['nullable', 'string', 'max:255', Rule::unique('packages')->ignore($this->package->id)],
             'description' => ['nullable', 'string'],
             'instructions' => ['nullable', 'string'],
             'features' => ['required', 'array'],
             'passing_score' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'duration' => ['nullable', 'integer', 'min:1'],
             'price' => ['required', 'numeric', 'min:0'],
-            'billing_interval' => ['required', Rule::in(['one_time', 'monthly', 'yearly'])],
+            'billing_interval' => ['nullable', Rule::in(['one_time', 'monthly', 'yearly'])],
             'order' => ['required', 'integer', 'min:0'],
             'status' => ['required', Rule::in(['active', 'draft'])],
             'category_id' => ['nullable', 'exists:categories,id'],
         ];
+    }
+
+    public function updatedName($value): void
+    {
+        $this->slug = Str::slug($value);
     }
 
     /**
@@ -111,7 +116,7 @@ new class extends Component {
 };
 ?>
 
-<section>
+<section class="space-y-5">
     @foreach (['success', 'error', 'info', 'warning'] as $msg)
         @if (session()->has($msg))
             <x-common.flash-message timeout="1500" :type="$msg" :message="session($msg)" />
@@ -133,7 +138,7 @@ new class extends Component {
                     ->get(['id', 'name'])
                     ->map(fn($category) => ['value' => $category->id, 'label' => $category->name])
                     ->toArray()"
-                    :error="$errors->first('category_id')" />
+                    :required="true" :error="$errors->first('category_id')" />
                 <x-fields.numeric-field name="order" label="Order" model="order" min="0" :error="$errors->first('order')" />
 
                 <div class="col-span-1 md:col-span-2">
@@ -158,12 +163,12 @@ new class extends Component {
 
                 <x-fields.numeric-field name="price" label="Price" model="price" type="number" step="any"
                     :required="true" :error="$errors->first('price')" />
-                <x-fields.select-field name="billing_interval" label="Billing Interval" model="billing_interval"
+                {{-- <x-fields.select-field name="billing_interval" label="Billing Interval" model="billing_interval"
                     :options="[
                         ['value' => 'one_time', 'label' => 'One Time'],
                         ['value' => 'monthly', 'label' => 'Monthly'],
                         ['value' => 'yearly', 'label' => 'Yearly'],
-                    ]" :required="true" :error="$errors->first('billing_interval')" />
+                    ]" :required="true" :error="$errors->first('billing_interval')" /> --}}
                 <x-fields.select-field name="status" label="Status" model="status" :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]"
                     :required="true" :error="$errors->first('status')" />
             </div>
@@ -173,4 +178,6 @@ new class extends Component {
             Update Package
         </button>
     </form>
+
+    <livewire:pages.admin.questions.index :package="$package" />
 </section>

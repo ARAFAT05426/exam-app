@@ -55,6 +55,10 @@ new class extends Component {
         {!! $package->description !!}
     </div>
 
+    <div class="prose prose-sm sm:prose-base md:prose-lg max-w-none">
+        {!! $package->instructions !!}
+    </div>
+
     <a href="{{ route('user.dashboard.exam', $package->slug) }}"
         class="w-full inline-block text-center btn-primary px-5 py-3.5 ">
         Start Exam

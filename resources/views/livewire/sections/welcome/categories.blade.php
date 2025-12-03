@@ -31,7 +31,7 @@ new class extends Component {
                         @endif
                         <a href="{{ route('slug.show', $category->slug) }}"
                             class="inline-flex items-center text-primary hover:text-primary-hover font-medium">
-                            View Category
+                            Explore Level
                             <svg class="ml-1.5 mt-1 size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M5 12h14" />

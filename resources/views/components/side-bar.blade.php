@@ -6,7 +6,7 @@
     <!-- Logo Header -->
     <div class="px-8 py-1.5 flex-between border-b-0.25">
         <x-common.application-logo href="{{ route('home') }}"
-            class="w-12 sm:w-16 md:w-20 lg:w-24 xl:w-28 h-auto text-primary" />
+            class="h-12 sm:h-16 md:h-20 lg:h-24 xl:h-28 w-auto text-primary" />
 
         <!-- Close button visible only below lg -->
         <button class="lg:hidden" @click="sidebarOpen = false" aria-label="Close sidebar">

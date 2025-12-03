@@ -51,7 +51,7 @@ new class extends Component {
     <div class="bg-background p-5 custom-scroll overflow-x-auto">
 
         <div class="mb-5 flex items-center justify-start md:justify-end">
-            <a href="{{ route('admin.reviews.create') }}" class="btn-primary px-4 py-2 text-sm">
+            <a href="{{ route('admin.reviews.create') }}" class="btn-primary px-5 py-2.5 text-sm">
                 Add New Review
             </a>
         </div>

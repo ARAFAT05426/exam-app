@@ -55,9 +55,6 @@ class PaymentService
 
             // Ensure success_url includes session_id placeholder
             $success_url = $options['success_url'] ?? route('payment.success');
-            if (!str_contains($success_url, '{CHECKOUT_SESSION_ID}')) {
-                $success_url = rtrim($success_url, '/') . '?session_id={CHECKOUT_SESSION_ID}';
-            }
 
             $session = Session::create([
                 'payment_method_types' => ['card'],

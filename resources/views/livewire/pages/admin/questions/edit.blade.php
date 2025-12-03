@@ -34,12 +34,18 @@ new class extends Component {
     public ?string $hint = null;
     public ?string $explanation = null;
 
+    // Redirect URL
+    public string $redirect_url = '';
+
     /**
      * Mount the component with the question data.
      */
     public function mount(Question $question): void
     {
         $this->question = $question;
+
+        // Store the previous URL for redirecting after update
+        $this->redirect_url = session()->get('redirect_url', url()->previous());
 
         // Populate all public properties from the model
         $this->package_id = $question->package_id;
@@ -70,7 +76,14 @@ new class extends Component {
     {
         return [
             'package_id' => ['nullable', 'exists:packages,id'],
-            'order' => ['required', 'integer', 'min:1'],
+            'order' => [
+                'required',
+                'integer',
+                'min:1',
+                Rule::unique('questions', 'order')
+                    ->ignore($this->question->id) // Ignore the current question
+                    ->where(fn($query) => $query->where('package_id', $this->package_id)), // But only within the same package
+            ],
             'points' => ['required', 'integer', 'min:1'],
             'estimated_time' => ['nullable', 'integer', 'min:1'],
             'question_text' => ['required', 'string'],
@@ -112,7 +125,12 @@ new class extends Component {
             $this->question->update($validated);
 
             session()->flash('success', 'Question updated successfully!');
-            return redirect()->route('admin.questions.index');
+
+            // Clear the redirect URL from session
+            session()->forget('redirect_url');
+
+            // Redirect to the stored URL if it exists, otherwise to questions index
+            return $this->redirect_url ? redirect($this->redirect_url) : redirect()->route('admin.questions.index');
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->dispatch('alert', [
                 'type' => 'warning',
@@ -131,8 +149,7 @@ new class extends Component {
             ]);
         }
     }
-};
-?>
+}; ?>
 
 <section>
     @foreach (['success', 'error', 'info', 'warning'] as $msg)
@@ -149,12 +166,11 @@ new class extends Component {
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <x-fields.select-field name="package_id" label="Package" model="package_id" :options="App\Models\Package::orderBy('name', 'asc')
-                    ->get(['id', 'name'])
-                    ->map(fn($package) => ['value' => $package->id, 'label' => $package->name])
-                    ->prepend(['value' => null, 'label' => 'No Package'])
-                    ->toArray()"
-                    :error="$errors->first('package_id')" />
+                <x-fields.select-field name="package_id" label="Package" model="package_id" :required="true"
+                    :options="App\Models\Package::orderBy('name')
+                        ->get(['id', 'name'])
+                        ->map(fn($package) => ['value' => $package->id, 'label' => $package->name])
+                        ->toArray()" :error="$errors->first('package_id')" />
 
                 <x-fields.select-field name="type" label="Question Type" model="type" :required="true"
                     :options="[
@@ -167,8 +183,6 @@ new class extends Component {
                     :error="$errors->first('order')" />
                 <x-fields.numeric-field name="points" label="Points" model="points" min="1" :required="true"
                     :error="$errors->first('points')" />
-                <x-fields.numeric-field name="estimated_time" label="Estimated Time (seconds)" model="estimated_time"
-                    min="1" :error="$errors->first('estimated_time')" />
                 <x-fields.select-field name="difficulty" label="Difficulty" model="difficulty" :required="true"
                     :options="[
                         ['value' => 'easy', 'label' => 'Easy'],
@@ -226,7 +240,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Hints & Explanations --}}
-        <x-common.widget class="bg-background pb-5 mb-3.5">
+        {{-- <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Hints & Explanations</h3>
             </x-slot>
@@ -236,7 +250,7 @@ new class extends Component {
                 <x-fields.textarea-field name="explanation" label="Explanation (Optional)" model="explanation"
                     rows="3" :error="$errors->first('explanation')" />
             </div>
-        </x-common.widget>
+        </x-common.widget> --}}
 
         <button type="submit" class="w-full btn-primary px-5 py-2.5">
             Update Question

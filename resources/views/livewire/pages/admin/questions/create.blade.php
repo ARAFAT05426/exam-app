@@ -21,19 +21,38 @@ new class extends Component {
     public ?string $hint = null;
     public ?string $explanation = null;
     public string $status = 'active';
+    public string $redirect_url = '';
 
     // Initialize the component
     public function mount()
     {
+        // Store the previous URL for redirecting after save
+        $this->redirect_url = session()->get('redirect_url', url()->previous());
+
+        // If a package_id is passed in the URL, use it
+        if (request()->has('package_id')) {
+            $this->package_id = request('package_id');
+        }
+
         // Debug: Log that the component has mounted
-        \Log::info('Create Question component mounted');
+        \Log::info('Create Question component mounted', [
+            'redirect_url' => $this->redirect_url,
+            'package_id' => $this->package_id,
+        ]);
     }
 
     protected function rules(): array
     {
         return [
-            'package_id' => ['nullable', 'exists:packages,id'],
-            'order' => ['required', 'integer', 'min:1'],
+            'package_id' => ['required', 'exists:packages,id'],
+            'order' => [
+                'required',
+                'integer',
+                'min:1',
+                Rule::unique('questions', 'order')
+                    ->ignore($this->question->id) // Ignore the current question
+                    ->where(fn($query) => $query->where('package_id', $this->package_id)), // But only within the same package
+            ],
             'points' => ['required', 'integer', 'min:1'],
             'estimated_time' => ['nullable', 'integer', 'min:1'],
             'question_text' => ['required', 'string'],
@@ -58,9 +77,9 @@ new class extends Component {
         ];
     }
 
-    public function store()
+    public function save()
     {
-        // Debug: Log that the store method was called
+        // Debug: Log that the save method was called
         \Log::info('Store method called', [
             'package_id' => $this->package_id,
             'question_text' => $this->question_text,
@@ -87,7 +106,12 @@ new class extends Component {
             \Log::info('Question created', ['question_id' => $question->id]);
 
             session()->flash('success', 'Question created successfully!');
-            return redirect()->route('admin.questions.index');
+
+            // Clear the redirect URL from session
+            session()->forget('redirect_url');
+
+            // Redirect to the stored URL if it exists, otherwise to questions index
+            return $this->redirect_url ? redirect($this->redirect_url) : redirect()->route('admin.questions.index');
         } catch (\Illuminate\Validation\ValidationException $e) {
             // Debug: Log validation errors
             \Log::warning('Validation failed', ['errors' => $e->errors()]);
@@ -109,8 +133,7 @@ new class extends Component {
             ]);
         }
     }
-};
-?>
+}; ?>
 
 <section>
     @foreach (['success', 'error', 'info', 'warning'] as $msg)
@@ -119,7 +142,7 @@ new class extends Component {
         @endif
     @endforeach
 
-    <form wire:submit.prevent="store">
+    <form wire:submit.prevent="save">
         {{-- Question Identity --}}
         <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
@@ -127,12 +150,11 @@ new class extends Component {
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <x-fields.select-field name="package_id" label="Package" model="package_id" :options="App\Models\Package::orderBy('name', 'asc')
-                    ->get(['id', 'name'])
-                    ->map(fn($package) => ['value' => $package->id, 'label' => $package->name])
-                    ->prepend(['value' => null, 'label' => 'No Package'])
-                    ->toArray()"
-                    :error="$errors->first('package_id')" />
+                <x-fields.select-field name="package_id" label="Package" model="package_id" :required="true"
+                    :options="App\Models\Package::orderBy('name')
+                        ->get(['id', 'name'])
+                        ->map(fn($package) => ['value' => $package->id, 'label' => $package->name])
+                        ->toArray()" :error="$errors->first('package_id')" />
 
                 <x-fields.select-field name="type" label="Question Type" model="type" :required="true"
                     :options="[
@@ -145,8 +167,6 @@ new class extends Component {
                     :error="$errors->first('order')" />
                 <x-fields.numeric-field name="points" label="Points" model="points" min="1" :required="true"
                     :error="$errors->first('points')" />
-                <x-fields.numeric-field name="estimated_time" label="Estimated Time (seconds)" model="estimated_time"
-                    min="1" :error="$errors->first('estimated_time')" />
                 <x-fields.select-field name="difficulty" label="Difficulty" model="difficulty" :required="true"
                     :options="[
                         ['value' => 'easy', 'label' => 'Easy'],
@@ -203,7 +223,7 @@ new class extends Component {
         </x-common.widget>
 
         {{-- Hints & Explanations --}}
-        <x-common.widget class="bg-background pb-5 mb-3.5">
+        {{-- <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Hints & Explanations</h3>
             </x-slot>
@@ -213,7 +233,7 @@ new class extends Component {
                 <x-fields.textarea-field name="explanation" label="Explanation (Optional)" model="explanation"
                     rows="4" :error="$errors->first('explanation')" />
             </div>
-        </x-common.widget>
+        </x-common.widget> --}}
 
         <button type="submit" class="w-full btn-primary px-5 py-2.5">
             Create Question

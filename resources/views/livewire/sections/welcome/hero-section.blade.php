@@ -40,7 +40,7 @@ new class extends Component {
                         @if ($loop->first) fetchpriority="high" decoding="sync" @endif>
 
                     <!-- Gradient Overlay -->
-                    <div class="absolute inset-0 md:inset-y-0 md:left-0 w-full md:w-3/4 bg-primary/95"
+                    <div class="absolute inset-0 md:inset-y-0 md:left-0 w-full md:w-3/4 bg-primary/90"
                         style="clip-path: polygon(0 0, 100% 0, 85% 100%, 0% 100%);"></div>
 
                     <!-- Text Container -->
@@ -72,6 +72,19 @@ new class extends Component {
                 <p class="des italic">No hero banners available</p>
             </div>
         @endforelse
+        @if (count($slides) > 1)
+            <div class="absolute bottom-2.5 left-1/2 transform -translate-x-1/2 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-all duration-300"
+                role="tablist">
+                @foreach (range(0, count($slides) - 1) as $i)
+                    <button x-on:click="goTo({{ $i }})" class="h-3 border-0.25 transition-all duration-300"
+                        :class="current === {{ $i }} ? 'w-8 bg-primary' : 'w-3.5 bg-background/75'"
+                        role="tab" :aria-selected="current === {{ $i }}"
+                        :tabindex="current === {{ $i }} ? '0' : '-1'">
+                        <span class="sr-only">Go to slide {{ $i + 1 }}</span>
+                    </button>
+                @endforeach
+            </div>
+        @endif
     </div>
 </section>
 

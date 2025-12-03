@@ -53,8 +53,8 @@ new class extends Component {
     <div class="bg-background p-5 custom-scroll overflow-x-auto">
 
         <div class="flex-end mb-5">
-            <a href="{{ route('admin.categories.create') }}" class="btn-primary px-4 py-2 text-sm">
-                Add New Category
+            <a href="{{ route('admin.categories.create') }}" class="btn-primary px-5 py-2.5 text-sm">
+                Add New Level
             </a>
         </div>
 
@@ -64,10 +64,10 @@ new class extends Component {
                     <tr class="tracking-wider">
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">#</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-left">Name</th>
-                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Slug</th> <!-- New column -->
-                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Order</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Slug</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Status</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Last Updated</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Order</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Actions</th>
                     </tr>
                 </thead>
@@ -82,15 +82,15 @@ new class extends Component {
                             </td>
                             <td class="px-5 py-2.5 border border-dashed ">
                                 {{ $category->slug }}
-                            </td> <!-- Display slug -->
-                            <td class="px-5 py-2.5 text-center border border-dashed ">
-                                {{ $category->order }}
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed font-semibold capitalize">
                                 <x-common.status-pill :variant="strtolower($category->status)" :text="strtolower($category->status)" />
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ $category->updated_at->format('Y-m-d | H:i') }}
+                            </td>
+                            <td class="px-5 py-2.5 text-center border border-dashed ">
+                                {{ $category->order }}
                             </td>
                             <td class="px-5 py-2.5 border border-dashed">
                                 <div class="flex justify-center gap-2">

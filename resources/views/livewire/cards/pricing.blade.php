@@ -1,14 +1,15 @@
 <?php
-// resources/views/livewire/components/pricing-card.blade.php
 
 use Livewire\Volt\Component;
 use App\Models\Package;
+use App\Models\Subscription;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component {
     public Package $package;
     public int $index;
     public bool $authenticated;
+    public bool $enrolled = false;
 
     /**
      * Initialize the component
@@ -16,6 +17,10 @@ new class extends Component {
     public function mount()
     {
         $this->authenticated = Auth::check();
+
+        if ($this->authenticated) {
+            $this->enrolled = Subscription::where('user_id', Auth::id())->where('package_id', $this->package->id)->where('status', 'active')->exists();
+        }
     }
 
     /**
@@ -28,7 +33,7 @@ new class extends Component {
     ];
 }; ?>
 
-<div class="w-full">
+<div class="h-full w-full">
     <div @class([
         'relative h-full flex flex-col p-5 md:p-8 space-y-3.5 md:space-y-5 rounded-xl shadow-3d overflow-hidden',
         'border-2.5 border-primary shadow-xl' => $index === 1,
@@ -90,11 +95,18 @@ new class extends Component {
 
         <!-- Show different content based on authentication status -->
         <div class="mt-auto">
+
             @if ($authenticated)
-                <!-- Show checkout component for authenticated users -->
-                <livewire:pages.guest.checkout :package="$package" :setting="$site_setting" />
+
+                @if ($enrolled)
+                    <button
+                        class="w-full py-3.5 md:text-lg text-center rounded bg-gray-300 text-gray-700 font-semibold cursor-not-allowed">
+                        Already Enrolled
+                    </button>
+                @else
+                    <livewire:pages.guest.checkout :package="$package" :setting="$site_setting" />
+                @endif
             @else
-                <!-- Show login link for guests -->
                 <a href="{{ route('login', ['intended' => url()->current()]) }}"
                     class="w-full btn-primary py-3.5 md:text-lg text-center rounded inline-block">
                     Login to Purchase
@@ -108,7 +120,9 @@ new class extends Component {
                     </a>
                 </p>
             @endif
+
         </div>
+
 
         <div>
             <span class="absolute top-0 left-0 -z-1">

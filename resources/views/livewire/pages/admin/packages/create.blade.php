@@ -24,21 +24,26 @@ new class extends Component {
     {
         return [
             'name' => ['required', 'string', 'max:255', 'unique:packages,name'],
-            'slug' => ['required', 'string', 'max:255', 'unique:packages,slug'],
+            'slug' => ['nullable', 'string', 'max:255', 'unique:packages,slug'],
             'description' => ['nullable', 'string'],
             'instructions' => ['nullable', 'string'],
             'features' => ['required', 'array'],
             'passing_score' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'duration' => ['nullable', 'integer', 'min:1'],
             'price' => ['required', 'numeric', 'min:0'],
-            'billing_interval' => ['required', Rule::in(['one_time', 'monthly', 'yearly'])],
+            'billing_interval' => ['nullable', Rule::in(['one_time', 'monthly', 'yearly'])],
             'order' => ['required', 'integer', 'min:0'],
             'status' => ['required', Rule::in(['active', 'draft'])],
-            'category_id' => ['nullable', 'exists:categories,id'],
+            'category_id' => ['required', 'exists:categories,id'],
         ];
     }
 
-    public function store()
+    public function updatedName($value): void
+    {
+        $this->slug = Str::slug($value);
+    }
+
+    public function save()
     {
         try {
             $validated = $this->validate();
@@ -80,7 +85,7 @@ new class extends Component {
         @endif
     @endforeach
 
-    <form wire:submit.prevent="store">
+    <form wire:submit.prevent="save">
         {{-- Basic Package Information --}}
         <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
@@ -90,13 +95,13 @@ new class extends Component {
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <x-fields.text-field name="name" label="Package Name" model="name" :required="true"
                     :error="$errors->first('name')" />
-                <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
+                <x-fields.text-field name="slug" label="Slug" model="slug" :error="$errors->first('slug')" />
 
                 <x-fields.select-field name="category_id" label="Category" model="category_id" :options="App\Models\Category::orderBy('order', 'asc')
                     ->get(['id', 'name'])
                     ->map(fn($category) => ['value' => $category->id, 'label' => $category->name])
                     ->toArray()"
-                    :error="$errors->first('category_id')" />
+                    :required="true" :error="$errors->first('category_id')" />
 
                 <x-fields.numeric-field name="order" label="Order" model="order" min="0" :error="$errors->first('order')" />
 
@@ -122,12 +127,12 @@ new class extends Component {
 
                 <x-fields.numeric-field name="price" label="Price" model="price" type="number" step="any"
                     :required="true" :error="$errors->first('price')" />
-                <x-fields.select-field name="billing_interval" label="Billing Interval" model="billing_interval"
+                {{-- <x-fields.select-field name="billing_interval" label="Billing Interval" model="billing_interval"
                     :options="[
                         ['value' => 'one_time', 'label' => 'One Time'],
                         ['value' => 'monthly', 'label' => 'Monthly'],
                         ['value' => 'yearly', 'label' => 'Yearly'],
-                    ]" :required="true" :error="$errors->first('billing_interval')" />
+                    ]" :required="true" :error="$errors->first('billing_interval')" /> --}}
                 <x-fields.select-field name="status" label="Status" model="status" :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]"
                     :required="true" :error="$errors->first('status')" />
             </div>

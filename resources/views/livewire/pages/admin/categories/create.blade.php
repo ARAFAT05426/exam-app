@@ -16,7 +16,7 @@ new class extends Component {
     {
         return [
             'name' => ['required', 'string', 'max:255', 'unique:categories,name'],
-            'slug' => ['required', 'string', 'max:255', 'unique:categories,slug'],
+            'slug' => ['nullable', 'string', 'max:255', 'unique:categories,slug'],
             'description' => ['nullable', 'string'],
             'order' => ['required', 'integer', 'min:1'],
             'status' => ['required', Rule::in(['active', 'draft'])],
@@ -77,7 +77,7 @@ new class extends Component {
 
                 <x-fields.text-field name="name" label="Name" model="name" :required="true" :error="$errors->first('name')" />
 
-                <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
+                <x-fields.text-field name="slug" label="Slug" model="slug" :error="$errors->first('slug')" />
 
                 <x-fields.numeric-field name="order" label="Order" model="order" min="1" :error="$errors->first('order')" />
 
@@ -86,8 +86,7 @@ new class extends Component {
             </div>
 
             <div class="px-5 md:px-8 py-3.5">
-                <x-fields.textarea-field name="description" label="Description" model="description"
-                    :error="$errors->first('description')" />
+                <x-fields.textarea-field name="description" label="Description" model="description" :error="$errors->first('description')" />
             </div>
         </x-common.widget>
 

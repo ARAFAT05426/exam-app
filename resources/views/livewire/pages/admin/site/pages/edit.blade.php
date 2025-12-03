@@ -153,7 +153,7 @@ new class extends Component {
                 <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
 
                 <div class="col-span-1 md:col-span-2">
-                    <x-fields.editor-field name="content" label="Content" model="content" :value="$content"
+                    <x-fields.rich-field name="content" label="Content" model="content" :value="$content"
                         :error="$errors->first('content')" />
                 </div>
 

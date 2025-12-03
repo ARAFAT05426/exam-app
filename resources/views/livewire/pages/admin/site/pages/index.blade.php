@@ -52,7 +52,7 @@ new class extends Component {
     <div class="bg-background p-5 mx-0.5 custom-scroll overflow-x-auto">
 
         <div class="flex items-center justify-start md:justify-end mb-5">
-            <a href="{{ route('site.pages.create') }}" class="btn-primary px-4 py-2 text-sm">
+            <a href="{{ route('site.pages.create') }}" class="btn-primary px-5 py-2.5 text-sm">
                 Add New Page
             </a>
         </div>

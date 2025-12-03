@@ -13,28 +13,120 @@ new class extends Component {
     {
         $user = Auth::user();
 
-        $stripe_session_id = request()->get('session_id');
-        $paypal_order_id = request()->get('token');
-        $paypal_payer_iD = request()->get('PayerID');
+        $package_id = request()->get('package_id');
+        $stripe_session = request()->get('session_id');
+        $paypal_order = request()->get('token');
+        $paypal_payer = request()->get('PayerID');
+
+        if (!$package_id) {
+            $this->message = 'Package not found.';
+            return;
+        }
+
+        // -----------------------------
+        // STRIPE PAYMENT
+        // -----------------------------
+        if ($stripe_session) {
+            $result = $payment->verify_stripe_session($stripe_session);
+
+            if (!$result->success) {
+                \Log::error('Stripe session error: ' . $result->message);
+                $this->message = 'Stripe payment failed. Please try again or contact support.';
+                return;
+            }
+
+            $created = $this->subscribe(user_id: $user->id, package_id: $package_id, method: 'stripe', payment_result: $result);
+
+            $this->message = $created ? 'Payment successful!' : 'You are already subscribed.';
+            return;
+        }
+
+        // -----------------------------
+        // PAYPAL PAYMENT
+        // -----------------------------
+        if ($paypal_order && $paypal_payer) {
+            // Check if subscription already exists for this order
+            if (Subscription::where('payment_id', $paypal_order)->exists()) {
+                $this->message = 'You are already subscribed.';
+                return;
+            }
+
+            $result = $payment->capture_paypal_order($paypal_order);
+
+            if (!$result->success) {
+                \Log::error('Stripe session error: ' . $result->message);
+                $this->message = 'PayPal payment failed. Please try again or contact support.';
+                return;
+            }
+
+            $created = $this->subscribe(user_id: $user->id, package_id: $package_id, method: 'paypal', payment_result: $result);
+
+            $this->message = $created ? 'Payment successful!' : 'You are already subscribed.';
+            return;
+        }
+
+        $this->message = 'Invalid payment callback.';
     }
 
-    private function createSubscription($userId, $packageId, $paymentResult, $method)
+    private function subscribe($user_id, $package_id, $method, $payment_result)
     {
-        $package = Package::findOrFail($packageId);
+        $package = Package::findOrFail($package_id);
 
-        Subscription::create([
-            'user_id' => $userId,
+        // ----------------------------------------------------
+        // Prevent duplicates
+        // ----------------------------------------------------
+        if (Subscription::where('payment_id', $payment_result->transactionId)->exists()) {
+            return false;
+        }
+
+        if (Subscription::where('user_id', $user_id)->where('status', 'active')->exists()) {
+            return false;
+        }
+
+        // ----------------------------------------------------
+        // Create subscription
+        // ----------------------------------------------------
+        $subscription = Subscription::create([
+            'user_id' => $user_id,
             'package_id' => $package->id,
             'status' => 'active',
             'price' => $package->price,
             'billing_interval' => $package->billing_interval,
-            'payment_id' => $paymentResult->transactionId,
-            'payment_method' => $method,
-            'invoice_data' => $paymentResult->data,
+            'payment_id' => $payment_result->transactionId,
+            'payment_method' => ucfirst($method),
+            'invoice_data' => $payment_result->data,
+            'notes' => null,
         ]);
+
+        // ----------------------------------------------------
+        // Send raw/plain-text confirmation email
+        // ----------------------------------------------------
+        try {
+            $body = "Hello {$subscription->user->name},\n\n";
+            $body .= "Your subscription is now active!\n\n";
+            $body .= "Subscription Details:\n";
+            $body .= "Package: {$package->name}\n";
+            $body .= "Price: {$subscription->price}\n";
+            $body .= "Billing Interval: {$subscription->billing_interval}\n";
+            $body .= "Payment Method: {$subscription->payment_method}\n";
+            $body .= "Payment ID: {$subscription->payment_id}\n";
+            $body .= "Status: {$subscription->status}\n\n";
+            $body .= "Thank you for your subscription!\n";
+            $body .= "Regards,\n";
+            $body .= 'The Team';
+
+            \Mail::raw($body, function ($message) use ($subscription) {
+                $message->to($subscription->user->email)->subject('Subscription Confirmation');
+            });
+        } catch (\Exception $e) {
+            \Log::error('Subscription email failed: ' . $e->getMessage());
+        }
+
+        return true;
     }
-};
-?>
+}; ?>
+
+
 <section class="py-6 sm:py-8 md:py-10 lg:py-12 xl:py-16">
     <div class="container space-y-2.5 text-center">
         <svg class="m-auto size-20 md:size-28 text-green-600" fill="currentColor" viewBox="0 0 512 512">
@@ -57,7 +149,7 @@ new class extends Component {
                 d="M349.398,153.418c-9.284,0-17.994,3.597-24.527,10.131L213.548,274.871l-26.417-26.42 c-6.532-6.532-15.242-10.129-24.525-10.129c-9.284,0-17.995,3.599-24.526,10.131c-6.534,6.534-10.133,15.244-10.133,24.527 c0,9.283,3.598,17.993,10.132,24.527l51.017,51.016l0.441,0.433c0.076,0.075,0.155,0.148,0.234,0.221l0.449,0.415 c0.065,0.063,0.133,0.123,0.201,0.181l0.46,0.404c0.063,0.054,0.125,0.109,0.189,0.16l0.467,0.392 c0.062,0.05,0.123,0.102,0.186,0.153l0.473,0.378c0.083,0.067,0.168,0.131,0.252,0.196l0.482,0.363 c0.077,0.059,0.156,0.114,0.235,0.171l0.489,0.348c0.067,0.046,0.134,0.094,0.202,0.14l0.495,0.334 c0.07,0.048,0.141,0.094,0.211,0.14l0.504,0.323c0.076,0.048,0.153,0.096,0.229,0.144l0.509,0.308 c0.085,0.052,0.172,0.102,0.258,0.153l0.514,0.291c0.068,0.039,0.135,0.077,0.204,0.114l0.519,0.28 c0.075,0.039,0.149,0.079,0.224,0.118l0.525,0.267c0.085,0.044,0.171,0.085,0.257,0.127l0.531,0.252 c0.077,0.037,0.156,0.073,0.235,0.109l0.534,0.24c0.081,0.035,0.163,0.07,0.245,0.107l0.542,0.225 c0.07,0.029,0.142,0.059,0.212,0.088l0.542,0.212c0.088,0.033,0.175,0.067,0.263,0.098l0.552,0.201 c0.089,0.031,0.177,0.063,0.266,0.092l0.55,0.184c0.077,0.025,0.156,0.05,0.235,0.075l0.556,0.171 c0.087,0.027,0.175,0.052,0.264,0.077l0.559,0.157c0.059,0.017,0.118,0.033,0.178,0.048l0.559,0.146 c0.112,0.029,0.225,0.057,0.337,0.083l0.567,0.127c0.062,0.015,0.123,0.027,0.185,0.039l0.567,0.118 c0.104,0.021,0.206,0.042,0.309,0.059l0.313,0.057c0.172,0.035,0.345,0.065,0.521,0.092l0.571,0.088 c0.065,0.009,0.129,0.019,0.194,0.027l0.573,0.075c0.095,0.013,0.19,0.025,0.285,0.035l0.573,0.061 c0.064,0.006,0.129,0.013,0.195,0.017l0.575,0.05c0.11,0.011,0.219,0.019,0.329,0.025l0.577,0.031 c0.076,0.004,0.153,0.009,0.228,0.011l0.575,0.021c0.071,0.002,0.143,0.004,0.213,0.004l0.577,0.009 c0.051,0.002,0.104,0.002,0.155,0.002c0.051,0,0.104,0,0.154-0.002l0.577-0.009c0.07,0,0.142-0.002,0.212-0.004l0.576-0.021 c0.09-0.002,0.178-0.006,0.268-0.013l0.577-0.033c0.084-0.006,0.17-0.013,0.255-0.019l0.573-0.048 c0.075-0.006,0.151-0.015,0.225-0.021l0.575-0.061c0.095-0.011,0.19-0.021,0.284-0.033l0.575-0.077 c0.068-0.008,0.137-0.019,0.205-0.029l0.569-0.085c0.175-0.027,0.349-0.059,0.521-0.094l0.312-0.054 c0.099-0.019,0.2-0.037,0.298-0.059l0.568-0.116c0.078-0.017,0.155-0.033,0.233-0.052l0.565-0.129 c0.082-0.019,0.163-0.039,0.244-0.061l0.562-0.144c0.077-0.019,0.155-0.039,0.233-0.063l0.558-0.156 c0.091-0.025,0.179-0.05,0.269-0.077l0.555-0.173c0.079-0.022,0.157-0.048,0.237-0.075l0.552-0.184 c0.086-0.029,0.174-0.061,0.26-0.092l0.552-0.201c0.072-0.027,0.144-0.054,0.217-0.081l0.543-0.21 c0.099-0.039,0.2-0.079,0.297-0.121l0.54-0.227c0.05-0.021,0.1-0.044,0.149-0.064l0.537-0.238 c0.105-0.046,0.206-0.092,0.308-0.142l0.528-0.252c0.074-0.035,0.147-0.073,0.22-0.109l0.527-0.269 c0.08-0.039,0.16-0.081,0.24-0.125l0.519-0.28c0.068-0.037,0.137-0.075,0.204-0.114l0.514-0.291 c0.09-0.052,0.178-0.105,0.266-0.158l0.509-0.308c0.079-0.048,0.159-0.098,0.239-0.148l0.502-0.323 c0.059-0.039,0.117-0.077,0.176-0.116l0.497-0.334c0.074-0.05,0.147-0.102,0.22-0.153l0.489-0.348 c0.082-0.059,0.162-0.116,0.243-0.177l0.481-0.363c0.082-0.063,0.163-0.125,0.243-0.19l0.473-0.378 c0.051-0.042,0.102-0.083,0.154-0.125l0.467-0.387c0.134-0.112,0.267-0.227,0.396-0.346l0.292-0.258 c0.055-0.048,0.111-0.098,0.164-0.148l0.452-0.415c0.081-0.075,0.162-0.15,0.242-0.229l0.44-0.429 c0.083-0.079,0.164-0.162,0.244-0.245l135.701-135.699c6.531-6.532,10.128-15.242,10.127-24.525 c0-9.285-3.598-17.995-10.13-24.525C367.392,157.015,358.682,153.418,349.398,153.418z M358.836,197.51L222.923,333.421 l-0.757,0.692l-1.815,1.29l-2.064,0.984l-2.573,0.68l-2.166,0.173l-0.317-0.004l-2.261-0.242l-2.177-0.615l-2.316-1.14 l-1.879-1.417l-51.427-51.406c-2.503-2.503-3.882-5.852-3.882-9.436c0-3.582,1.379-6.932,3.883-9.436 c2.501-2.503,5.851-3.881,9.435-3.881c3.582,0,6.933,1.378,9.435,3.879l33.961,33.965c2.001,2.001,4.716,3.127,7.546,3.127 c2.83,0,5.544-1.126,7.546-3.127l118.869-118.869c2.502-2.501,5.852-3.879,9.436-3.879c3.581,0,6.932,1.378,9.437,3.881 c2.501,2.501,3.879,5.85,3.879,9.433C362.712,191.658,361.336,195.009,358.836,197.51z">
             </path>
         </svg>
-        <p class="h6 opacity-85"> Have a great day! </p>
+        <p class="h6 opacity-85">{{ $message }}</p>
         <h3 class="h4 font-semibold text-center">Successfully Enrolled!</h3>
         <div class="py-5 text-center">
             <a href="{{ route('user.dashboard.exams') }}" class="btn-primary px-8 py-3.5">

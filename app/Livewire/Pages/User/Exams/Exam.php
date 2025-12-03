@@ -26,6 +26,11 @@ class Exam extends Component
     public ?int $remaining_time = null;
     public $session_started_at;
 
+    // Review Mode
+    public bool $show_review = false;
+    public int $review_index = 0;
+    public Collection $review_data;
+
     public function mount(Package $package): void
     {
         $this->package = $package;
@@ -43,6 +48,7 @@ class Exam extends Component
 
         if ($this->attempt->isCompleted()) {
             $this->finished = true;
+            $this->loadReviewData();
         }
 
         $this->session_started_at = now();
@@ -77,7 +83,35 @@ class Exam extends Component
         );
     }
 
-    #[On('set_current')]
+    private function loadReviewData(): void
+    {
+        $this->review_data = $this->attempt->answers()
+            ->with('question')
+            ->get()
+            ->map(function ($answer) {
+                $question = $answer->question;
+                return [
+                    'id' => $question->id,
+                    'order' => $question->order,
+                    'question_text' => $question->question_text,
+                    'type' => $question->type,
+                    'options' => $question->options,
+                    'context' => $question->context,
+                    'instructions' => $question->instructions,
+                    'user_answer' => $answer->user_answer,
+                    'work_shown' => $answer->work_shown,
+                    'correct_answers' => $question->answers,
+                    'explanation' => $question->explanation,
+                    'is_correct' => $answer->correct,
+                    'points' => $answer->correct ? $question->points : 0,
+                    'max_points' => $question->points,
+                ];
+            })
+            ->sortBy('order')
+            ->values();
+    }
+
+    #[On('set-current')]
     public function setQuestion(int $index): void
     {
         $this->saveCurrentAnswer();
@@ -85,6 +119,31 @@ class Exam extends Component
         $this->loadQuestion();
     }
 
+    #[On('flag-question')]
+    public function flag(): void
+    {
+        $this->flagged = !$this->flagged;
+        $this->saveCurrentAnswer(); // Save immediately
+
+        $this->dispatch('alert', [
+            'type' => 'success',
+            'message' => $this->flagged ? 'Question flagged' : 'Flag removed',
+        ]);
+    }
+
+    #[On('finish-exam')]
+    public function finish(): void
+    {
+        $this->saveCurrentAnswer();
+
+        $sessionSeconds = Carbon::parse($this->session_started_at)->diffInSeconds(now());
+        $this->attempt->complete($sessionSeconds);
+
+        $this->finished = true;
+        $this->loadReviewData();
+    }
+
+    #[On('next-question')]
     public function next(): void
     {
         $this->saveCurrentAnswer();
@@ -95,6 +154,7 @@ class Exam extends Component
         }
     }
 
+    #[On('prev-question')]
     public function prev(): void
     {
         $this->saveCurrentAnswer();
@@ -105,45 +165,35 @@ class Exam extends Component
         }
     }
 
-    public function flag(): void
+    #[On('start-review')]
+    public function startReview(): void
     {
-        $this->flagged = !$this->flagged;
-
-        $this->dispatch('alert', [
-            'type' => 'success',
-            'message' => $this->flagged ? 'Question flagged' : 'Flag removed',
-        ]);
+        $this->show_review = true;
+        $this->review_index = 0;
     }
 
-    public function finish(): void
+    #[On('next-review')]
+    public function nextReview(): void
     {
-        $this->saveCurrentAnswer();
-
-        $sessionSeconds = Carbon::parse($this->session_started_at)->diffInSeconds(now());
-        $this->attempt->complete($sessionSeconds);
-
-        $this->finished = true;
+        if ($this->review_index < $this->review_data->count() - 1) {
+            $this->review_index++;
+        }
     }
 
-    public function retry(): void
+    #[On('prev-review')]
+    public function prevReview(): void
     {
-        $this->attempt->reset();
-
-        $this->current = 0;
-        $this->finished = false;
-        $this->user_answer = '';
-        $this->work_shown = '';
-        $this->flagged = false;
-        $this->session_started_at = now();
-        $this->remaining_time = $this->attempt->getRemainingTime();
-
-        $this->loadQuestion();
-
-        $this->dispatch('alert', [
-            'type' => 'success',
-            'message' => 'Exam reset successfully. Good luck!',
-        ]);
+        if ($this->review_index > 0) {
+            $this->review_index--;
+        }
     }
+
+    #[On('exit-review')]
+    public function exitReview(): void
+    {
+        $this->show_review = false;
+    }
+
     public function render()
     {
         return view('livewire.pages.user.exams.exam');

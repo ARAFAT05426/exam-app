@@ -27,7 +27,7 @@ return new class extends Migration
 
             // Pricing
             $table->decimal('price', 10, 2)->unsigned()->default(0.00);
-            $table->string('billing_interval', 20)->default('one_time')->index();
+            $table->string('billing_interval', 20)->nullable()->default('one_time')->index();
 
             // Sorting & Status
             $table->unsignedBigInteger('order')->default(0);

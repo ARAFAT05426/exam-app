@@ -67,10 +67,10 @@ class ExamAttempt extends Model
         return $this->status === 'completed';
     }
 
-    public function getRemainingTime(): int
+    public function getRemainingTime(): ?int
     {
         if (!$this->package->duration) {
-            return 0;
+            return null; // unlimited time
         }
 
         $totalSeconds = $this->package->duration * 60;

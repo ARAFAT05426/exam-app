@@ -53,7 +53,7 @@ new class extends Component {
     <div class="bg-background p-5 custom-scroll overflow-x-auto">
 
         <div class="flex-end mb-5">
-            <a href="{{ route('admin.subscriptions.create') }}" class="btn-primary px-4 py-2 text-sm">
+            <a href="{{ route('admin.subscriptions.create') }}" class="btn-primary px-5 py-2.5 text-sm">
                 Add New Subscription
             </a>
         </div>
@@ -94,6 +94,11 @@ new class extends Component {
                             </td>
                             <td class="px-5 py-2.5 border border-dashed">
                                 <div class="flex justify-center gap-2">
+                                    <a href="{{ route('admin.subscriptions.show', $subscription->id) }}"
+                                        class="p-1.5 bg-blue-100 text-blue-600 hover:bg-blue-50 border-0.25 border-dashed border-blue-600 rounded-xs transition-colors duration-200"
+                                        title="View">
+                                        <x-icons.eye class="size-4" />
+                                    </a>
                                     <a href="{{ route('admin.subscriptions.edit', $subscription->id) }}"
                                         class="p-1.5 bg-green-100 text-green-600 hover:bg-green-50 border-0.25 border-dashed border-green-600 rounded-xs transition-colors duration-200"
                                         title="Edit">

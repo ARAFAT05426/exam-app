@@ -1,3 +1,3 @@
-<div>
-    <!-- Happiness is not something readymade. It comes from your own actions. - Dalai Lama -->
-</div>
+<x-admin-layout>
+    <livewire:pages.admin.subscriptions.show :subscription="$subscription" />
+</x-admin-layout>

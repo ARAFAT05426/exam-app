@@ -1,52 +1,60 @@
 <?php
 
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Log;
 use App\Models\Page;
 use App\Models\Blog;
-use App\Models\Package;
 
-// Home page
+/*
+|--------------------------------------------------------------------------
+| Home
+|--------------------------------------------------------------------------
+*/
+
 Route::get('/', function () {
     try {
         $page = Page::where('slug', '/')->first();
-        return view('pages.guest.welcome', ['page' => $page]);
+        return view('pages.guest.welcome', compact('page'));
     } catch (\Throwable $e) {
         Log::error("Home Page Error: " . $e->getMessage());
         abort(500, "Something went wrong while loading the home page.");
     }
 })->name('home');
 
+
+/*
+|--------------------------------------------------------------------------
+| Blogs
+|--------------------------------------------------------------------------
+*/
 Route::get('/blogs', function () {
     try {
         $page = Page::where('slug', 'blogs')->first();
         return view('pages.guest.blogs.index', compact('page'));
-    } catch (\Exception $e) {
-        // Catch any other exceptions and show an error page
-        abort(500, 'An error occurred while retrieving the service.');
+    } catch (\Throwable $e) {
+        Log::error("Blogs Page Error: " . $e->getMessage());
+        abort(500, 'Unable to load blogs.');
     }
 })->name('blogs.index');
 
-Route::get('/blogs/{slug}', function (string $slug) {
+Route::get('/blogs/{slug}', function ($slug) {
     try {
-        // Fetch the service based on slug and status
-        $blog = Blog::where('slug', $slug)
-            ->active()
-            ->firstOrFail();
-
+        $blog = Blog::where('slug', $slug)->active()->firstOrFail();
         return view('pages.guest.blogs.show', compact('blog'));
-    } catch (ModelNotFoundException $e) {
-        // Handle blog not found
-        abort(404, 'blog not found.');
-    } catch (\Exception $e) {
-        // Catch any other exceptions and show an error page
-        abort(500, 'An error occurred while retrieving the blog.');
+    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        abort(404, 'Blog not found.');
+    } catch (\Throwable $e) {
+        Log::error("Blog View Error: " . $e->getMessage());
+        abort(500, 'Unable to load blog.');
     }
 })->name('blogs.show');
 
 
-// Dynamic pages with slugs
+/*
+|--------------------------------------------------------------------------
+| Dynamic Pages (DB powered)
+|--------------------------------------------------------------------------
+*/
 Route::get('/about-us', function () {
     try {
         $page = Page::where('slug', 'about-us')->firstOrFail();
@@ -57,31 +65,23 @@ Route::get('/about-us', function () {
     }
 })->name('about');
 
-Route::get('/success', function () {
-    try {
-        return view('pages.guest.success');
-    } catch (\Throwable $e) {
-        Log::error("Success Page Error: " . $e->getMessage());
-        abort(500, "Unable to load Success Page.");
-    }
-})->name('success');
-
-// Static pages
 Route::get('/faqs', function () {
     try {
-        return view('pages.guest.faqs');
+        $page = Page::where('slug', 'faqs')->firstOrFail();
+        return view('pages.guest.faqs', compact('page'));
     } catch (\Throwable $e) {
-        Log::error("FAQs Page Error: " . $e->getMessage());
-        abort(500, "Unable to load FAQs.");
+        Log::error("Faqs Page Error: " . $e->getMessage());
+        abort(500, "Unable to load Faqs page.");
     }
 })->name('faqs');
 
 Route::get('/contact-us', function () {
     try {
-        return view('pages.guest.contact');
+        $page = Page::where('slug', 'contact')->firstOrFail();
+        return view('pages.guest.contact', compact('page'));
     } catch (\Throwable $e) {
         Log::error("Contact Page Error: " . $e->getMessage());
-        abort(500, "Unable to load contact page.");
+        abort(500, "Unable to load Contact.");
     }
 })->name('contact');
 
@@ -100,7 +100,28 @@ Route::get('/terms-and-conditions', function () {
         $page = Page::where('slug', 'terms-and-conditions')->firstOrFail();
         return view('pages.guest.show', compact('page'));
     } catch (\Throwable $e) {
-        Log::error("Terms & Conditions Error: " . $e->getMessage());
+        Log::error("Terms Page Error: " . $e->getMessage());
         abort(500, "Unable to load Terms & Conditions.");
     }
 })->name('terms');
+
+Route::get('/refund-and-return', function () {
+    try {
+        $page = Page::where('slug', 'refund-and-return')->firstOrFail();
+        return view('pages.guest.show', compact('page'));
+    } catch (\Throwable $e) {
+        Log::error("Refund & Return Page Error: " . $e->getMessage());
+        abort(500, "Unable to load Refund & Return page.");
+    }
+})->name('refund');
+
+
+/*
+|--------------------------------------------------------------------------
+| Static Pages (no DB)
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/success', fn() => view('pages.guest.success'))->name('success');
+
+Route::get('/failed', fn() => view('pages.guest.failed'))->name('failed');

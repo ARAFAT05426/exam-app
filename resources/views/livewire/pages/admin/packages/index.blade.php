@@ -3,17 +3,49 @@
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
 use App\Models\Package;
+use App\Models\Category; // Make sure to import the Category model
 
 new class extends Component {
     use WithPagination;
 
     protected $paginationTheme = 'tailwind';
 
+    public string $search = '';
+    public ?int $category_id = null; // Add category filter property
+
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingCategoryId(): void
+    {
+        $this->resetPage();
+    }
+
     public function with(): array
     {
+        // Start with the base query
+        $query = Package::with('category');
+
+        // Apply search functionality
+        if ($this->search) {
+            $query->where(function ($q) {
+                $q->where('name', 'like', '%' . $this->search . '%')->orWhere('description', 'like', '%' . $this->search . '%');
+            });
+        }
+
+        // Apply category filter
+        if ($this->category_id) {
+            $query->where('category_id', $this->category_id);
+        }
+
+        // Default ordering - you can change this to whatever makes sense
+        $query->orderBy('order', 'asc')->latest();
+
         return [
-            // Eager load the category to avoid N+1 queries
-            'packages' => Package::with('category')->latest()->paginate(10),
+            'packages' => $query->paginate(10),
+            'categories' => Category::orderBy('name')->get(['id', 'name']),
         ];
     }
 
@@ -43,7 +75,6 @@ new class extends Component {
 };
 ?>
 
-
 <section>
     @foreach (['success', 'error', 'info', 'warning'] as $msg)
         @if (session()->has($msg))
@@ -53,10 +84,34 @@ new class extends Component {
 
     <div class="bg-background p-5 custom-scroll overflow-x-auto">
 
-        <div class="flex-end mb-5">
-            <a href="{{ route('admin.packages.create') }}" class="btn-primary px-4 py-2 text-sm">
-                Add New Package
-            </a>
+        <div class="mb-5 grid grid-cols-1 md:grid-cols-2 items-center gap-2.5">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1.5">
+                {{-- Search Bar --}}
+                <div class="relative lg:col-span-2">
+                    <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search packages..."
+                        class="bg-transparent w-full px-5 py-3 pl-10 text-sm border-0.25 border-border border-opacity-50 rounded-xs outline-none focus:ring-0 transition-all">
+                    <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 size-5 opacity-75" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                {{-- Category Filter --}}
+                <select wire:model.live="category_id"
+                    class="bg-transparent px-5 py-1.5 text-sm border-0.25 outline-none focus:ring-0 cursor-pointer">
+                    <option value="">All Levels</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                    @endforeach
+                </select>
+
+            </div>
+            <div class="w-full flex justify-end">
+                <a href="{{ route('admin.packages.create') }}"
+                    class="w-full md:w-auto btn-primary px-5 py-2.5 text-center text-sm">
+                    Add New Package
+                </a>
+            </div>
         </div>
 
         <div class="w-full" wire:loading.remove>
@@ -65,9 +120,10 @@ new class extends Component {
                     <tr class="tracking-wider">
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">#</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-left">Name</th>
-                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Category</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Levels</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Price</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Status</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Order</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Last Updated</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Actions</th>
                     </tr>
@@ -85,10 +141,13 @@ new class extends Component {
                                 {{ $package->category->name ?? 'N/A' }}
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed ">
-                                {{ $site_setting->currency_symbol }}{{ $package->formatted_price }}
+                                {{ $site_setting->currency_symbol }}{{ number_format($package->price, 2) }}
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed font-semibold capitalize">
                                 <x-common.status-pill :variant="strtolower($package->status)" :text="strtolower($package->status)" />
+                            </td>
+                            <td class="px-5 py-2.5 text-center border border-dashed">
+                                {{ $package->order }}
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ $package->updated_at->format('Y-m-d | H:i') }}
@@ -98,10 +157,7 @@ new class extends Component {
                                     <a href="{{ route('admin.packages.edit', $package->id) }}"
                                         class="p-1.5 bg-green-100 text-green-600 hover:bg-green-50 border-0.25 border-dashed border-green-600 rounded-xs transition-colors duration-200"
                                         title="Edit">
-                                        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                        </svg>
+                                        <x-icons.edit class="size-4" />
                                     </a>
                                     <button wire:click.prevent="delete({{ $package->id }})"
                                         onclick="confirm('Are you sure you want to delete this Package?') || event.stopImmediatePropagation()"

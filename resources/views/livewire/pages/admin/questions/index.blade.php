@@ -3,17 +3,64 @@
 use Livewire\Volt\Component;
 use Livewire\WithPagination;
 use App\Models\Question;
+use App\Models\Package;
 
 new class extends Component {
     use WithPagination;
 
     protected $paginationTheme = 'tailwind';
 
+    public string $search = '';
+    public ?int $package_id = null;
+    public ?Package $package = null;
+    public bool $package_filter = false;
+
+    public function mount(?Package $package = null, bool $package_filter = false): void
+    {
+        $this->package = $package;
+        $this->package_filter = $package_filter;
+
+        // If a package is passed, set the package_id to filter by that package
+        if ($package) {
+            $this->package_id = $package->id;
+        }
+    }
+
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingPackageId(): void
+    {
+        $this->resetPage();
+    }
+
     public function with(): array
     {
+        // Start with the base query
+        $query = Question::with('package');
+
+        // Apply search functionality
+        if ($this->search) {
+            $query->where(function ($q) {
+                $q->where('question_text', 'like', '%' . $this->search . '%')
+                    ->orWhere('context', 'like', '%' . $this->search . '%')
+                    ->orWhere('instructions', 'like', '%' . $this->search . '%');
+            });
+        }
+
+        // Apply package filter
+        if ($this->package_id) {
+            $query->where('package_id', $this->package_id);
+        }
+
+        // Default ordering - order by package and then by order within package
+        $query->orderBy('package_id')->orderBy('order', 'asc')->latest();
+
         return [
-            // Eager load the package to avoid N+1 queries
-            'questions' => Question::with('package')->latest()->paginate(10),
+            'questions' => $query->paginate(10),
+            'packages' => Package::orderBy('name')->get(['id', 'name']),
         ];
     }
 
@@ -40,6 +87,30 @@ new class extends Component {
             session()->flash('error', 'Something went wrong while deleting the Question. Please try again.');
         }
     }
+
+    // Method to set redirect URL and navigate to create question
+    public function createQuestion()
+    {
+        // Store the current URL in session
+        session(['question_redirect_url' => url()->current()]);
+
+        // If package_filter is false, we're in a package-specific view
+        // so we should pass the package_id to the create form
+        if (!$this->package_filter && $this->package_id) {
+            return redirect()->route('admin.questions.create', ['package_id' => $this->package_id]);
+        }
+
+        return redirect()->route('admin.questions.create');
+    }
+
+    // Method to set redirect URL and navigate to edit question
+    public function editQuestion($id)
+    {
+        // Store the current URL in session
+        session(['question_redirect_url' => url()->current()]);
+
+        return redirect()->route('admin.questions.edit', $id);
+    }
 };
 ?>
 
@@ -52,10 +123,38 @@ new class extends Component {
 
     <div class="bg-background p-5 custom-scroll overflow-x-auto">
 
-        <div class="flex-end mb-5">
-            <a href="{{ route('admin.questions.create') }}" class="btn-primary px-4 py-2 text-sm">
-                Add New Question
-            </a>
+        <div class="mb-5 grid grid-cols-1 md:grid-cols-2 items-center gap-2.5">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1.5">
+                {{-- Search Bar --}}
+                <div class="relative lg:col-span-2">
+                    <input type="text" wire:model.live.debounce.300ms="search" placeholder="Search questions..."
+                        class="bg-transparent w-full px-5 py-3 pl-10 text-sm border-0.25 border-border border-opacity-50 rounded-xs outline-none focus:ring-0 transition-all">
+                    <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 size-5 opacity-75" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+
+                {{-- Package Filter - Show based on the new package_filter prop --}}
+                @if ($package_filter)
+                    <select wire:model.live="package_id"
+                        class="bg-transparent px-5 py-1.5 text-sm border-0.25 outline-none focus:ring-0 cursor-pointer">
+                        <option value="">All Packages</option>
+                        @foreach ($packages as $pkg)
+                            <option value="{{ $pkg->id }}" {{ $pkg->id == $package_id ? 'selected' : '' }}>
+                                {{ $pkg->name }}</option>
+                        @endforeach
+                    </select>
+                @endif
+            </div>
+            <div class="w-full flex justify-end">
+                {{-- Use the createQuestion method instead of direct link --}}
+                <button wire:click="createQuestion"
+                    class="w-full md:w-auto btn-primary px-5 py-2.5 text-center text-sm">
+                    Add New Question
+                </button>
+            </div>
         </div>
 
         <div class="w-full" wire:loading.remove>
@@ -68,6 +167,7 @@ new class extends Component {
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Type</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Difficulty</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Status</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Order</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Last Updated</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Actions</th>
                     </tr>
@@ -86,7 +186,7 @@ new class extends Component {
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed ">
                                 <span class="w-full px-2.5 py-1 text-xs rounded-sm bg-blue-100 text-blue-800">
-                                    {{ ucfirst($question->type) }}
+                                    {{ ucfirst(str_replace('_', ' ', $question->type)) }}
                                 </span>
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed ">
@@ -112,34 +212,35 @@ new class extends Component {
                                 <x-common.status-pill :variant="strtolower($question->status)" :text="strtolower($question->status)" />
                             </td>
                             <td class="px-5 py-2.5 text-center border border-dashed">
+                                {{ $question->order }}
+                            </td>
+                            <td class="px-5 py-2.5 text-center border border-dashed">
                                 {{ $question->updated_at->format('Y-m-d | H:i') }}
                             </td>
                             <td class="px-5 py-2.5 border border-dashed">
                                 <div class="flex justify-center gap-2">
-                                    <a href="{{ route('admin.questions.edit', $question->id) }}"
+                                    {{-- Use the editQuestion method instead of direct link --}}
+                                    <button wire:click="editQuestion({{ $question->id }})"
                                         class="p-1.5 bg-green-100 text-green-600 hover:bg-green-50 border-0.25 border-dashed border-green-600 rounded-xs transition-colors duration-200"
                                         title="Edit">
-                                        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                        </svg>
-                                    </a>
+                                        <x-icons.edit class="size-4" />
+                                    </button>
                                     <button wire:click.prevent="delete({{ $question->id }})"
                                         onclick="confirm('Are you sure you want to delete this Question?') || event.stopImmediatePropagation()"
                                         class="p-1.5 bg-red-100 text-red-600 hover:bg-red-50 border-0.25 border-dashed border-red-600 rounded-xs transition-colors duration-200"
                                         title="Delete">
-                                        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                        </svg>
+                                        <x-icons.trash class="size-4" />
                                     </button>
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-10 px-5 text-center italic border border-dashed opacity-75">
+                            <td colspan="8" class="py-10 px-5 text-center italic border border-dashed opacity-75">
                                 No Questions found
+                                @if ($package)
+                                    for package: {{ $package->name }}
+                                @endif
                             </td>
                         </tr>
                     @endforelse
@@ -153,7 +254,7 @@ new class extends Component {
 
         {{-- Loading State --}}
         <div class="w-full" wire:loading>
-            <x-skeletons.table rows="10" cols="7" />
+            <x-skeletons.table rows="10" cols="8" />
         </div>
     </div>
 </section>

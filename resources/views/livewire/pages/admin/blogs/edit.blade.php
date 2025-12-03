@@ -23,32 +23,28 @@ new class extends Component {
     public string $status = 'active';
     public int $read_time = 0;
 
-    // Media
-    public $featured_image = null; // temporary uploaded file
-    public ?string $existing_featured_image = null;
-    public $gallery = []; // For new uploads
-    public array $existing_gallery_paths = []; // For existing images
+    // Media - using strings for media picker paths instead of file uploads
+    public ?string $featured_image = null;
+    public ?string $og_image = null;
+    public ?string $twitter_image = null;
+    public array $gallery = [];
 
     // SEO fields
-    public string $meta_title = '';
-    public string $meta_description = '';
-    public string $meta_keywords = '';
-    public string $canonical_url = '';
+    public ?string $meta_title = null;
+    public ?string $meta_description = null;
+    public ?string $meta_keywords = null;
+    public ?string $canonical_url = null;
     public string $meta_robots = 'index,follow';
 
     // Open Graph (Social Media SEO)
     public string $og_type = 'article';
-    public string $og_title = '';
-    public string $og_description = '';
-    public $og_image = null; // temporary uploaded file
-    public ?string $existing_og_image = null;
+    public ?string $og_title = null;
+    public ?string $og_description = null;
 
     // Twitter Card Info
     public string $twitter_card = 'summary_large_image';
-    public string $twitter_title = '';
-    public string $twitter_description = '';
-    public $twitter_image = null; // temporary uploaded file
-    public ?string $existing_twitter_image = null;
+    public ?string $twitter_title = null;
+    public ?string $twitter_description = null;
 
     protected ImageService $imageService;
 
@@ -64,14 +60,16 @@ new class extends Component {
         // Basic info
         $this->title = $blog->title;
         $this->slug = $blog->slug;
-        $this->excerpt = $blog->excerpt;
+        $this->excerpt = $blog->excerpt ?? '';
         $this->content = $blog->content;
         $this->status = $blog->status;
         $this->read_time = $blog->read_time;
 
-        // Media
-        $this->existing_featured_image = $blog->featured_image;
-        $this->existing_gallery_paths = is_array($blog->gallery) ? $blog->gallery : json_decode($blog->gallery ?? '[]', true) ?? [];
+        // Media - using media picker paths
+        $this->featured_image = $blog->featured_image;
+        $this->og_image = $blog->og_image;
+        $this->twitter_image = $blog->twitter_image;
+        $this->gallery = is_array($blog->gallery) ? $blog->gallery : json_decode($blog->gallery ?? '[]', true) ?? [];
 
         // SEO
         $this->meta_title = $blog->meta_title;
@@ -84,13 +82,11 @@ new class extends Component {
         $this->og_type = $blog->og_type ?? 'article';
         $this->og_title = $blog->og_title;
         $this->og_description = $blog->og_description;
-        $this->existing_og_image = $blog->og_image;
 
         // Twitter Card
         $this->twitter_card = $blog->twitter_card ?? 'summary_large_image';
         $this->twitter_title = $blog->twitter_title;
         $this->twitter_description = $blog->twitter_description;
-        $this->existing_twitter_image = $blog->twitter_image;
     }
 
     protected function rules(): array
@@ -103,10 +99,11 @@ new class extends Component {
             'status' => ['required', 'string', 'max:20', Rule::in(['active', 'draft'])],
             'read_time' => ['required', 'integer', 'min:0'],
 
-            // Media
-            'featured_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:3584'],
+            // Media - using string validation for media picker paths
+            'featured_image' => ['nullable', 'string'],
+            'og_image' => ['nullable', 'string'],
+            'twitter_image' => ['nullable', 'string'],
             'gallery' => ['nullable', 'array'],
-            'gallery.*' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:3584'],
 
             // SEO
             'meta_title' => ['nullable', 'string', 'max:255'],
@@ -119,146 +116,12 @@ new class extends Component {
             'og_type' => ['nullable', 'string', 'max:255'],
             'og_title' => ['nullable', 'string', 'max:255'],
             'og_description' => ['nullable', 'string'],
-            'og_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:3584'],
 
             // Twitter Card
             'twitter_card' => ['nullable', 'string', 'max:255'],
             'twitter_title' => ['nullable', 'string', 'max:255'],
             'twitter_description' => ['nullable', 'string'],
-            'twitter_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:3584'],
         ];
-    }
-
-    /**
-     * Instant Featured Image update
-     */
-    public function updatedFeaturedImage(): void
-    {
-        if ($this->featured_image instanceof UploadedFile) {
-            try {
-                $this->validate(['featured_image' => ['required', 'mimes:jpeg,png,jpg,webp', 'max:3584']]);
-
-                $path = $this->imageService->update($this->featured_image, $this->blog->featured_image, 'blogs');
-
-                $this->blog->update(['featured_image' => $path]);
-                $this->existing_featured_image = $path;
-
-                $this->reset(['featured_image']);
-            } catch (\Throwable $e) {
-                Log::error('Instant featured image update failed', [
-                    'blog_id' => $this->blog->id,
-                    'message' => $e->getMessage(),
-                ]);
-                $this->reset(['featured_image']);
-            }
-        }
-    }
-
-    /**
-     * Instant OG image update
-     */
-    public function updatedOgImage(): void
-    {
-        if ($this->og_image instanceof UploadedFile) {
-            try {
-                $this->validate(['og_image' => ['required', 'mimes:jpeg,png,jpg,webp', 'max:3584']]);
-
-                $path = $this->imageService->update($this->og_image, $this->blog->og_image, 'blogs/og');
-
-                $this->blog->update(['og_image' => $path]);
-                $this->existing_og_image = $path;
-
-                $this->reset(['og_image']);
-            } catch (\Throwable $e) {
-                Log::error('Instant OG image update failed', [
-                    'blog_id' => $this->blog->id,
-                    'message' => $e->getMessage(),
-                ]);
-                $this->reset(['og_image']);
-            }
-        }
-    }
-
-    /**
-     * Instant Twitter image update
-     */
-    public function updatedTwitterImage(): void
-    {
-        if ($this->twitter_image instanceof UploadedFile) {
-            try {
-                $this->validate(['twitter_image' => ['required', 'mimes:jpeg,png,jpg,webp', 'max:3584']]);
-
-                $path = $this->imageService->update($this->twitter_image, $this->blog->twitter_image, 'blogs/twitter');
-
-                $this->blog->update(['twitter_image' => $path]);
-                $this->existing_twitter_image = $path;
-
-                $this->reset(['twitter_image']);
-            } catch (\Throwable $e) {
-                Log::error('Instant Twitter image update failed', [
-                    'blog_id' => $this->blog->id,
-                    'message' => $e->getMessage(),
-                ]);
-                $this->reset(['twitter_image']);
-            }
-        }
-    }
-
-    /**
-     * Instant gallery image upload
-     */
-    public function updatedGallery(): void
-    {
-        if (!empty($this->gallery) && is_array($this->gallery)) {
-            try {
-                $this->validate(['gallery.*' => ['required', 'mimes:jpeg,png,jpg,webp', 'max:3584']]);
-
-                $newPaths = [];
-                foreach ($this->gallery as $image) {
-                    if ($image instanceof UploadedFile) {
-                        $path = $this->imageService->store($image, 'blogs/gallery');
-                        $newPaths[] = $path;
-                    }
-                }
-
-                if (!empty($newPaths)) {
-                    $this->existing_gallery_paths = array_merge($this->existing_gallery_paths, $newPaths);
-                    $this->blog->update(['gallery' => $this->existing_gallery_paths]);
-                }
-
-                $this->reset(['gallery']);
-            } catch (\Throwable $e) {
-                Log::error('Instant gallery image upload failed', [
-                    'blog_id' => $this->blog->id,
-                    'message' => $e->getMessage(),
-                ]);
-                $this->reset(['gallery']);
-            }
-        }
-    }
-
-    /**
-     * Remove an image from the gallery
-     */
-    public function removeGalleryImage($index): void
-    {
-        try {
-            if (isset($this->existing_gallery_paths[$index])) {
-                $imagePath = $this->existing_gallery_paths[$index];
-                $this->imageService->delete($imagePath);
-
-                unset($this->existing_gallery_paths[$index]);
-                $this->existing_gallery_paths = array_values($this->existing_gallery_paths);
-
-                $this->blog->update(['gallery' => $this->existing_gallery_paths]);
-            }
-        } catch (\Throwable $e) {
-            Log::error('Failed to remove gallery image', [
-                'blog_id' => $this->blog->id,
-                'index' => $index,
-                'message' => $e->getMessage(),
-            ]);
-        }
     }
 
     public function update()
@@ -266,11 +129,10 @@ new class extends Component {
         try {
             $validated = $this->validate();
 
-            // Remove image fields from validation since they're handled instantly
-            unset($validated['featured_image'], $validated['og_image'], $validated['twitter_image'], $validated['gallery']);
-
-            // Keep existing gallery images as they are (already updated instantly)
-            $validated['gallery'] = $this->existing_gallery_paths;
+            // Handle gallery as JSON for storage
+            if (isset($validated['gallery']) && is_array($validated['gallery'])) {
+                $validated['gallery'] = json_encode($validated['gallery']);
+            }
 
             $this->blog->update($validated);
 
@@ -303,7 +165,7 @@ new class extends Component {
         @endif
     @endforeach
 
-    <form wire:submit.prevent="update" enctype="multipart/form-data">
+    <form wire:submit.prevent="update">
         {{-- Blog Information --}}
         <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
@@ -319,52 +181,28 @@ new class extends Component {
                 <x-fields.textarea-field class="md:col-span-2" name="excerpt" label="Excerpt" model="excerpt"
                     rows="3" placeholder="A brief summary of the blog post." :error="$errors->first('excerpt')" />
 
-                <div class="space-y-2.5">
-                    <x-fields.upload-field name="featured_image" label="Featured Image (1200x630px recommended)"
-                        model="featured_image" accept="image/*" :error="$errors->first('featured_image')" />
-
-                    @if ($blog?->featured_image)
-                        <img src="{{ Storage::url($blog->featured_image) }}" alt="Current Featured Image" loading="lazy"
-                            class=" mt-1.5 w-auto h-56" />
-                    @endif
-                </div>
+                {{-- Media Picker for Featured Image --}}
+                <x-fields.media-picker class="md:col-span-2" name="featured_image"
+                    label="Featured Image (1200x630px recommended)" model="featured_image" accept="image/*"
+                    :error="$errors->first('featured_image')" />
 
                 <x-fields.select-field name="status" label="Status" model="status" :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]" :required="true"
                     :error="$errors->first('status')" />
 
                 <x-fields.numeric-field class="md:col-span-2" name="read_time" label="Read Time (minutes)"
                     type="number" model="read_time" min="0" :required="true" :error="$errors->first('read_time')" />
-
             </div>
         </x-common.widget>
 
         {{-- Gallery --}}
         {{-- <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
-                <h3 class="px-5 md:px-8 py-3.5 h4 font-open_Sans">Gallery</h3>
+                <h3 class="px-5 md:px-8 py-3.5 h4 font-playfair">Gallery</h3>
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5">
-                <x-fields.upload-field name="gallery" label="Upload Gallery Images" model="gallery" :multiple="true"
-                    accept="image/*" :error="$errors->first('gallery.*')" />
-
-                @if (count($existing_gallery_paths) > 0)
-                    <div class="mt-3.5">
-                        <h4 class="text-sm font-medium mb-2">Uploaded Images:</h4>
-                        <div class="flex flex-wrap gap-2.5">
-                            @foreach ($existing_gallery_paths as $index => $imagePath)
-                                <div class="mt-1.5 relative group h-fit border-0.25">
-                                    <img src="{{ Storage::disk('public')->url($imagePath) }}"
-                                        class="w-auto h-20 object-cover rounded-xs">
-                                    <button type="button" wire:click="removeGalleryImage({{ $index }})"
-                                        class="absolute -top-1 -right-1 p-1.5 bg-red-500 text-white rounded-sm opacity-0 group-hover:opacity-100 transition-all">
-                                        <x-icons.trash class="size-2.5" />
-                                    </button>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
+                <x-fields.media-picker name="gallery" label="Gallery Images" model="gallery" :multiple="true"
+                    accept="image/*" :error="$errors->first('gallery')" />
             </div>
         </x-common.widget> --}}
 
@@ -417,19 +255,12 @@ new class extends Component {
 
                 <x-fields.text-field name="og_title" label="OG Title" model="og_title" :error="$errors->first('og_title')" />
 
-                <div class="col-span-1 md:col-span-2">
-                    <x-fields.upload-field name="og_image" label="OG Image (1200x630px recommended)" model="og_image"
-                        accept="image/*" :error="$errors->first('og_image')" />
-                </div>
+                {{-- Media Picker for OG Image --}}
+                <x-fields.media-picker class="col-span-1 md:col-span-2" name="og_image"
+                    label="OG Image (1200x630px recommended)" model="og_image" accept="image/*" :error="$errors->first('og_image')" />
 
-                <div class="col-span-2 space-y-2.5">
-                    @if ($blog?->og_image)
-                        <img src="{{ Storage::url($blog->og_image) }}" alt="Current OG Image" loading="lazy"
-                            class="w-auto h-20 mt-1.5" />
-                    @endif
-                    <x-fields.textarea-field name="og_description" label="OG Description" model="og_description"
-                        rows="3" :error="$errors->first('og_description')" />
-                </div>
+                <x-fields.textarea-field class="col-span-1 md:col-span-2" name="og_description" label="OG Description"
+                    model="og_description" rows="3" :error="$errors->first('og_description')" />
             </div>
         </x-common.widget>
 
@@ -448,21 +279,13 @@ new class extends Component {
                 <x-fields.text-field name="twitter_title" label="Twitter Title" model="twitter_title"
                     :error="$errors->first('twitter_title')" />
 
-                <div class="col-span-1 md:col-span-2">
-                    <x-fields.upload-field name="twitter_image" label="Twitter Image (1200x675px recommended)"
-                        model="twitter_image" accept="image/*" :error="$errors->first('twitter_image')" />
-                </div>
+                {{-- Media Picker for Twitter Image --}}
+                <x-fields.media-picker class="col-span-1 md:col-span-2" name="twitter_image"
+                    label="Twitter Image (1200x675px recommended)" model="twitter_image" accept="image/*"
+                    :error="$errors->first('twitter_image')" />
 
-                <div class="col-span-2 space-y-2.5">
-                    @if ($blog?->twitter_image)
-                        <div class="relative">
-                            <img src="{{ Storage::url($blog->twitter_image) }}" alt="Current Twitter Image"
-                                loading="lazy" class="w-auto h-20 mt-1.5" />
-                        </div>
-                    @endif
-                    <x-fields.textarea-field name="twitter_description" label="Twitter Description"
-                        model="twitter_description" rows="3" :error="$errors->first('twitter_description')" />
-                </div>
+                <x-fields.textarea-field class="col-span-1 md:col-span-2" name="twitter_description"
+                    label="Twitter Description" model="twitter_description" rows="3" :error="$errors->first('twitter_description')" />
             </div>
         </x-common.widget>
 

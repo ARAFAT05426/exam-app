@@ -43,7 +43,7 @@ new class extends Component {
                 <div class="col-span-full w-full">
                     <div class="text-center py-12">
                         <p class="text-base sm:text-lg opacity-85">
-                            There are currently no packages available in this category.
+                            There are currently no packages available in this level.
                         </p>
                     </div>
                 </div>

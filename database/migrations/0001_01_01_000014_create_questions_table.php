@@ -45,7 +45,7 @@ return new class extends Migration
             $table->timestamps();
 
             // Ensure proper ordering within package
-            $table->unique(['package_id', 'order']);
+            $table->unique(['package_id']);
         });
     }
 

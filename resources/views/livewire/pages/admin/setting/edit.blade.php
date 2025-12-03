@@ -553,9 +553,9 @@ new class extends Component {
                 <x-fields.textarea-field name="schema_markup" label="Schema Markup (JSON-LD structured data)"
                     model="schema_markup" rows="6" placeholder="JSON-LD structured data" :error="$errors->first('schema_markup')" />
 
-                <x-fields.textarea-field name="robots_txt_content" label="Robots.txt Content"
+                {{-- <x-fields.textarea-field name="robots_txt_content" label="Robots.txt Content"
                     model="robots_txt_content" rows="6" placeholder="Content for robots.txt file"
-                    :error="$errors->first('robots_txt_content')" />
+                    :error="$errors->first('robots_txt_content')" /> --}}
             </div>
         </x-common.widget>
 

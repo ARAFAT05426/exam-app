@@ -26,8 +26,7 @@ new class extends Component {
     }
 }; ?>
 
-<section>
-
+<section class="size-full">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" wire:loading.remove>
         @forelse ($subscriptions as $subscription)
             @if ($subscription->package)
@@ -45,10 +44,8 @@ new class extends Component {
                 </a>
             @endif
         @empty
-            <div class="col-span-full">
-                <div class="text-center py-12 opacity-75">
-                    <h3 class="h5 font-medium">No active exams</h3>
-                </div>
+            <div class="col-span-full size-full flex-center py-12 opacity-75">
+                <h3 class="h7 font-medium">No active exams</h3>
             </div>
         @endforelse
     </div>

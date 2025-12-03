@@ -36,7 +36,7 @@ new class extends Component {
             // Core info
             'status' => ['required', 'string', 'max:30', Rule::in(['pending', 'active', 'trialing', 'canceled', 'expired', 'past_due'])],
             'price' => ['required', 'numeric', 'min:0'],
-            'billing_interval' => ['required', 'string', 'max:20', Rule::in(['one_time', 'monthly', 'yearly', 'lifetime'])],
+            'billing_interval' => ['nullable', 'string', 'max:20', Rule::in(['one_time', 'monthly', 'yearly', 'lifetime'])],
 
             // Payment info
             'payment_id' => ['nullable', 'string', 'max:255'],
@@ -124,13 +124,13 @@ new class extends Component {
                     :error="$errors->first('status')" />
                 <x-fields.numeric-field name="price" label="Price" model="price" type="number" step="any"
                     :required="true" :error="$errors->first('price')" />
-                <x-fields.select-field name="billing_interval" label="Billing Interval" model="billing_interval"
+                {{-- <x-fields.select-field name="billing_interval" label="Billing Interval" model="billing_interval"
                     :options="[
                         ['value' => 'one_time', 'label' => 'One Time'],
                         ['value' => 'monthly', 'label' => 'Monthly'],
                         ['value' => 'yearly', 'label' => 'Yearly'],
                         ['value' => 'lifetime', 'label' => 'Lifetime'],
-                    ]" :required="true" :error="$errors->first('billing_interval')" />
+                    ]" :required="true" :error="$errors->first('billing_interval')" /> --}}
 
                 {{-- Payment Info --}}
                 <x-fields.text-field name="payment_method" label="Payment Method" model="payment_method"
