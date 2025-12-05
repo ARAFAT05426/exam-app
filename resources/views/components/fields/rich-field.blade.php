@@ -42,6 +42,29 @@
 @once
     @push('styles')
         <link href="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.css" rel="stylesheet">
+        <style>
+            .copyright-container {
+                position: relative;
+                display: inline-block;
+            }
+
+            .copyright-link {
+                position: absolute;
+                bottom: 5px;
+                left: 5px;
+                background-color: rgba(0, 0, 0, 0.7);
+                color: white;
+                padding: 2px 5px;
+                font-size: 12px;
+                border-radius: 3px;
+                text-decoration: none;
+                z-index: 10;
+            }
+
+            .copyright-link:hover {
+                background-color: rgba(0, 0, 0, 0.9);
+            }
+        </style>
     @endpush
 
     @push('scripts')
@@ -114,7 +137,6 @@
                             },
                             callbacks: {
                                 onInit: function() {
-                                    // Set initial content from Livewire
                                     const initialContent = self.wireModel || textarea.value ||
                                         '';
                                     $(el).summernote('code', initialContent);
@@ -141,7 +163,7 @@
                                     this.isUpdating = true;
                                     $(el).summernote('code', value || '');
                                     this.$nextTick(() => {
-                                        this.isUpdating = false;
+                                        self.isUpdating = false;
                                     });
                                 }
                             }
@@ -156,19 +178,15 @@
                     },
 
                     openMediaPicker(context) {
-                        // Initialize media picker modal if needed
                         if (!window.summernoteMediaPickerInitialized) {
                             this.createMediaPickerModal();
                         }
 
-                        // Store context for image insertion
                         window.summernoteContext = context;
 
-                        // Open modal
                         const modal = document.getElementById('summernote-media-picker-modal');
                         if (modal) {
                             modal.style.display = 'flex';
-                            // Trigger Alpine to refresh images
                             const alpineComponent = Alpine.$data(modal);
                             if (alpineComponent && alpineComponent.open) {
                                 alpineComponent.open();
@@ -188,102 +206,73 @@
                         modal.style.display = 'none';
 
                         modal.innerHTML = `
-                            <div class="absolute inset-0 bg-black/25 backdrop-blur-md"
-                                 @click="close()"></div>
-
-                            <dialog open
-                                class="relative w-[90%] md:w-3/4 lg:w-1/2 h-[90%] md:h-3/4 flex flex-col bg-white rounded-lg shadow-xl"
-                                x-transition.scale.duration.300ms>
-
+                            <div class="absolute inset-0 bg-black/25 backdrop-blur-md" @click="close()"></div>
+                            <dialog open class="relative w-[90%] md:w-3/4 lg:w-1/2 h-[90%] md:h-3/4 flex flex-col bg-white rounded-lg shadow-xl" x-transition.scale.duration.300ms>
                                 <header class="sticky top-0 flex items-center justify-between px-5 md:px-8 py-3.5 md:py-5 border-b">
                                     <h2 class="text-xl font-semibold">Media Picker</h2>
-                                    <button @click="close()"
-                                            class="w-8 h-8 flex items-center justify-center border rounded-full hover:bg-gray-100">
-                                        ✕
-                                    </button>
+                                    <button @click="close()" class="w-8 h-8 flex items-center justify-center border rounded-full hover:bg-gray-100">✕</button>
                                 </header>
 
                                 <div class="border-b">
                                     <div class="flex gap-0">
-                                        <button type="button"
-                                                @click="tab = 'library'"
-                                                :class="tab === 'library' ? 'bg-blue-600 text-white' : 'bg-gray-100'"
-                                                class="w-full py-2.5 md:py-3.5 uppercase font-medium text-sm transition-all duration-300">
-                                            Media Library
-                                        </button>
-                                        <button type="button"
-                                                @click="tab = 'upload'"
-                                                :class="tab === 'upload' ? 'bg-blue-600 text-white' : 'bg-gray-100'"
-                                                class="w-full py-2.5 md:py-3.5 uppercase font-medium text-sm transition-all duration-300">
-                                            Upload New
-                                        </button>
+                                        <button type="button" @click="tab = 'library'" :class="tab === 'library' ? 'bg-blue-600 text-white' : 'bg-gray-100'" class="w-full py-2.5 md:py-3.5 uppercase font-medium text-sm transition-all duration-300">Media Library</button>
+                                        <button type="button" @click="tab = 'upload'" :class="tab === 'upload' ? 'bg-blue-600 text-white' : 'bg-gray-100'" class="w-full py-2.5 md:py-3.5 uppercase font-medium text-sm transition-all duration-300">Upload New</button>
+                                    </div>
+                                </div>
+
+                                <!-- Copyright Options -->
+                                <div class="px-5 md:px-8 py-3 bg-gray-50 border-b-0.25">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-medium mb-1">Copyright Text</label>
+                                            <input type="text" x-model="copyrightText" class="bg-transparent w-full px-3 py-2 text-sm border-0.25 outline-none focus:ring-0" placeholder="© 2023 Your Company">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium mb-1">Copyright Link</label>
+                                            <input type="text" x-model="copyrightLink" class="bg-transparent w-full px-3 py-2 text-sm border-0.25 outline-none focus:ring-0" placeholder="https://yourwebsite.com">
+                                        </div>
                                     </div>
                                 </div>
 
                                 <div class="flex-1 overflow-y-auto relative">
                                     <!-- Loading -->
-                                    <div x-show="loading"
-                                         class="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
-                                        <svg class="animate-spin h-8 w-8 text-blue-600"
-                                             xmlns="http://www.w3.org/2000/svg"
-                                             fill="none"
-                                             viewBox="0 0 24 24">
-                                            <circle class="opacity-25" cx="12" cy="12" r="10"
-                                                    stroke="currentColor" stroke-width="4"></circle>
-                                            <path class="opacity-75" fill="currentColor"
-                                                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    <div x-show="loading" class="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
+                                        <svg class="animate-spin h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                         </svg>
                                     </div>
 
                                     <!-- Library Tab -->
-                                    <div x-show="tab === 'library' && !loading"
-                                         class="px-5 md:px-8 py-3.5 md:py-5">
+                                    <div x-show="tab === 'library' && !loading" class="px-5 md:px-8 py-3.5 md:py-5">
                                         <div x-show="images.length > 0">
                                             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
                                                 <template x-for="image in images" :key="image.path">
-                                                    <div @click="selectImage(image.path)"
-                                                         class="relative cursor-pointer border rounded overflow-hidden transition duration-300 hover:shadow-lg"
-                                                         :class="selected === image.path ? 'ring-2 ring-blue-600' : ''">
-                                                        <img :src="storage_url + image.path"
-                                                             alt="Image"
-                                                             class="w-full h-36 object-cover">
-                                                        <div x-show="selected === image.path"
-                                                             class="absolute inset-0 flex items-center justify-center bg-blue-600/25">
-                                                            <svg class="w-8 h-8 text-blue-600"
-                                                                 fill="currentColor"
-                                                                 viewBox="0 0 20 20">
-                                                                <path fill-rule="evenodd"
-                                                                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                                                      clip-rule="evenodd" />
+                                                    <div @click="selectImage(image.path)" class="relative cursor-pointer border rounded overflow-hidden transition duration-300 hover:shadow-lg" :class="selected === image.path ? 'ring-2 ring-blue-600' : ''">
+                                                        <img :src="storage_url + image.path" alt="Image" class="w-full h-36 object-cover">
+                                                        <div x-show="selected === image.path" class="absolute inset-0 flex items-center justify-center bg-blue-600/25">
+                                                            <svg class="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                                                             </svg>
                                                         </div>
                                                     </div>
                                                 </template>
                                             </div>
                                         </div>
-                                        <div x-show="images.length === 0"
-                                             class="text-center py-12">
+                                        <div x-show="images.length === 0" class="text-center py-12">
                                             <h3 class="text-lg font-medium">No images</h3>
                                             <p class="mt-1.5 text-gray-600">Get started by uploading a new image.</p>
                                         </div>
                                     </div>
 
                                     <!-- Upload Tab -->
-                                    <div x-show="tab === 'upload' && !loading"
-                                         class="px-5 md:px-8 py-3.5 md:py-5">
+                                    <div x-show="tab === 'upload' && !loading" class="px-5 md:px-8 py-3.5 md:py-5">
                                         <div class="p-8 md:p-12 text-center border-2 border-dashed rounded-lg">
                                             <label for="summernote-file-upload" class="cursor-pointer">
-                                                <span class="block text-sm font-medium text-blue-600 hover:text-blue-800">
-                                                    Choose a file
-                                                </span>
-                                                <input id="summernote-file-upload"
-                                                       type="file"
-                                                       @change="uploadFile($event)"
-                                                       accept="image/*"
-                                                       class="sr-only">
+                                                <span class="block text-sm font-medium text-blue-600 hover:text-blue-800">Choose a file</span>
+                                                <input id="summernote-file-upload" type="file" @change="uploadFile($event)" accept="image/*" class="sr-only">
                                             </label>
                                             <p class="mt-1.5 text-sm text-gray-600">PNG, JPG, GIF up to 3MB</p>
-
                                             <div x-show="error" class="mt-2.5">
                                                 <p class="text-xs text-red-600" x-text="error"></p>
                                             </div>
@@ -308,6 +297,8 @@
                     loading: false,
                     error: null,
                     storage_url: storage_url,
+                    copyrightText: '',
+                    copyrightLink: '',
 
                     init() {
                         this.loadImages();
@@ -350,7 +341,6 @@
                         const file = event.target.files[0];
                         if (!file) return;
 
-                        // Validate file size (3MB)
                         if (file.size > 3 * 1024 * 1024) {
                             this.error = 'File size must be less than 3MB';
                             return;
@@ -374,10 +364,8 @@
                             const data = await response.json();
 
                             if (data.success) {
-                                // Insert the uploaded image
                                 if (window.summernoteContext) {
-                                    window.summernoteContext.invoke('editor.insertImage',
-                                        this.storage_url + data.path);
+                                    this.insertImage(this.storage_url + data.path);
                                 }
                                 await this.loadImages(true);
                                 this.close();
@@ -395,9 +383,25 @@
                     selectImage(path) {
                         this.selected = path;
                         if (window.summernoteContext) {
-                            window.summernoteContext.invoke('editor.insertImage',
-                                this.storage_url + path);
+                            this.insertImage(this.storage_url + path);
                             this.close();
+                        }
+                    },
+                    insertImage(imageSrc) {
+                        if (this.copyrightText.trim()) {
+                            const copyrightHtml = this.copyrightLink ?
+                                `<a href="${this.copyrightLink}" target="_blank" class="copyright-link">${this.copyrightText}</a>` :
+                                `<span class="copyright-link">${this.copyrightText}</span>`;
+                            const image_html = `
+                                    <div class="copyright-container">
+                                        <img src="${imageSrc}" style="max-width: 100%;">
+                                        ${copyrightHtml}
+                                    </div>
+                                `;
+
+                            window.summernoteContext.invoke('editor.pasteHTML', image_html);
+                        } else {
+                            window.summernoteContext.invoke('editor.insertImage', imageSrc);
                         }
                     }
                 }
@@ -524,6 +528,26 @@
         max-width: 100%;
         height: auto;
         margin: 1rem 0;
+    }
+
+    /* Copyright container */
+    .note-editor .copyright-container {
+        position: relative;
+        display: inline-block;
+    }
+
+    /* Base copyright link styles (positioned at bottom right) */
+    .note-editor .copyright-link {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        background-color: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 2px 5px;
+        font-size: 12px;
+        border-radius: 3px;
+        text-decoration: none;
+        z-index: 10;
     }
 
     .note-editor .note-editable blockquote {

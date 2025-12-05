@@ -16,7 +16,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('rating');
             $table->text('comment');
             $table->string('status', 50)->default('pending');
-            $table->string('ip_address', 45)->nullable(); // New field
+            $table->string('ip_address', 45)->nullable();
             $table->timestamps();
         });
     }

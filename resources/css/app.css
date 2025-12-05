@@ -318,6 +318,19 @@ td {
     margin: 1rem 0;
 }
 
+/* Copyright container */
+.prose .copyright-container {
+    position: relative;
+    display: inline-block;
+}
+
+/* Base copyright link styles (positioned at bottom right) */
+.prose .copyright-link {
+    position: absolute;
+    bottom: 7.5px;
+    right: 5px;
+}
+
 .prose blockquote {
     border-left: 2.5px solid hsl(240 5.9% 90%);
     padding-left: 1rem;

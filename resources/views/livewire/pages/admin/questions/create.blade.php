@@ -198,10 +198,10 @@ new class extends Component {
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Answer Configuration</h3>
             </x-slot>
-            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 gap-3.5">
+            <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {{-- Dynamic Options for Multiple Choice --}}
                 @if (in_array($type, ['multiple_choice', 'checkbox']))
-                    <div class="col-span-1 md:col-span-2">
+                    <div>
                         <x-fields.tag-field name="options" label="Options" model="options"
                             placeholder="Add an option and press Enter" :error="$errors->first('options')" />
                         <p class="mt-1 text-sm opacity-85">Enter the text for each option (e.g., "Option A", "Option
@@ -210,30 +210,31 @@ new class extends Component {
                 @endif
 
                 {{-- Answers --}}
-                <div class="col-span-1 md:col-span-2">
+                <div>
                     <x-fields.tag-field name="answers" label="Correct Answer(s)" model="answers"
                         placeholder="Add a correct answer and press Enter" :required="true" :error="$errors->first('answers')" />
                     <p class="mt-1 text-sm opacity-85">For multiple choice, enter the exact option text. For text,
                         enter the correct answer(s).</p>
                 </div>
 
-                <x-fields.textarea-field name="calculation" label="Correct Calculation Steps (Optional)"
-                    model="calculation" rows="4" placeholder="Step 1: ...&#10;Step 2: ..." :error="$errors->first('calculation')" />
+                <x-fields.textarea-field class="col-span-1 md:col-span-2" name="calculation"
+                    label="Correct Calculation Steps (Optional)" model="calculation" rows="8"
+                    placeholder="Step 1: ...&#10;Step 2: ..." :error="$errors->first('calculation')" />
             </div>
         </x-common.widget>
 
         {{-- Hints & Explanations --}}
-        {{-- <x-common.widget class="bg-background pb-5 mb-3.5">
+        <x-common.widget class="bg-background pb-5 mb-3.5">
             <x-slot name="title">
                 <h3 class="px-5 md:px-8 py-3.5 h4 font-montserrat">Hints & Explanations</h3>
             </x-slot>
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 gap-3.5">
-                <x-fields.textarea-field name="hint" label="Hint (Optional)" model="hint" rows="4"
-                    :error="$errors->first('hint')" />
-                <x-fields.textarea-field name="explanation" label="Explanation (Optional)" model="explanation"
-                    rows="4" :error="$errors->first('explanation')" />
+                {{-- <x-fields.textarea-field name="hint" label="Hint (Optional)" model="hint" rows="4"
+                    :error="$errors->first('hint')" /> --}}
+                <x-fields.textarea-field name="explanation" label="Feedback OR Explanation (Optional)"
+                    model="explanation" rows="5" :error="$errors->first('explanation')" />
             </div>
-        </x-common.widget> --}}
+        </x-common.widget>
 
         <button type="submit" class="w-full btn-primary px-5 py-2.5">
             Create Question

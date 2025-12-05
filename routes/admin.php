@@ -15,6 +15,7 @@ use App\Models\EmailSetting;
 use App\Models\SiteSetting;
 use App\Models\Contact;
 use App\Models\PaymentGateway;
+use App\Models\User;
 
 Route::prefix('/admin')->middleware([])->name('admin.')->group(function () {
     // Dashboard
@@ -34,6 +35,28 @@ Route::prefix('/admin')->middleware([])->name('admin.')->group(function () {
     Route::resource('/subscriptions', SubscriptionsController::class);
     Route::resource('/blogs', BlogController::class);
     Route::resource('/reviews', ReviewController::class);
+
+    Route::get('/users', function () {
+        try {
+            return view('pages.admin.users.index');
+        } catch (\Throwable $e) {
+            return redirect()
+                ->route('admin.index')
+                ->withErrors(['failed' => 'Failed to load users. Please try again.']);
+        }
+    })->name('users.index');
+
+    Route::get('/users/{id}', function (string $id) {
+        try {
+            $user = User::findOrFail($id);
+
+            return view('pages.admin.users.show', compact('user'));
+        } catch (\Exception $e) {
+            return redirect()
+                ->route('admin.users.index')
+                ->withErrors(['failed' => 'Failed to load user details. Please try again.']);
+        }
+    })->name('users.show');
 
     Route::get('/contacts', function () {
         try {

@@ -2,10 +2,9 @@
 
 namespace App\Livewire\Pages\User\Exams;
 
-use App\Models\{ExamAttempt, Package};
+use App\Models\{ExamAttempt, Package, Review};
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
-use Livewire\Attributes\On;
 use Livewire\Component;
 use Carbon\Carbon;
 
@@ -17,51 +16,50 @@ class Exam extends Component
 
     public int $current = 0;
     public $current_question;
-
     public string $user_answer = '';
     public string $work_shown = '';
     public bool $flagged = false;
     public bool $finished = false;
-
     public ?int $remaining_time = null;
     public $session_started_at;
 
-    // Review Mode
+    // Review
     public bool $show_review = false;
     public int $review_index = 0;
     public Collection $review_data;
 
+    // Rating
+    public bool $show_review_form = false;
+    public int $rating = 5;
+    public string $comment = '';
+
     public function mount(Package $package): void
     {
         $this->package = $package;
-
-        $this->attempt = ExamAttempt::firstOrCreate(
-            [
-                'user_id' => Auth::id(),
-                'package_id' => $package->id,
-            ],
-            [
-                'status' => 'in_progress',
-                'time_spent' => 0,
-            ]
-        );
+        $this->initializeAttempt();
+        $this->questions = $package->questions()->orderBy('order')->get();
+        $this->remaining_time = $this->attempt->getRemainingTime();
+        $this->session_started_at = now();
 
         if ($this->attempt->isCompleted()) {
             $this->finished = true;
             $this->loadReviewData();
         }
 
-        $this->session_started_at = now();
-        $this->questions = $package->questions()->orderBy('order')->get();
-        $this->remaining_time = $this->attempt->getRemainingTime();
-
         $this->loadQuestion();
+    }
+
+    private function initializeAttempt(): void
+    {
+        $this->attempt = ExamAttempt::firstOrCreate(
+            ['user_id' => Auth::id(), 'package_id' => $this->package->id],
+            ['status' => 'in_progress', 'time_spent' => 0]
+        );
     }
 
     private function loadQuestion(): void
     {
         $this->current_question = $this->questions[$this->current];
-
         $answer = $this->attempt->answers()
             ->where('question_id', $this->current_question->id)
             ->first();
@@ -88,30 +86,27 @@ class Exam extends Component
         $this->review_data = $this->attempt->answers()
             ->with('question')
             ->get()
-            ->map(function ($answer) {
-                $question = $answer->question;
-                return [
-                    'id' => $question->id,
-                    'order' => $question->order,
-                    'question_text' => $question->question_text,
-                    'type' => $question->type,
-                    'options' => $question->options,
-                    'context' => $question->context,
-                    'instructions' => $question->instructions,
-                    'user_answer' => $answer->user_answer,
-                    'work_shown' => $answer->work_shown,
-                    'correct_answers' => $question->answers,
-                    'explanation' => $question->explanation,
-                    'is_correct' => $answer->correct,
-                    'points' => $answer->correct ? $question->points : 0,
-                    'max_points' => $question->points,
-                ];
-            })
+            ->map(fn($answer) => [
+                'id' => $answer->question->id,
+                'order' => $answer->question->order,
+                'question_text' => $answer->question->question_text,
+                'type' => $answer->question->type,
+                'options' => $answer->question->options,
+                'context' => $answer->question->context,
+                'instructions' => $answer->question->instructions,
+                'user_answer' => $answer->user_answer,
+                'work_shown' => $answer->work_shown,
+                'correct_answers' => $answer->question->answers,
+                'calculation' => $answer->question->calculation,
+                'explanation' => $answer->question->explanation,
+                'is_correct' => $answer->correct,
+                'points' => $answer->correct ? $answer->question->points : 0,
+                'max_points' => $answer->question->points,
+            ])
             ->sortBy('order')
             ->values();
     }
 
-    #[On('set-current')]
     public function setQuestion(int $index): void
     {
         $this->saveCurrentAnswer();
@@ -119,79 +114,103 @@ class Exam extends Component
         $this->loadQuestion();
     }
 
-    #[On('flag-question')]
     public function flag(): void
     {
         $this->flagged = !$this->flagged;
-        $this->saveCurrentAnswer(); // Save immediately
-
+        $this->saveCurrentAnswer();
         $this->dispatch('alert', [
             'type' => 'success',
             'message' => $this->flagged ? 'Question flagged' : 'Flag removed',
         ]);
     }
 
-    #[On('finish-exam')]
     public function finish(): void
     {
         $this->saveCurrentAnswer();
-
         $sessionSeconds = Carbon::parse($this->session_started_at)->diffInSeconds(now());
         $this->attempt->complete($sessionSeconds);
-
         $this->finished = true;
         $this->loadReviewData();
     }
 
-    #[On('next-question')]
+    public function navigate(string $direction): void
+    {
+        $this->saveCurrentAnswer();
+
+        if ($direction === 'next' && $this->current < $this->questions->count() - 1) {
+            $this->current++;
+        } elseif ($direction === 'prev' && $this->current > 0) {
+            $this->current--;
+        }
+
+        $this->loadQuestion();
+    }
+
     public function next(): void
     {
-        $this->saveCurrentAnswer();
-
-        if ($this->current < $this->questions->count() - 1) {
-            $this->current++;
-            $this->loadQuestion();
-        }
+        $this->navigate('next');
     }
 
-    #[On('prev-question')]
     public function prev(): void
     {
-        $this->saveCurrentAnswer();
-
-        if ($this->current > 0) {
-            $this->current--;
-            $this->loadQuestion();
-        }
+        $this->navigate('prev');
     }
 
-    #[On('start-review')]
     public function startReview(): void
     {
         $this->show_review = true;
         $this->review_index = 0;
     }
 
-    #[On('next-review')]
-    public function nextReview(): void
+    public function navigateReview(string $direction): void
     {
-        if ($this->review_index < $this->review_data->count() - 1) {
+        if ($direction === 'next' && $this->review_index < $this->review_data->count() - 1) {
             $this->review_index++;
-        }
-    }
-
-    #[On('prev-review')]
-    public function prevReview(): void
-    {
-        if ($this->review_index > 0) {
+        } elseif ($direction === 'prev' && $this->review_index > 0) {
             $this->review_index--;
         }
     }
 
-    #[On('exit-review')]
+    public function nextReview(): void
+    {
+        $this->navigateReview('next');
+    }
+
+    public function prevReview(): void
+    {
+        $this->navigateReview('prev');
+    }
+
     public function exitReview(): void
     {
         $this->show_review = false;
+    }
+
+    public function submitReview(): void
+    {
+        $this->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'required|string|min:10|max:1000',
+        ]);
+
+        $user = Auth::user();
+        Review::create([
+            'first_name' => $user->name,
+            'last_name' => " ",
+            'email' => $user->email,
+            'rating' => $this->rating,
+            'comment' => $this->comment,
+            'status' => 'pending',
+            'ip_address' => request()->ip(),
+        ]);
+
+        $this->show_review_form = false;
+        $this->reset(['rating', 'comment']);
+        $this->dispatch('alert', [
+            'type' => 'success',
+            'message' => 'Thank you for your review! It will be published after approval.',
+        ]);
+        redirect()->route('user.dashboard.exams');
     }
 
     public function render()
