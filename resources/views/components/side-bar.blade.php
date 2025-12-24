@@ -23,104 +23,99 @@
     <!-- Navigation -->
     <nav class="flex-1 overflow-y-auto px-0.5 mt-0.5 space-y-1.5" x-data="{ open: {} }">
         @foreach ($sections as $sectionIndex => $section)
-            @if (!empty($section['title']))
-                <div class="flex-center text-muted-foreground">
-                    <hr class="w-full border-dashed">
-                    <span class="h7 font-montserrat px-1.5 whitespace-nowrap">{{ $section['title'] }}</span>
-                    <hr class="w-full border-dashed">
-                </div>
-            @endif
+        @if (!empty($section['title']))
+        <div class="flex-center text-muted-foreground">
+            <hr class="w-full border-dashed">
+            <span class="h7 font-montserrat px-1.5 whitespace-nowrap">{{ $section['title'] }}</span>
+            <hr class="w-full border-dashed">
+        </div>
+        @endif
 
-            <ul class="mt-1.5 tracking-wider space-y-1">
-                @foreach ($section['items'] as $itemIndex => $item)
-                    @php
-                        $key = $sectionIndex . '-' . $itemIndex;
-                        $has_subLinks = !empty($item['subLinks']);
-                        $current = request()->url();
-                        $active = false;
+        <ul class="mt-1.5 tracking-wider space-y-1">
+            @foreach ($section['items'] as $itemIndex => $item)
+            @php
+            $key = $sectionIndex . '-' . $itemIndex;
+            $has_subLinks = !empty($item['subLinks']);
+            $current = request()->url();
+            $active = false;
 
-                        if ($has_subLinks) {
-                            $active = collect($item['subLinks'])->contains(
-                                fn($sub) => Str::startsWith($current, $sub['path']),
-                            );
-                        } elseif (!empty($item['path'])) {
-                            // Exact match for Dashboard
-                            $active =
-                                $item['active_pattern'] === 'admin'
-                                    ? $current === $item['path'] // exact match
-                                    : Str::startsWith($current, $item['path']); // default behavior
-                        }
-                    @endphp
+            if ($has_subLinks) {
+            $active = collect($item['subLinks'])->contains(
+            fn($sub) => Str::startsWith($current, $sub['path']),
+            );
+            } elseif (!empty($item['path'])) {
+            // Exact match for Dashboard
+            $active =
+            $item['active_pattern'] === 'admin'
+            ? $current === $item['path'] // exact match
+            : Str::startsWith($current, $item['path']); // default behavior
+            }
+            @endphp
 
-                    <li>
-                        @if ($has_subLinks)
-                            <!-- Dropdown Item -->
-                            <div @click="open['{{ $key }}'] = !open['{{ $key }}']"
-                                class="flex items-center justify-between px-5 md:px-6 py-2.5 md:py-3.5 text-sm cursor-pointer hover:bg-primary/25 hover:text-primary transition-all duration-500
+            <li>
+                @if ($has_subLinks)
+                <!-- Dropdown Item -->
+                <div @click="open['{{ $key }}'] = !open['{{ $key }}']"
+                    class="flex items-center justify-between px-5 md:px-6 py-2.5 md:py-3.5 text-sm cursor-pointer hover:bg-primary/25 hover:text-primary transition-all duration-500
                                         {{ $active ? 'bg-primary/10 text-primary font-semibold border-l-[0.375rem] border-primary' : '' }}">
-                                <div class="flex items-center gap-1.5">
-                                    @if (!empty($item['icon']))
-                                        <span class="-mt-0.5">{!! $item['icon'] !!}</span>
-                                    @endif
-                                    <span>{{ $item['label'] }}</span>
-                                    @if (!empty($item['badge']))
-                                        <span class="ml-1 text-xs bg-primary/25 text-primary rounded-full px-2">
-                                            {{ $item['badge'] }}
-                                        </span>
-                                    @endif
-                                </div>
-                                <svg :class="{ 'rotate-90': open['{{ $key }}'] || {{ $active ? 'true' : 'false' }} }"
-                                    class="size-3.5 transition-transform" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M9 5l7 7-7 7" />
-                                </svg>
-                            </div>
-
-                            <!-- Sub-links -->
-                            <ul x-show="open['{{ $key }}'] || {{ $active ? 'true' : 'false' }}" x-transition
-                                class="ml-8 pt-3.5 text-sm space-y-2.5 border-l-0.25 border-dashed">
-                                @foreach ($item['subLinks'] as $sub)
-                                    @php
-                                        $is_sub_active = Str::startsWith($current, $sub['path']);
-                                    @endphp
-                                    <li>
-                                        <a href="{{ $sub['path'] }}"
-                                            class="relative flex items-center gap-2.5 pl-3.5 before:-mt-0.5 before:absolute before:inset-y-1/2 before:left-0 before:h-px before:w-3 before:border-t before:border-dashed transition-all duration-500
-                                                {{ $is_sub_active ? 'text-primary font-medium' : '' }}">
-                                            <span
-                                                class="hover:text-primary/50 transition-all">{{ $sub['label'] }}</span>
-                                            @if (!empty($sub['badge']))
-                                                <span
-                                                    class="text-xs bg-primary/10 text-primary rounded-full px-2 py-0.5">
-                                                    {{ $sub['badge'] }}
-                                                </span>
-                                            @endif
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        @else
-                            <!-- Simple link item -->
-                            <a href="{{ $item['path'] ?? '#' }}"
-                                class="flex items-center justify-between px-5 md:px-6 py-2.5 md:py-3.5 text-sm hover:bg-primary/25 hover:text-primary transition-all duration-500
-                                    {{ $active ? 'bg-primary/10 text-primary font-semibold border-l-[0.375rem] border-primary' : '' }}">
-                                <div class="flex items-center gap-1.5">
-                                    @if (!empty($item['icon']))
-                                        <span class="-mt-0.5">{!! $item['icon'] !!}</span>
-                                    @endif
-                                    <span>{{ $item['label'] }}</span>
-                                </div>
-                                @if (!empty($item['badge']))
-                                    <span class="ml-2 text-xs bg-primary/25 text-primary rounded-full px-2 py-0.5">
-                                        {{ $item['badge'] }}
-                                    </span>
-                                @endif
-                            </a>
+                    <div class="flex items-center gap-1.5">
+                        @if (!empty($item['icon']))
+                        <span class="-mt-0.5">{!! $item['icon'] !!}</span>
                         @endif
+                        <span>{{ $item['label'] }}</span>
+                        @if (!empty($item['badge']))
+                        <span class="ml-1 text-xs bg-primary/25 text-primary rounded-full px-2">
+                            {{ $item['badge'] }}
+                        </span>
+                        @endif
+                    </div>
+                    <svg :class="{ 'rotate-90': open['{{ $key }}'] || {{ $active ? 'true' : 'false' }} }"
+                        class="size-3.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+
+                <!-- Sub-links -->
+                <ul x-show="open['{{ $key }}'] || {{ $active ? 'true' : 'false' }}" x-transition
+                    class="ml-8 pt-3.5 text-sm space-y-2.5 border-l-0.25 border-dashed">
+                    @foreach ($item['subLinks'] as $sub)
+                    @php
+                    $is_sub_active = Str::startsWith($current, $sub['path']);
+                    @endphp
+                    <li>
+                        <a href="{{ $sub['path'] }}" class="relative flex items-center gap-2.5 pl-3.5 before:-mt-0.5 before:absolute before:inset-y-1/2 before:left-0 before:h-px before:w-3 before:border-t before:border-dashed transition-all duration-500
+                                                {{ $is_sub_active ? 'text-primary font-medium' : '' }}">
+                            <span class="hover:text-primary/50 transition-all">{{ $sub['label'] }}</span>
+                            @if (!empty($sub['badge']))
+                            <span class="text-xs bg-primary/10 text-primary rounded-full px-2 py-0.5">
+                                {{ $sub['badge'] }}
+                            </span>
+                            @endif
+                        </a>
                     </li>
-                @endforeach
-            </ul>
+                    @endforeach
+                </ul>
+                @else
+                <!-- Simple link item -->
+                <a href="{{ $item['path'] ?? '#' }}"
+                    class="flex items-center justify-between px-5 md:px-6 py-2.5 md:py-3.5 text-sm hover:bg-primary/25 hover:text-primary transition-all duration-500
+                                    {{ $active ? 'bg-primary/10 text-primary font-semibold border-l-[0.375rem] border-primary' : '' }}">
+                    <div class="flex items-center gap-1.5">
+                        @if (!empty($item['icon']))
+                        <span class="-mt-0.5">{!! $item['icon'] !!}</span>
+                        @endif
+                        <span>{{ $item['label'] }}</span>
+                    </div>
+                    @if (!empty($item['badge']))
+                    <span class="ml-2 text-xs bg-primary/25 text-primary rounded-full px-2 py-0.5">
+                        {{ $item['badge'] }}
+                    </span>
+                    @endif
+                </a>
+                @endif
+            </li>
+            @endforeach
+        </ul>
         @endforeach
     </nav>
 
@@ -130,13 +125,12 @@
             class="px-5 py-3.5 flex items-center gap-2.5 rounded-xs hover:bg-red-500 hover:text-white text-red-600 w-full text-left">
             <!-- Optional logout icon -->
             <span class="-mt-0.5">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor">
+                <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h4a2 2 0 012 2v1" />
                 </svg>
             </span>
-            <span>Logout</span>
+            <span>Uitloggen</span>
         </button>
     </form>
 </aside>

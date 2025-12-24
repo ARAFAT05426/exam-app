@@ -1,3 +1,3 @@
-<x-user-layout :title="'Subscriptions'" :breadcrumbs="[['label' => 'Home', 'url' => route('home')], ['label' => 'Subscriptions']]">
+<x-user-layout>
     <livewire:pages.user.subscriptions.index />
 </x-user-layout>

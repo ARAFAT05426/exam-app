@@ -1,32 +1,33 @@
 {{-- resources/views/components/fields/summernote-editor.blade.php --}}
 
 @props([
-    'id' => '',
-    'name' => '',
-    'label' => '',
-    'model' => null,
-    'value' => '',
-    'error' => '',
-    'placeholder' => 'Enter your text...',
-    'required' => false,
-    'class' => '',
-    'upload_url' => route('image.upload'),
+'id' => '',
+'name' => '',
+'label' => '',
+'model' => null,
+'value' => '',
+'error' => '',
+'placeholder' => 'Enter your text...',
+'required' => false,
+'class' => '',
+'upload_url' => route('image.upload'),
 ])
 
 @php
-    $textareaId = 'summernote-' . ($name ? str_replace(['[', ']'], '_', $name) : 'textarea') . '-' . uniqid();
-    $borderClass = $error ? 'border-red-500' : 'border-gray-300';
-    $storage_url = \Illuminate\Support\Facades\Storage::url('');
+$textareaId = 'summernote-' . ($name ? str_replace(['[', ']'], '_', $name) : 'textarea') . '-' . uniqid();
+$borderClass = $error ? 'border-red-500' : 'border-gray-300';
+$storage_url = \Illuminate\Support\Facades\Storage::url('');
 @endphp
 
-<div class="flex flex-col gap-1.5 w-full {{ $class }}" x-data="summernoteField('{{ $textareaId }}', @entangle($model).live)" x-init="init()" wire:ignore>
+<div class="flex flex-col gap-1.5 w-full {{ $class }}"
+    x-data="summernoteField('{{ $textareaId }}', @entangle($model).live)" x-init="init()" wire:ignore>
     @if ($label)
-        <label for="{{ $textareaId }}" class="font-medium tracking-wide text-base lg:text-lg">
-            {{ $label }}
-            @if ($required)
-                <span class="text-red-500">*</span>
-            @endif
-        </label>
+    <label for="{{ $textareaId }}" class="font-medium tracking-wide text-base lg:text-lg">
+        {{ $label }}
+        @if ($required)
+        <span class="text-red-500">*</span>
+        @endif
+    </label>
     @endif
 
     <textarea id="{{ $textareaId }}-textarea" style="display:none;" name="{{ $name }}"
@@ -35,44 +36,44 @@
     <div id="{{ $textareaId }}" class="border {{ $borderClass }}"></div>
 
     @if ($error)
-        <p class="text-xs text-red-500 mt-1">{{ $error }}</p>
+    <p class="text-xs text-red-500 mt-1">{{ $error }}</p>
     @endif
 </div>
 
 @once
-    @push('styles')
-        <link href="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.css" rel="stylesheet">
-        <style>
-            .copyright-container {
-                position: relative;
-                display: inline-block;
-            }
+@push('styles')
+<link href="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.css" rel="stylesheet">
+<style>
+    .copyright-container {
+        position: relative;
+        display: inline-block;
+    }
 
-            .copyright-link {
-                position: absolute;
-                bottom: 5px;
-                left: 5px;
-                background-color: rgba(0, 0, 0, 0.7);
-                color: white;
-                padding: 2px 5px;
-                font-size: 12px;
-                border-radius: 3px;
-                text-decoration: none;
-                z-index: 10;
-            }
+    .copyright-link {
+        position: absolute;
+        bottom: 5px;
+        left: 5px;
+        background-color: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 2px 5px;
+        font-size: 12px;
+        border-radius: 3px;
+        text-decoration: none;
+        z-index: 10;
+    }
 
-            .copyright-link:hover {
-                background-color: rgba(0, 0, 0, 0.9);
-            }
-        </style>
-    @endpush
+    .copyright-link:hover {
+        background-color: rgba(0, 0, 0, 0.9);
+    }
+</style>
+@endpush
 
-    @push('scripts')
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.js"></script>
+@push('scripts')
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.js"></script>
 
-        <script>
-            // Global state management
+<script>
+    // Global state management
             window.summernoteInstances = window.summernoteInstances || {};
             window.summernoteMediaPickerInitialized = false;
 
@@ -114,7 +115,7 @@
                                 ['view', ['fullscreen', 'codeview', 'help']]
                             ],
                             fontNames: [
-                                'Arial', 'Verdana', 'Tahoma', 'Trebuchet MS',
+                                'Arial', 'Verdana', 'Tahoma', 'Segoe UI', 'Trebuchet MS',
                                 'Times New Roman', 'Georgia', 'Garamond',
                                 'Courier New', 'Lucida Console',
                                 'Roboto', 'Open Sans', 'Poppins', 'Montserrat', 'Lato',
@@ -406,8 +407,8 @@
                     }
                 }
             }
-        </script>
-    @endpush
+</script>
+@endpush
 @endonce
 <style>
     .note-editor .note-editable {

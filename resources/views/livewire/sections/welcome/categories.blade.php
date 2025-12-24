@@ -16,33 +16,32 @@ new class extends Component {
 
 <section class="py-8 sm:py-10 md:py-12 xl:py-16 bg-slate-50/25">
     <div class="container space-y-3.5 md:space-y-5 lg:space-y-8">
-        <h2 class="h3 font-bold text-center">Top <span
-                class="relative after:content-[''] after:absolute after:inset-x-0 after:bottom-1.5 after:w-full after:h-3.5 after:bg-primary after:-z-1">Levels</span>
-        </h2>
+        {{-- <h2 class="h3 font-bold text-center">Top <span
+                class="relative after:content-[''] after:absolute after:inset-x-0 after:bottom-1.5 after:w-full after:h-3.5 after:bg-primary after:-z-1">Niveaus</span>
+        </h2> --}}
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8">
             @forelse ($categories as $category)
-                <div class="bg-background border-0.25 shadow-3d transition-all duration-300 overflow-hidden
-            hover:-translate-y-1.5"
-                    wire:key="category-{{ $category->id }}">
-                    <div class="p-5 md:p-8 space-y-2.5 md:space-y-3.5">
-                        <h3 class="h5 font-bold capitalize">{{ $category->name }}</h3>
-                        @if ($category->description)
-                            <p class="md:text-lg opacity-85">{{ Str::limit($category->description, 100) }}</p>
-                        @endif
-                        <a href="{{ route('slug.show', $category->slug) }}"
-                            class="inline-flex items-center text-primary hover:text-primary-hover font-medium">
-                            Explore Level
-                            <svg class="ml-1.5 mt-1 size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M5 12h14" />
-                                <path d="m12 5 7 7-7 7" />
-                            </svg>
-                        </a>
-                    </div>
+            <div class="bg-background border-0.25 shadow-3d transition-all duration-300 overflow-hidden
+            hover:-translate-y-1.5" wire:key="category-{{ $category->id }}">
+                <div class="p-5 md:p-8 space-y-2.5 md:space-y-3.5">
+                    <h3 class="h5 font-bold capitalize">{{ $category->name }}</h3>
+                    @if ($category->description)
+                    <p class="md:text-lg opacity-85">{{ Str::limit($category->description, 100) }}</p>
+                    @endif
+                    <a href="{{ route('slug.show', $category->slug) }}"
+                        class="inline-flex items-center text-primary hover:text-primary-hover font-medium">
+                        Verken Niveau
+                        <svg class="ml-1.5 mt-1 size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                        </svg>
+                    </a>
                 </div>
+            </div>
 
             @empty
-                <p class="col-span-full des text-center italic">No categories found.</p>
+            <p class="col-span-full des text-center italic">Geen niveaus gevonden.</p>
             @endforelse
         </div>
     </div>

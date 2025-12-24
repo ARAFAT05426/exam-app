@@ -136,7 +136,8 @@
 @endphp
 
 <body class="bg-surface antialiased"
-    style="font-family: 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+    style="font-family: 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;"
+    x-data="{ sidebarOpen: false }">
 
     <livewire:header.index />
 
@@ -144,10 +145,47 @@
         <x-common.breadcrumb :title="$title ?? 'User Panel'" :items="$breadcrumbs" />
     @endif
 
+    <!-- Mobile Sidebar Toggle Button -->
+    <div class="md:hidden container py-4">
+        <button @click="sidebarOpen = !sidebarOpen" 
+                class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+            </svg>
+            <span>Menu</span>
+        </button>
+    </div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div x-show="sidebarOpen" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-300"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         @click="sidebarOpen = false"
+         class="md:hidden fixed inset-0 bg-black bg-opacity-50 z-5"
+         x-cloak>
+    </div>
+
     <main class="container py-8 sm:py-10 md:py-12 xl:py-16 grid grid-cols-1 md:grid-cols-[25%_75%] gap-5">
 
         {{-- Left Sidebar --}}
-        <aside class="sticky top-32 h-fit bg-background p-5 space-y-3.5 rounded shadow-3d z-1">
+        <aside class="fixed md:sticky top-0 md:top-32 h-screen md:h-fit bg-background p-5 space-y-3.5 rounded md:shadow-3d z-8 md:z-1
+                     transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out
+                     overflow-y-auto"
+              :class="{ 'translate-x-0': sidebarOpen }"
+              x-cloak>
+            <div class="flex justify-between items-center mb-4 md:hidden">
+                <h3 class="h5 font-bold">Menu</h3>
+                <button @click="sidebarOpen = false" class="p-2 rounded-sm hover:bg-surface">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+
             <div class="px-5 py-2.5">
                 @php
                     $user = auth()->user();
@@ -160,9 +198,9 @@
                             {{ $initials }}
                         </div>
                         <div class="space-y-0.5">
-                            <h4 class="h7 font-semibold line-clamp-1">{{ $user->name }}</h4>
-                            <p class="des line-clamp-1 italic">{{ $user->email }}</p>
-                        </div>
+                        <h4 class="h7 font-semibold line-clamp-1">{{ $user->name }}</h4>
+                        <p class="des text-wrap italic">{{ $user->email }}</p>
+                    </div>
                     </div>
                 @else
                     <p class="des line-clamp-1 italic">Guest User</p>
@@ -190,7 +228,7 @@
                         <span class="-mt-0.5">
                             <x-icons.log-out class="size-5" />
                         </span>
-                        <span>Logout</span>
+                        <span>Uitloggen</span>
                     </button>
                 </form>
             </div>

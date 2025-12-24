@@ -127,15 +127,15 @@ new class extends Component {
             'description' => ['nullable', 'string'],
 
             // Contact Information
-            'email' => ['required', 'string', 'max:100'],
+            'email' => ['nullable', 'string', 'max:100'],
             'support_email' => ['nullable', 'string', 'max:100'],
-            'phone' => ['required', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'max:20'],
             'customer_care_phone' => ['nullable', 'string', 'max:20'],
             'hotline_number' => ['nullable', 'string', 'max:20'],
             'whatsapp_number' => ['nullable', 'string', 'max:20'],
             'toll_free_number' => ['nullable', 'string', 'max:20'],
             'fax_number' => ['nullable', 'string', 'max:20'],
-            'address' => ['required', 'string'],
+            'address' => ['nullable', 'string'],
 
             // Media Assets
             'logo_path' => ['nullable', 'string'],
@@ -253,9 +253,9 @@ new class extends Component {
 
 <section>
     @foreach (['success', 'error'] as $msg)
-        @if (session()->has($msg))
-            <x-common.flash-message timeout="1500" :type="$msg" :message="session($msg)" />
-        @endif
+    @if (session()->has($msg))
+    <x-common.flash-message timeout="1500" :type="$msg" :message="session($msg)" />
+    @endif
     @endforeach
 
     <form wire:submit.prevent="update">
@@ -269,7 +269,8 @@ new class extends Component {
                 <x-fields.text-field name="site_name" label="Site Name" model="site_name" :required="true"
                     :error="$errors->first('site_name')" />
 
-                <x-fields.text-field name="site_title" label="Site Title" model="site_title" :error="$errors->first('site_title')" />
+                <x-fields.text-field name="site_title" label="Site Title" model="site_title"
+                    :error="$errors->first('site_title')" />
 
                 <x-fields.textarea-field class="md:col-span-2" name="description" label="Description"
                     model="description" rows="3" :error="$errors->first('description')" />
@@ -283,13 +284,13 @@ new class extends Component {
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <x-fields.text-field name="email" label="Email" model="email" type="email" :required="true"
+                <x-fields.text-field name="email" label="Email" model="email" type="email"
                     :error="$errors->first('email')" />
 
                 <x-fields.text-field name="support_email" label="Support Email" model="support_email" type="email"
                     :error="$errors->first('support_email')" />
 
-                <x-fields.text-field name="phone" label="Phone" model="phone" type="tel" :required="true"
+                <x-fields.text-field name="phone" label="Phone" model="phone" type="tel"
                     :error="$errors->first('phone')" />
 
                 <x-fields.text-field name="customer_care_phone" label="Customer Care Phone" model="customer_care_phone"
@@ -298,8 +299,8 @@ new class extends Component {
                 <x-fields.text-field name="hotline_number" label="Hotline Number" model="hotline_number" type="tel"
                     :error="$errors->first('hotline_number')" />
 
-                <x-fields.text-field name="whatsapp_number" label="WhatsApp Number" model="whatsapp_number"
-                    type="tel" :error="$errors->first('whatsapp_number')" />
+                <x-fields.text-field name="whatsapp_number" label="WhatsApp Number" model="whatsapp_number" type="tel"
+                    :error="$errors->first('whatsapp_number')" />
 
                 <x-fields.text-field name="toll_free_number" label="Toll Free Number" model="toll_free_number"
                     type="tel" :error="$errors->first('toll_free_number')" />
@@ -307,8 +308,8 @@ new class extends Component {
                 <x-fields.text-field name="fax_number" label="Fax Number" model="fax_number" type="tel"
                     :error="$errors->first('fax_number')" />
 
-                <x-fields.textarea-field class="md:col-span-2" name="address" label="Address" model="address"
-                    :required="true" rows="2" :error="$errors->first('address')" />
+                <x-fields.textarea-field class="md:col-span-2" name="address" label="Address" model="address" rows="2"
+                    :error="$errors->first('address')" />
             </div>
         </x-common.widget>
 
@@ -325,11 +326,13 @@ new class extends Component {
                 <x-fields.media-picker name="favicon_path" label="Favicon" model="favicon_path" accept=".ico,.png,.svg"
                     :error="$errors->first('favicon_path')" />
 
-                {{-- <x-fields.media-picker name="watermark_path" label="Watermark" model="watermark_path" accept="image/*"
+                {{--
+                <x-fields.media-picker name="watermark_path" label="Watermark" model="watermark_path" accept="image/*"
                     :error="$errors->first('watermark_path')" />
 
                 <x-fields.media-picker name="placeholder_image_path" label="Placeholder Image"
-                    model="placeholder_image_path" accept="image/*" :error="$errors->first('placeholder_image_path')" /> --}}
+                    model="placeholder_image_path" accept="image/*" :error="$errors->first('placeholder_image_path')" />
+                --}}
             </div>
         </x-common.widget>
 
@@ -389,8 +392,8 @@ new class extends Component {
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 gap-3.5">
                 <x-fields.textarea-field name="google_maps_embed_url" label="Google Maps Embed URL"
-                    model="google_maps_embed_url" rows="3"
-                    placeholder="Paste the iframe embed URL from Google Maps" :error="$errors->first('google_maps_embed_url')" />
+                    model="google_maps_embed_url" rows="3" placeholder="Paste the iframe embed URL from Google Maps"
+                    :error="$errors->first('google_maps_embed_url')" />
             </div>
         </x-common.widget>
 
@@ -424,11 +427,11 @@ new class extends Component {
                 <x-fields.color-field name="primary" label="Primary" model="primary" :required="true"
                     :error="$errors->first('primary')" />
 
-                <x-fields.color-field name="primary_dark" label="Primary Dark" model="primary_dark"
-                    :required="true" :error="$errors->first('primary_dark')" />
+                <x-fields.color-field name="primary_dark" label="Primary Dark" model="primary_dark" :required="true"
+                    :error="$errors->first('primary_dark')" />
 
-                <x-fields.color-field name="primary_hover" label="Primary Hover" model="primary_hover"
-                    :required="true" :error="$errors->first('primary_hover')" />
+                <x-fields.color-field name="primary_hover" label="Primary Hover" model="primary_hover" :required="true"
+                    :error="$errors->first('primary_hover')" />
 
                 <x-fields.color-field name="secondary" label="Secondary" model="secondary" :required="true"
                     :error="$errors->first('secondary')" />
@@ -445,17 +448,17 @@ new class extends Component {
                 <x-fields.color-field name="accent_dark" label="Accent Dark" model="accent_dark" :required="true"
                     :error="$errors->first('accent_dark')" />
 
-                <x-fields.color-field name="accent_hover" label="Accent Hover" model="accent_hover"
-                    :required="true" :error="$errors->first('accent_hover')" />
+                <x-fields.color-field name="accent_hover" label="Accent Hover" model="accent_hover" :required="true"
+                    :error="$errors->first('accent_hover')" />
 
                 <x-fields.color-field name="neutral" label="Neutral" model="neutral" :required="true"
                     :error="$errors->first('neutral')" />
 
-                <x-fields.color-field name="neutral_dark" label="Neutral Dark" model="neutral_dark"
-                    :required="true" :error="$errors->first('neutral_dark')" />
+                <x-fields.color-field name="neutral_dark" label="Neutral Dark" model="neutral_dark" :required="true"
+                    :error="$errors->first('neutral_dark')" />
 
-                <x-fields.color-field name="neutral_hover" label="Neutral Hover" model="neutral_hover"
-                    :required="true" :error="$errors->first('neutral_hover')" />
+                <x-fields.color-field name="neutral_hover" label="Neutral Hover" model="neutral_hover" :required="true"
+                    :error="$errors->first('neutral_hover')" />
 
                 <x-fields.color-field name="card" label="Card" model="card" :required="true"
                     :error="$errors->first('card')" />
@@ -502,8 +505,8 @@ new class extends Component {
                 <x-fields.color-field name="text_primary_dark" label="Primary Dark" model="text_primary_dark"
                     :required="true" :error="$errors->first('text_primary_dark')" />
 
-                <x-fields.color-field name="text_secondary" label="Secondary" model="text_secondary"
-                    :required="true" :error="$errors->first('text_secondary')" />
+                <x-fields.color-field name="text_secondary" label="Secondary" model="text_secondary" :required="true"
+                    :error="$errors->first('text_secondary')" />
 
                 <x-fields.color-field name="text_secondary_dark" label="Secondary Dark" model="text_secondary_dark"
                     :required="true" :error="$errors->first('text_secondary_dark')" />
@@ -523,8 +526,8 @@ new class extends Component {
                 <x-fields.color-field name="border_dark" label="Border Dark" model="border_dark" :required="true"
                     :error="$errors->first('border_dark')" />
 
-                <x-fields.color-field name="border_hover" label="Border Hover" model="border_hover"
-                    :required="true" :error="$errors->first('border_hover')" />
+                <x-fields.color-field name="border_hover" label="Border Hover" model="border_hover" :required="true"
+                    :error="$errors->first('border_hover')" />
             </div>
         </x-common.widget>
 
@@ -551,11 +554,13 @@ new class extends Component {
                     :error="$errors->first('custom_footer_scripts')" />
 
                 <x-fields.textarea-field name="schema_markup" label="Schema Markup (JSON-LD structured data)"
-                    model="schema_markup" rows="6" placeholder="JSON-LD structured data" :error="$errors->first('schema_markup')" />
+                    model="schema_markup" rows="6" placeholder="JSON-LD structured data"
+                    :error="$errors->first('schema_markup')" />
 
-                {{-- <x-fields.textarea-field name="robots_txt_content" label="Robots.txt Content"
-                    model="robots_txt_content" rows="6" placeholder="Content for robots.txt file"
-                    :error="$errors->first('robots_txt_content')" /> --}}
+                {{--
+                <x-fields.textarea-field name="robots_txt_content" label="Robots.txt Content" model="robots_txt_content"
+                    rows="6" placeholder="Content for robots.txt file" :error="$errors->first('robots_txt_content')" />
+                --}}
             </div>
         </x-common.widget>
 

@@ -29,24 +29,24 @@ new class extends Component {
 <section class="size-full">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" wire:loading.remove>
         @forelse ($subscriptions as $subscription)
-            @if ($subscription->package)
-                <a href="{{ route('user.dashboard.exams-overview', $subscription->package->slug) }}"
-                    class="group block p-5 md:p-8 bg-background border-0.25 shadow-3d transition-all duration-300">
+        @if ($subscription->package)
+        <a href="{{ route('user.dashboard.exams-overview', $subscription->package->slug) }}"
+            class="group block p-5 md:p-8 bg-background border-0.25 shadow-3d transition-all duration-300">
 
-                    <h3 class="h6 font-semibold group-hover:text-primary transition-all">
-                        {{ $subscription->package->name }}
-                    </h3>
+            <h3 class="h6 font-semibold group-hover:text-primary transition-all">
+                {{ $subscription->package->name }}
+            </h3>
 
-                    <p class="mt-2.5 md:text-lg">
-                        {{ $subscription->package->description }}
-                    </p>
+            <p class="mt-2.5 md:text-lg">
+                {{ $subscription->package->description }}
+            </p>
 
-                </a>
-            @endif
+        </a>
+        @endif
         @empty
-            <div class="col-span-full size-full flex-center py-12 opacity-75">
-                <h3 class="h7 font-medium">No active exams</h3>
-            </div>
+        <div class="col-span-full size-full flex-center py-12 opacity-75">
+            <h3 class="h7 font-medium">Geen actieve examens.</h3>
+        </div>
         @endforelse
     </div>
 

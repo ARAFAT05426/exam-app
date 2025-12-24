@@ -36,26 +36,26 @@ new #[Layout('layouts.guest')] class extends Component {
 ?>
 
 <main>
-    <x-common.breadcrumb :title="'Confirm Password'" :items="[['label' => 'Home', 'url' => route('home')], ['label' => 'Security Check']]" />
-
     <section class="bg-gray-50 py-8 md:py-12 xl:py-16">
         <div class="container flex-center">
-            <form class="bg-background w-full max-w-md p-8 md:p-12 space-y-3.5 border-0.25" wire:submit="confirmPassword">
+            <form class="bg-background w-full max-w-md p-8 md:p-12 space-y-3.5 border-0.25"
+                wire:submit="confirmPassword">
 
                 <!-- Info Text -->
                 <p class=" text-center">
-                    {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
+                    {{ __('Dit is een beveiligd gedeelte van de applicatie. Bevestig uw wachtwoord voordat u
+                    verdergaat.') }}
                 </p>
 
                 <!-- Password -->
-                <x-fields.password-field model="password" name="password" label="{{ __('Password') }}"
-                    placeholder="{{ __('Enter your password') }}" required autocomplete="current-password"
+                <x-fields.password-field model="password" name="password" label="{{ __('Wachtwoord') }}"
+                    placeholder="{{ __('Voer uw wachtwoord in') }}" required autocomplete="current-password"
                     :error="$errors->first('password')" />
 
                 <!-- Submit -->
                 <div class="flex justify-end pt-2">
                     <button type="submit" class="btn-primary py-2 px-4">
-                        {{ __('Confirm') }}
+                        {{ __('Bevestigen') }}
                     </button>
                 </div>
             </form>

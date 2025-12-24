@@ -30,12 +30,11 @@ new #[Layout('layouts.guest')] class extends Component {
 }; ?>
 
 <main>
-    <x-common.breadcrumb :title="'Forgot Password'" :items="[['label' => 'Home', 'url' => route('home')], ['label' => 'Password Reset']]" />
     <div class="container">
         @foreach (['success', 'error', 'info', 'warning'] as $msg)
-            @if (session()->has($msg))
-                <x-common.flash-message :type="$msg" :message="session($msg)" />
-            @endif
+        @if (session()->has($msg))
+        <x-common.flash-message :type="$msg" :message="session($msg)" />
+        @endif
         @endforeach
     </div>
     <section class="py-8 md:py-12 xl:py-16">
@@ -44,17 +43,18 @@ new #[Layout('layouts.guest')] class extends Component {
                 wire:submit="sendPasswordResetLink">
 
                 <!-- Email Address -->
-                <x-fields.text-field model="email" type="email" name="email" label="{{ __('Email') }}"
-                    placeholder="{{ __('Enter your email') }}" required autofocus :error="$errors->first('email')" />
+                <x-fields.text-field model="email" type="email" name="email" label="{{ __('E-mail') }}"
+                    placeholder="{{ __('Voer uw e-mailadres in') }}" required autofocus
+                    :error="$errors->first('email')" />
 
                 <button type="submit" class="block w-full btn-primary py-2.5">
-                    {{ __('Email Reset Link') }}
+                    {{ __('Stuur Reset Link') }}
                 </button>
 
                 <span class="block mt-1.5 text-center text-xs">
-                    Remember your password?
+                    Wachtwoord onthouden?
                     <a class="underline hover:text-primary" href="{{ route('login') }}" wire:navigate>
-                        {{ __('Back to login') }}
+                        {{ __('Terug naar inloggen') }}
                     </a>
                 </span>
             </form>

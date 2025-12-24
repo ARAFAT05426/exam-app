@@ -49,18 +49,30 @@ new class extends Component {
         <div class="flex-1 flex flex-col custom-scroll overflow-y-auto">
             <nav class="flex flex-col">
                 @foreach ($items as $item)
-                    <a href="{{ $item['url'] }}" wire:click="closeMenu"
-                        class="px-5 py-2 {{ $this->current($item['url']) ? 'font-medium bg-primary text-white' : 'hover:bg-primary hover:text-white' }}">
-                        {{ $item['name'] }}
-                    </a>
+                <a href="{{ $item['url'] }}" wire:click="closeMenu"
+                    class="px-5 py-2 {{ $this->current($item['url']) ? 'font-medium bg-primary text-white' : 'hover:bg-primary hover:text-white' }}">
+                    {{ $item['name'] }}
+                </a>
                 @endforeach
             </nav>
 
-            <!-- Get Started Button for Mobile -->
-            <a href="{{ route('home') }}"
-                class="mt-4 mx-5 py-3 px-6 rounded-sm text-center bg-primary text-white font-semibold hover:bg-primary/90 transition">
-                Get Started
+            {{-- Auth Button --}}
+            @auth
+            @if(auth()->user()->role === 'admin')
+            <a href="{{ route('admin.index') }}" class="hidden lg:inline-block btn-primary px-8 py-3.5 rounded-sm">
+                Mijn profiel
             </a>
+            @else
+            <a href="{{ route('user.dashboard.index') }}"
+                class="hidden lg:inline-block btn-primary px-8 py-3.5 rounded-sm">
+                Mijn profiel
+            </a>
+            @endif
+            @else
+            <a href="{{ route('login') }}" class="hidden lg:inline-block btn-primary px-8 py-3.5 rounded-sm">
+                Inloggen
+            </a>
+            @endauth
         </div>
 
         <div class="px-5 py-3.5 border-t">

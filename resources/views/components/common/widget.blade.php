@@ -4,7 +4,7 @@
     {{ $title ?? '' }}
 
     @if (isset($title))
-        <hr class='border-t-2.5 border-dashed'>
+    <hr class='border-t-2.5 border-dashed'>
     @endif
     {{ $slot }}
 </div>

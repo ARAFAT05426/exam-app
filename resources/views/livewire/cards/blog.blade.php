@@ -12,12 +12,12 @@ new class extends Component {
     {{-- Blog Featured Image --}}
     <a href="{{ route('blogs.show', $blog->slug) }}" class="block overflow-hidden">
         @if ($blog->featured_image)
-            <img src="{{ Storage::url($blog->featured_image) }}" alt="{{ $blog->title }}"
-                class="w-full h-44 md:h-52 object-cover group-hover:scale-105 transition-all duration-300" loading="lazy">
+        <img src="{{ Storage::url($blog->featured_image) }}" alt="{{ $blog->title }}"
+            class="w-full h-44 md:h-52 object-cover group-hover:scale-105 transition-all duration-300" loading="lazy">
         @else
-            <div class="w-full h-44 md:h-52 bg-muted flex-center">
-                <span class="des italic">No Image</span>
-            </div>
+        <div class="w-full h-44 md:h-52 bg-muted flex-center">
+            <span class="des italic">No Image</span>
+        </div>
         @endif
     </a>
 
@@ -46,7 +46,7 @@ new class extends Component {
         {{-- Read More Link --}}
         <a href="{{ route('blogs.show', $blog->slug) }}"
             class="mt-2.5 inline-block w-fit btn-primary px-5 py-2.5 tracking-widest">
-            Read More
+            Lees Meer
         </a>
     </div>
 </article>

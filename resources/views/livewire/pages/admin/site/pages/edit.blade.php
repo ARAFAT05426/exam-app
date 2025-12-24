@@ -104,6 +104,11 @@ new class extends Component {
         ];
     }
 
+    public function updatedName($value): void
+    {
+        $this->slug = Str::slug($value);
+    }
+
     public function update()
     {
         try {
@@ -136,9 +141,9 @@ new class extends Component {
 
 <section>
     @foreach (['success', 'error', 'info', 'warning'] as $msg)
-        @if (session()->has($msg))
-            <x-common.flash-message timeout="1500" :type="$msg" :message="session($msg)" />
-        @endif
+    @if (session()->has($msg))
+    <x-common.flash-message timeout="1500" :type="$msg" :message="session($msg)" />
+    @endif
     @endforeach
 
     <form wire:submit.prevent="update">
@@ -149,8 +154,12 @@ new class extends Component {
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <x-fields.text-field name="name" label="Page Name" model="name" :required="true" :error="$errors->first('name')" />
-                <x-fields.text-field name="slug" label="Slug" model="slug" :required="true" :error="$errors->first('slug')" />
+                <x-fields.text-field name="name" label="Page Name" model="name" :required="true"
+                    :error="$errors->first('name')" />
+                @if (!$page->protected)
+                <x-fields.text-field name="slug" label="Slug" model="slug" :required="true"
+                    :error="$errors->first('slug')" />
+                @endif
 
                 <div class="col-span-1 md:col-span-2">
                     <x-fields.rich-field name="content" label="Content" model="content" :value="$content"
@@ -171,7 +180,8 @@ new class extends Component {
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <x-fields.text-field name="meta_title" label="Meta Title" model="meta_title" :error="$errors->first('meta_title')" />
+                <x-fields.text-field name="meta_title" label="Meta Title" model="meta_title"
+                    :error="$errors->first('meta_title')" />
                 <x-fields.text-field name="canonical_url" label="Canonical URL" model="canonical_url" type="url"
                     :error="$errors->first('canonical_url')" />
 
@@ -184,7 +194,8 @@ new class extends Component {
                     ]" :error="$errors->first('meta_robots')" />
 
                 <x-fields.textarea-field class="col-span-1 md:col-span-2" name="meta_description"
-                    label="Meta Description" model="meta_description" rows="3" :error="$errors->first('meta_description')" />
+                    label="Meta Description" model="meta_description" rows="3"
+                    :error="$errors->first('meta_description')" />
 
                 <x-fields.textarea-field class="col-span-1 md:col-span-2" name="meta_keywords" label="Meta Keywords"
                     model="meta_keywords" rows="2" :error="$errors->first('meta_keywords')" />
@@ -198,15 +209,15 @@ new class extends Component {
             </x-slot>
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <x-fields.select-field name="og_type" label="OG Type" model="og_type" :value="$og_type"
-                    :options="[
+                <x-fields.select-field name="og_type" label="OG Type" model="og_type" :value="$og_type" :options="[
                         ['value' => 'website', 'label' => 'Website'],
                         ['value' => 'article', 'label' => 'Article'],
                         ['value' => 'product', 'label' => 'Product'],
                         ['value' => 'profile', 'label' => 'Profile'],
                     ]" :error="$errors->first('og_type')" />
 
-                <x-fields.text-field name="og_title" label="OG Title" model="og_title" :error="$errors->first('og_title')" />
+                <x-fields.text-field name="og_title" label="OG Title" model="og_title"
+                    :error="$errors->first('og_title')" />
 
                 <div class="col-span-1 md:col-span-2">
                     <!-- Media Picker Component for OG Image -->

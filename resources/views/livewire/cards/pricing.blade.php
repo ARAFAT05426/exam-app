@@ -24,28 +24,29 @@ new class extends Component {
     }
 
     /**
+     * Format price for Dutch display
+     */
+    public function formatPrice($price)
+    {
+        // Format with comma as decimal separator for Dutch
+        return number_format($price, 2, ',', '.');
+    }
+
+    /**
      * Mapping of billing interval values to human-readable labels.
      */
     public array $intervals = [
-        'one_time' => 'One Time',
-        'monthly' => 'Monthly',
-        'yearly' => 'Yearly',
+        'one_time' => 'Eenmalig',
+        'monthly' => 'Maandelijks',
+        'yearly' => 'Jaarlijks',
     ];
 }; ?>
 
 <div class="h-full w-full">
-    <div @class([
-        'relative h-full flex flex-col p-5 md:p-8 space-y-3.5 md:space-y-5 rounded-xl shadow-3d overflow-hidden',
-        'border-2.5 border-primary shadow-xl' => $index === 1,
+    <div @class([ 'relative h-full flex flex-col p-5 md:p-8 space-y-3.5 md:space-y-5 rounded-xl shadow-3d overflow-hidden'
+        , 'border-2.5 border-primary shadow-xl'=> $index === 1,
         'border-0.25 shadow' => $index !== 1,
-    ])>
-
-        @if ($index === 1)
-            <div
-                class="absolute top-0 right-0 px-3.5 py-1.5 bg-primary text-white text-sm md:text-base font-bold rounded-bl">
-                Popular
-            </div>
-        @endif
+        ])>
 
         <div>
             <span class="block h5 font-bold capitalize">{{ $package->name }}</span>
@@ -53,12 +54,9 @@ new class extends Component {
 
         <div class="flex items-end -space-x-0.5">
             <h3 class="h3 font-bold">
-                <span
-                    class="font-semibold">{{ $site_setting->currency_symbol }}</span>{{ number_format($package->price, 2) }}
+                <span class="font-semibold">{{ $site_setting->currency_symbol }}</span>{{
+                $this->formatPrice($package->price) }}
             </h3>
-            <span class="text-base md:text-lg font-medium uppercase opacity-85">
-                <b class="inline-block transform -translate-y-0.5">∫</b>One Time
-            </span>
         </div>
 
         <p class="text-base md:text-lg">
@@ -67,29 +65,29 @@ new class extends Component {
 
         <div class="flex-grow pt-1.5 md:pt-2.5 space-y-1.5 md:space-y-2.5">
             @if ($package->features && !empty($package->features))
-                @foreach ($package->features as $feature)
-                    <p class="flex gap-1.5 text-base md:text-lg font-semibold">
-                        <span class="flex-shrink-0">
-                            <svg class="mt-1.5 size-6 text-primary" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd"
-                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                        </span>
-                        <span>{{ $feature }}</span>
-                    </p>
-                @endforeach
+            @foreach ($package->features as $feature)
+            <p class="flex gap-1.5 text-base md:text-lg font-semibold">
+                <span class="flex-shrink-0">
+                    <svg class="mt-1.5 size-6 text-primary" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </span>
+                <span>{{ $feature }}</span>
+            </p>
+            @endforeach
             @else
-                <p class="flex items-center gap-1.5 text-base md:text-lg font-semibold">
-                    <span class="flex-shrink-0">
-                        <svg class="mt-1.5 size-6 text-primary" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd"
-                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                clip-rule="evenodd" />
-                        </svg>
-                    </span>
-                    <span>All features included</span>
-                </p>
+            <p class="flex items-center gap-1.5 text-base md:text-lg font-semibold">
+                <span class="flex-shrink-0">
+                    <svg class="mt-1.5 size-6 text-primary" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </span>
+                <span>Alle functies inbegrepen</span>
+            </p>
             @endif
         </div>
 
@@ -98,27 +96,26 @@ new class extends Component {
 
             @if ($authenticated)
 
-                @if ($enrolled)
-                    <button
-                        class="w-full py-3.5 md:text-lg text-center rounded bg-gray-300 text-gray-700 font-semibold cursor-not-allowed">
-                        Already Enrolled
-                    </button>
-                @else
-                    <livewire:pages.guest.checkout :package="$package" :setting="$site_setting" />
-                @endif
+            @if ($enrolled)
+            <button
+                class="w-full py-3.5 md:text-lg text-center rounded bg-gray-300 text-gray-700 font-semibold cursor-not-allowed">
+                Al gekocht
+            </button>
             @else
-                <a href="{{ route('login', ['intended' => url()->current()]) }}"
-                    class="w-full btn-primary py-3.5 md:text-lg text-center rounded inline-block">
-                    Login to Purchase
-                </a>
+            <livewire:pages.guest.checkout :package="$package" :setting="$site_setting" />
+            @endif
+            @else
+            <a href="{{ route('login', ['intended' => url()->current()]) }}"
+                class="w-full btn-primary py-3.5 md:text-lg text-center rounded inline-block">
+                Inloggen om te kopen
+            </a>
 
-                <p class="mt-2 text-sm text-center opacity-75">
-                    Don't have an account?
-                    <a href="{{ route('register', ['intended' => url()->current()]) }}"
-                        class="text-primary font-medium">
-                        Sign up
-                    </a>
-                </p>
+            <p class="mt-2 text-sm text-center opacity-75">
+                Heeft u geen account?
+                <a href="{{ route('register', ['intended' => url()->current()]) }}" class="text-primary font-medium">
+                    Registreren
+                </a>
+            </p>
             @endif
 
         </div>
@@ -131,8 +128,8 @@ new class extends Component {
                         d="M199.25 163.88C109.57 215.656 -5.10297 184.93 -56.8797 95.2499C-108.656 5.57007 -77.9297 -109.103 11.7501 -160.88C101.43 -212.656 216.103 -181.93 267.88 -92.25C319.657 -2.57014 288.93 112.103 199.25 163.88Z"
                         fill="url(#paint0_linear_100_168)"></path>
                     <defs>
-                        <linearGradient id="paint0_linear_100_168" x1="-53.0679" y1="-96.4761" x2="331.837"
-                            y2="237.372" gradientUnits="userSpaceOnUse">
+                        <linearGradient id="paint0_linear_100_168" x1="-53.0679" y1="-96.4761" x2="331.837" y2="237.372"
+                            gradientUnits="userSpaceOnUse">
                             <stop stop-color="#E4F2FE"></stop>
                             <stop offset="1" stop-color="#E4F2FE" stop-opacity="0"></stop>
                         </linearGradient>
@@ -145,8 +142,8 @@ new class extends Component {
                         d="M161 23.5C161 67.9589 124.959 104 80.5 104C36.0411 104 0 67.9589 0 23.5C0 -20.9589 36.0411 -57 80.5 -57C124.959 -57 161 -20.9589 161 23.5Z"
                         fill="url(#paint0_linear_100_167)"></path>
                     <defs>
-                        <linearGradient id="paint0_linear_100_167" x1="149.5" y1="72.5" x2="-51.5"
-                            y2="-35" gradientUnits="userSpaceOnUse">
+                        <linearGradient id="paint0_linear_100_167" x1="149.5" y1="72.5" x2="-51.5" y2="-35"
+                            gradientUnits="userSpaceOnUse">
                             <stop stop-color="#FFEEFE"></stop>
                             <stop offset="1" stop-color="#FFEEFE" stop-opacity="0"></stop>
                         </linearGradient>

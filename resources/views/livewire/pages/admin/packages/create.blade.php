@@ -4,7 +4,6 @@ use Livewire\Volt\Component;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 use App\Models\Package;
-use App\Models\Category;
 
 new class extends Component {
     public string $name = '';
@@ -16,29 +15,60 @@ new class extends Component {
     public ?int $duration = null;
     public float $price = 0.0;
     public string $billing_interval = 'one_time';
-    public int $order = 0;
+    public int $order = 1;
     public string $status = 'active';
     public ?int $category_id = null;
 
     protected function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', 'unique:packages,name'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:packages,slug'],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('packages', 'name'),
+            ],
+
+            'slug' => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('packages', 'slug'),
+            ],
+
             'description' => ['nullable', 'string'],
             'instructions' => ['nullable', 'string'],
             'features' => ['required', 'array'],
+
             'passing_score' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'duration' => ['nullable', 'integer', 'min:1'],
             'price' => ['required', 'numeric', 'min:0'],
-            'billing_interval' => ['nullable', Rule::in(['one_time', 'monthly', 'yearly'])],
-            'order' => ['required', 'integer', 'min:0'],
-            'status' => ['required', Rule::in(['active', 'draft'])],
+
+            'billing_interval' => [
+                'nullable',
+                Rule::in(['one_time', 'monthly', 'yearly']),
+            ],
+
+            'order' => [
+                'required',
+                'integer',
+                'min:1',
+                Rule::unique('packages', 'order')
+                    ->where(fn ($q) =>
+                        $q->where('category_id', $this->category_id)
+                    ),
+            ],
+
+            'status' => [
+                'required',
+                Rule::in(['active', 'draft']),
+            ],
+
             'category_id' => ['required', 'exists:categories,id'],
         ];
     }
 
-    public function updatedName($value): void
+    public function updatedName(string $value): void
     {
         $this->slug = Str::slug($value);
     }
@@ -48,7 +78,6 @@ new class extends Component {
         try {
             $validated = $this->validate();
 
-            // If empty, set to null — otherwise leave the array as-is
             if (empty($validated['features'])) {
                 $validated['features'] = null;
             }
@@ -57,12 +86,14 @@ new class extends Component {
 
             session()->flash('success', 'Package created successfully!');
             return redirect()->route('admin.packages.index');
+
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->dispatch('alert', [
                 'type' => 'warning',
                 'message' => 'Please fix validation errors and try again.',
             ]);
             throw $e;
+
         } catch (\Throwable $e) {
             \Log::error('Package creation failed', [
                 'message' => $e->getMessage(),
@@ -75,14 +106,13 @@ new class extends Component {
             ]);
         }
     }
-};
-?>
+}; ?>
 
 <section>
     @foreach (['success', 'error', 'info', 'warning'] as $msg)
-        @if (session()->has($msg))
-            <x-common.flash-message timeout="1500" :type="$msg" :message="session($msg)" />
-        @endif
+    @if (session()->has($msg))
+    <x-common.flash-message timeout="1500" :type="$msg" :message="session($msg)" />
+    @endif
     @endforeach
 
     <form wire:submit.prevent="save">
@@ -100,10 +130,10 @@ new class extends Component {
                 <x-fields.select-field name="category_id" label="Category" model="category_id" :options="App\Models\Category::orderBy('order', 'asc')
                     ->get(['id', 'name'])
                     ->map(fn($category) => ['value' => $category->id, 'label' => $category->name])
-                    ->toArray()"
-                    :required="true" :error="$errors->first('category_id')" />
+                    ->toArray()" :required="true" :error="$errors->first('category_id')" />
 
-                <x-fields.numeric-field name="order" label="Order" model="order" min="0" :error="$errors->first('order')" />
+                <x-fields.numeric-field name="order" label="Order" model="order" min="0"
+                    :error="$errors->first('order')" />
 
                 <div class="col-span-1 md:col-span-2">
                     <x-fields.textarea-field name="description" label="Description" model="description" rows="3"
@@ -117,7 +147,8 @@ new class extends Component {
 
                 <div class="col-span-1 md:col-span-2">
                     <x-fields.tag-field name="features" label="Features" model="features"
-                        placeholder="Add a feature and press Enter" :required="true" :error="$errors->first('features')" />
+                        placeholder="Add a feature and press Enter" :required="true"
+                        :error="$errors->first('features')" />
                 </div>
 
                 <x-fields.numeric-field name="passing_score" label="Passing Score (%)" model="passing_score"
@@ -127,13 +158,15 @@ new class extends Component {
 
                 <x-fields.numeric-field name="price" label="Price" model="price" type="number" step="any"
                     :required="true" :error="$errors->first('price')" />
-                {{-- <x-fields.select-field name="billing_interval" label="Billing Interval" model="billing_interval"
+                {{--
+                <x-fields.select-field name="billing_interval" label="Billing Interval" model="billing_interval"
                     :options="[
                         ['value' => 'one_time', 'label' => 'One Time'],
                         ['value' => 'monthly', 'label' => 'Monthly'],
                         ['value' => 'yearly', 'label' => 'Yearly'],
                     ]" :required="true" :error="$errors->first('billing_interval')" /> --}}
-                <x-fields.select-field name="status" label="Status" model="status" :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]"
+                <x-fields.select-field name="status" label="Status" model="status"
+                    :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]"
                     :required="true" :error="$errors->first('status')" />
             </div>
         </x-common.widget>

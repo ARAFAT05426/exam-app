@@ -10,13 +10,13 @@ new class extends Component {
     protected $paginationTheme = 'tailwind';
 
     /**
-     * Fetch subscriptions ONLY for the currently authenticated user.
+     * Haal alleen de abonnementen op van de momenteel ingelogde gebruiker.
      */
     public function with(): array
     {
         $userId = auth()->id();
 
-        // If the user is not logged in, return an empty collection.
+        // Als de gebruiker niet is ingelogd, retourneer een lege collectie.
         if (!$userId) {
             return [
                 'subscriptions' => collect([]),
@@ -24,67 +24,64 @@ new class extends Component {
         }
 
         return [
-            // CHANGE: Query only for the logged-in user's subscriptions.
-            // We only need to eager load the 'package' relationship.
-            'subscriptions' => Subscription::where('user_id', $userId)->with('package')->latest('created_at')->paginate(10),
+            // Alleen de abonnementen van de ingelogde gebruiker ophalen.
+            // We laden de 'package'-relatie eager om de pakketnaam te krijgen.
+            'subscriptions' => Subscription::where('user_id', $userId)
+                ->with('package')
+                ->latest('created_at')
+                ->paginate(10),
         ];
     }
 };
 ?>
 
-
 <section>
     <div class="p-5 md:p-8 bg-background space-y-5 shadow-3d custom-scroll overflow-x-auto">
 
-        {{-- The User's Subscription Table --}}
+        {{-- Tabel van de gebruikersabonnementen --}}
         <div class="w-full" wire:loading.remove>
             <table class="w-full text-sm border border-dashed">
                 <thead class="bg-gray-50/50 uppercase">
                     <tr class="tracking-wider">
-                        {{-- REMOVED: '#' and 'User' columns as they are not needed for a personal view --}}
-                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Package</th>
-                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Price</th>
-                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Billing</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-left">Pakket</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Prijs</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Status</th>
-                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Purchased On</th>
-                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Action</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Aangekocht op</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Inzien</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($subscriptions as $subscription)
-                        <tr class="hover:bg-muted/75">
-                            <td class="px-5 py-2.5 border border-dashed font-medium">
-                                {{ $subscription->package?->name ?? 'Package Not Found' }}
-                            </td>
-                            <td class="px-5 py-2.5 text-center border border-dashed">
-                                {{ number_format($subscription->price, 2) }}
-                            </td>
-                            <td class="px-5 py-2.5 text-center border border-dashed capitalize">
-                                {{ str_replace('_', ' ', $subscription->billing_interval) }}
-                            </td>
-                            <td class="px-5 py-2.5 text-center border border-dashed font-semibold capitalize">
-                                <x-common.status-pill :variant="strtolower($subscription->status)" :text="strtolower($subscription->status)" />
-                            </td>
-                            <td class="px-5 py-2.5 text-center border border-dashed">
-                                {{ $subscription->created_at->format('M j, Y') }}
-                            </td>
-                            <td class="px-5 py-2.5 text-center border border-dashed">
-                                <div class="flex-center">
-                                    <a href="{{ route('user.dashboard.subscriptions.show', $subscription->id) }}"
-                                        class="p-1.5 bg-blue-100 text-blue-600 hover:bg-blue-50 border-0.25 border-dashed border-blue-600 rounded-xs transition-colors duration-200"
-                                        title="View">
-                                        <x-icons.eye class="size-4" />
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
+                    <tr class="hover:bg-muted/75">
+                        <td class="px-5 py-2.5 border border-dashed font-medium">
+                            {{ $subscription->package?->name ?? 'Pakket niet gevonden' }}
+                        </td>
+                        <td class="px-5 py-2.5 text-center border border-dashed">
+                            €{{ number_format($subscription->price, 2, ',', '.') }}
+                        </td>
+                        <td class="px-5 py-2.5 text-center border border-dashed font-semibold capitalize">
+                            <x-common.status-pill :variant="strtolower($subscription->status)"
+                                :text="strtolower($subscription->status)" />
+                        </td>
+                        <td class="px-5 py-2.5 text-center border border-dashed">
+                            {{ $subscription->created_at->format('d M Y') }}
+                        </td>
+                        <td class="px-5 py-2.5 text-center border border-dashed">
+                            <div class="flex-center">
+                                <a href="{{ route('user.dashboard.subscriptions.show', $subscription->id) }}"
+                                    class="p-1.5 bg-blue-100 text-blue-600 hover:bg-blue-50 border-0.25 border-dashed border-blue-600 rounded-xs transition-colors duration-200"
+                                    title="Bekijk">
+                                    <x-icons.eye class="size-4" />
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
                     @empty
-                        <tr>
-                            {{-- CHANGE: Updated colspan to match the new number of columns (5) --}}
-                            <td colspan="5" class="py-10 px-5 text-center italic border border-dashed opacity-75">
-                                You haven't subscribed to any packages yet.
-                            </td>
-                        </tr>
+                    <tr>
+                        <td colspan="6" class="py-10 px-5 text-center italic border border-dashed opacity-75">
+                            Je hebt nog geen pakketten geabonneerd.
+                        </td>
+                    </tr>
                     @endforelse
                 </tbody>
             </table>
@@ -94,10 +91,9 @@ new class extends Component {
             </div>
         </div>
 
-        {{-- Loading State --}}
-        {{-- CHANGE: Updated skeleton cols to match the new number of columns (5) --}}
+        {{-- Laadstatus --}}
         <div class="w-full" wire:loading>
-            <x-skeletons.table rows="10" cols="5" />
+            <x-skeletons.table rows="10" cols="6" />
         </div>
     </div>
 </section>

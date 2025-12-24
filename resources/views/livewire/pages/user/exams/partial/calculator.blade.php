@@ -4,17 +4,18 @@ use Livewire\Volt\Component;
 
 new class extends Component {};
 ?>
+
 {{-- Calculator Drawer --}}
 <div x-data="{ calculator_card_modal: false }" x-cloak>
     <div x-show="calculator_drawer" x-transition:enter="transition ease-out duration-300"
         x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
         x-transition:leave="transition ease-in duration-300" x-transition:leave-start="translate-x-0"
         x-transition:leave-end="translate-x-full" @click.outside="calculator_drawer = false"
-        class="fixed inset-y-0 bottom-0 right-0 w-4/5 md:w-1/4 h-full bg-background p-5 space-y-5 border-l-0.25 z-8"
+        class="fixed inset-y-0 bottom-0 right-0 w-4/5 md:w-1/4 h-full bg-background p-5 space-y-5 border-l-0.25 z-50"
         role="dialog" aria-labelledby="calculator-title" aria-modal="true">
 
         <header class="mb-5 flex-between">
-            <h2 id="calculator-title" class="h5 font-bold">Calculator</h2>
+            <h2 id="calculator-title" class="h5 font-bold">Rekenmachine</h2>
             <button @click="calculator_drawer=false" class="px-2.5 py-1 border-0.25 rounded-full"
                 aria-label="Close calculator">✕</button>
         </header>
@@ -26,7 +27,7 @@ new class extends Component {};
 
             <button @click="$store.calc.copyResult()" class="w-full py-1.5 border-0.25 hover:bg-surface"
                 aria-label="Copy calculation result">
-                Copy Result
+                Kopieer berekening naar tekstvak
             </button>
 
             <div class="grid grid-cols-4 gap-2.5" role="grid">
@@ -38,7 +39,7 @@ new class extends Component {};
             </div>
 
             <button @click="calculator_card_modal = true" class="w-full py-1.5 border-0.25 hover:bg-surface">
-                Calculoator Card
+                Open rekenkaart
             </button>
         </main>
     </div>
@@ -47,7 +48,7 @@ new class extends Component {};
     <div x-show="calculator_card_modal" x-transition:enter="transition ease-out duration-300"
         x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
         x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100"
-        x-transition:leave-end="opacity-0" class="fixed inset-0 flex-center overflow-y-auto z-10"
+        x-transition:leave-end="opacity-0" class="fixed inset-0 flex-center overflow-y-auto z-50"
         @click.outside="calculator_card_modal = false" role="dialog">
 
         <!-- Background -->
@@ -69,19 +70,42 @@ new class extends Component {};
         }">
 
             <header class="mb-3.5 flex justify-between items-center">
-                <h2 class="h5 font-bold">Calculator Card</h2>
+                <h2 class="h5 font-bold">Rekenkaart</h2>
                 <button @click='calculator_card_modal = false' class="px-2.5 py-1 border-0.25 rounded-sm">✕</button>
             </header>
 
             <main class="space-y-3.5">
+                <!-- Image viewer: click zoom with cursor change -->
+                <div class="relative w-full overflow-hidden"
+                    x-data="{
+                        zoom: false,
+                        x: 50,
+                        y: 50,
+                        move(e) {
+                            if (!this.zoom) return;
+                            const rect = e.target.getBoundingClientRect();
+                            this.x = ((e.clientX - rect.left) / rect.width) * 100;
+                            this.y = ((e.clientY - rect.top) / rect.height) * 100;
+                        },
+                        toggle() {
+                            this.zoom = !this.zoom;
+                        }
+                    }">
 
-                <!-- Image viewer -->
-                <div class="relative w-full">
-                    <img :src="images[index]" class="h-[80vh] w-auto cursor-pointer"
-                        @click="window.open(images[index], '_blank')" />
+                    <img
+                        :src="images[index]"
+                        @click="toggle"
+                        @mousemove="move($event)"
+                        class="h-[80vh] w-auto select-none transition-transform duration-200"
+                        :style="`
+                            cursor: ${zoom ? 'zoom-out' : 'zoom-in'};
+                            transform: ${zoom ? 'scale(2)' : 'scale(1)'};
+                            transform-origin: ${x}% ${y}%;
+                        `"
+                        draggable="false"
+                    />
+
                 </div>
-
-
                 <!-- Indicators -->
                 <div class="flex justify-center gap-2">
                     <template x-for="(img, i) in images" :key="i">
@@ -93,208 +117,108 @@ new class extends Component {};
             </main>
         </div>
     </div>
-
 </div>
 
 <script>
-    document.addEventListener('alpine:init', () => {
-        Alpine.store('calc', {
-            display: '',
-            lastExpression: '',
-            buttonStyles: {
-                number: 'py-3.5 border-0.5',
-                operator: 'py-3.5 text-white',
-                special: 'py-3.5 font-semibold'
-            },
+document.addEventListener('alpine:init', () => {
+    Alpine.store('calc', {
+        display: '',
+        lastExpression: '',
+        buttonStyles: {
+            number: 'py-3.5 border-0.5',
+            operator: 'py-3.5 text-white',
+            special: 'py-3.5 font-semibold'
+        },
 
-            get buttons() {
-                return [{
-                        label: 'C',
-                        class: this.buttonStyles.special + ' bg-red-100'
-                    },
-                    {
-                        label: '⌫',
-                        class: this.buttonStyles.special + ' bg-gray-100'
-                    },
-                    {
-                        label: '/',
-                        class: this.buttonStyles.operator,
-                        style: 'background:#3b82f6'
-                    },
-                    {
-                        label: '×',
-                        class: this.buttonStyles.operator,
-                        style: 'background:#3b82f6'
-                    },
-                    {
-                        label: '√',
-                        class: this.buttonStyles.special + ' bg-purple-100'
-                    },
-                    {
-                        label: '7',
-                        class: this.buttonStyles.number
-                    },
-                    {
-                        label: '8',
-                        class: this.buttonStyles.number
-                    },
-                    {
-                        label: '9',
-                        class: this.buttonStyles.number
-                    },
-                    {
-                        label: '-',
-                        class: this.buttonStyles.operator,
-                        style: 'background:#3b82f6'
-                    },
+        get buttons() {
+            return [
+                { label: 'C', class: this.buttonStyles.special + ' bg-red-100' },
+                { label: '⌫', class: this.buttonStyles.special + ' bg-gray-100' },
+                { label: '/', class: this.buttonStyles.operator, style: 'background:#3b82f6' },
+                { label: '×', class: this.buttonStyles.operator, style: 'background:#3b82f6' },
+                { label: '√', class: this.buttonStyles.special + ' bg-purple-100' },
+                { label: '7', class: this.buttonStyles.number },
+                { label: '8', class: this.buttonStyles.number },
+                { label: '9', class: this.buttonStyles.number },
+                { label: '-', class: this.buttonStyles.operator, style: 'background:#3b82f6' },
+                { label: '4', class: this.buttonStyles.number },
+                { label: '5', class: this.buttonStyles.number },
+                { label: '6', class: this.buttonStyles.number },
+                { label: '+', class: this.buttonStyles.operator, style: 'background:#3b82f6' },
+                { label: '1', class: this.buttonStyles.number },
+                { label: '2', class: this.buttonStyles.number },
+                { label: '3', class: this.buttonStyles.number },
+                { label: '=', class: this.buttonStyles.operator + ' font-bold', style: 'background:#10b981', span: 2 },
+                { label: '0', class: this.buttonStyles.number },
+                { label: '.', class: this.buttonStyles.number }
+            ];
+        },
 
-                    {
-                        label: '4',
-                        class: this.buttonStyles.number
-                    },
-                    {
-                        label: '5',
-                        class: this.buttonStyles.number
-                    },
-                    {
-                        label: '6',
-                        class: this.buttonStyles.number
-                    },
-                    {
-                        label: '+',
-                        class: this.buttonStyles.operator,
-                        style: 'background:#3b82f6'
-                    },
+        init() {
+            this.reset();
+        },
 
-                    {
-                        label: '1',
-                        class: this.buttonStyles.number
-                    },
-                    {
-                        label: '2',
-                        class: this.buttonStyles.number
-                    },
-                    {
-                        label: '3',
-                        class: this.buttonStyles.number
-                    },
-                    {
-                        label: '=',
-                        class: this.buttonStyles.operator + ' font-bold',
-                        style: 'background:#10b981',
-                        span: 2
-                    },
+        reset() {
+            this.display = '';
+            this.lastExpression = '';
+        },
 
-                    {
-                        label: '0',
-                        class: this.buttonStyles.number
-                    },
-                    {
-                        label: '.',
-                        class: this.buttonStyles.number
-                    },
+        press(value) {
+            if (value === 'C') { this.reset(); return; }
+            if (value === '⌫') { this.display = this.display.slice(0, -1); return; }
+            if (value === '√') { this.calculateSquareRoot(); return; }
+            if (value === '=') { this.calculate(); return; }
 
-                ];
-            },
+            const operatorMap = { '×': '*', '÷': '/' };
+            this.display += operatorMap[value] || value;
+        },
 
-            init() {
-                // Initialize calculator state
-                this.reset();
-            },
-
-            reset() {
-                this.display = '';
-                this.lastExpression = '';
-            },
-
-            press(value) {
-                if (value === 'C') {
-                    this.reset();
-                    return;
-                }
-
-                if (value === '⌫') {
-                    this.display = this.display.slice(0, -1);
-                    return;
-                }
-
-                if (value === '√') {
-                    this.calculateSquareRoot();
-                    return;
-                }
-
-                if (value === '=') {
-                    this.calculate();
-                    return;
-                }
-
-                // Convert display symbols to JavaScript operators
-                const operatorMap = {
-                    '×': '*',
-                    '÷': '/'
-                };
-
-                this.display += operatorMap[value] || value;
-            },
-
-            calculateSquareRoot() {
-                if (!this.display) {
-                    this.display = 'Error';
-                    return;
-                }
-
-                try {
-                    // Use Function constructor for security
-                    const value = new Function('return ' + this.display)();
-                    if (value < 0) {
-                        this.display = 'Error';
-                        return;
-                    }
-                    this.lastExpression = `√(${this.display})`;
-                    this.display = String(Math.sqrt(value));
-                } catch (error) {
-                    this.display = 'Error';
-                    console.error('Square root calculation error:', error);
-                }
-            },
-
-            calculate() {
-                // Store the expression before calculation
-                this.lastExpression = this.display;
-
-                try {
-                    // Use Function constructor instead of eval for better security
-                    const result = new Function('return ' + this.display)();
-                    this.display = String(result);
-                } catch (error) {
-                    this.display = 'Error';
-                    console.error('Calculation error:', error);
-                }
-            },
-
-            copyResult() {
-                let textToCopy = '';
-
-                if (this.lastExpression) {
-                    // Format the expression for display
-                    const formattedExpression = this.lastExpression
-                        .replace(/\*/g, '×')
-                        .replace(/\//g, '÷');
-
-                    textToCopy = `${formattedExpression} = ${this.display}`;
-                } else {
-                    textToCopy = this.display || '0';
-                }
-
-                navigator.clipboard.writeText(textToCopy)
-                    .then(() => {
-                        // Could add a toast notification here
-                        console.log('Result copied to clipboard');
-                    })
-                    .catch(err => {
-                        console.error('Failed to copy: ', err);
-                    });
+        calculateSquareRoot() {
+            if (!this.display) { this.display = 'Error'; return; }
+            try {
+                const value = new Function('return ' + this.display)();
+                if (value < 0) { this.display = 'Error'; return; }
+                this.lastExpression = `√(${this.display})`;
+                this.display = String(Math.sqrt(value));
+            } catch (error) {
+                this.display = 'Error';
+                console.error('Square root calculation error:', error);
             }
-        });
+        },
+
+        calculate() {
+            this.lastExpression = this.display;
+            try {
+                const result = new Function('return ' + this.display)();
+                this.display = String(result);
+            } catch (error) {
+                this.display = 'Error';
+                console.error('Calculation error:', error);
+            }
+        },
+
+        copyResult() {
+            let value = '';
+            if (this.lastExpression) {
+                const formatted = this.lastExpression.replace(/\*/g, '×').replace(/\//g, '÷');
+                value = `${formatted} = ${this.display}`;
+            } else {
+                value = this.display || '0';
+            }
+
+            // Dispatch custom event
+            window.dispatchEvent(new CustomEvent('calculator-result', { detail: value }));
+        }
     });
+
+    // Listen for calculator result and set Livewire field
+    document.addEventListener('calculator-result', (e) => {
+        if (window.Livewire) {
+            const lwEl = document.querySelector('[wire\\:id]');
+            if (lwEl) {
+                Livewire.find(lwEl.getAttribute('wire:id')).set('work_shown', e.detail);
+            }
+        }
+    });
+});
 </script>

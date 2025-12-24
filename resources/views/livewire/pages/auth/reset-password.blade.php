@@ -54,30 +54,29 @@ new #[Layout('layouts.guest')] class extends Component {
 
 
 <main>
-    <x-common.breadcrumb :title="'Reset Password'" :items="[['label' => 'Home', 'url' => route('home')], ['label' => 'Reset Password']]" />
     <section class="bg-gray-50 py-8 md:py-12 xl:py-16">
         <div class="container flex-center">
             <form class="bg-background w-full max-w-lg p-8 md:p-12 lg:p-14 space-y-3.5 border-0.25"
                 wire:submit="resetPassword">
 
                 <!-- Email -->
-                <x-fields.text-field model="email" type="email" name="email" label="{{ __('Email') }}"
-                    placeholder="{{ __('Enter your email') }}" required autofocus autocomplete="username"
+                <x-fields.text-field model="email" type="email" name="email" label="{{ __('E-mail') }}"
+                    placeholder="{{ __('Voer uw e-mailadres in') }}" required autofocus autocomplete="username"
                     :error="$errors->first('email')" />
 
                 <!-- Password -->
-                <x-fields.password-field model="password" name="password" label="{{ __('Password') }}"
-                    placeholder="{{ __('Enter your new password') }}" required autocomplete="new-password"
+                <x-fields.password-field model="password" name="password" label="{{ __('Wachtwoord') }}"
+                    placeholder="{{ __('Voer uw nieuwe wachtwoord in') }}" required autocomplete="new-password"
                     :error="$errors->first('password')" />
 
                 <!-- Confirm Password -->
                 <x-fields.password-field model="password_confirmation" name="password_confirmation"
-                    label="{{ __('Confirm Password') }}" placeholder="{{ __('Re-enter your password') }}" required
-                    autocomplete="new-password" :error="$errors->first('password_confirmation')" />
+                    label="{{ __('Bevestig Wachtwoord') }}" placeholder="{{ __('Voer uw wachtwoord opnieuw in') }}"
+                    required autocomplete="new-password" :error="$errors->first('password_confirmation')" />
 
                 <!-- Submit -->
                 <button type="submit" class="block w-full btn-primary py-2.5">
-                    {{ __('Reset Password') }}
+                    {{ __('Reset Wachtwoord') }}
                 </button>
 
             </form>

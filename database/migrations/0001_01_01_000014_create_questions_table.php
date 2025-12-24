@@ -43,9 +43,6 @@ return new class extends Migration
             $table->string('status', 20)->default('active')->index();
 
             $table->timestamps();
-
-            // Ensure proper ordering within package
-            $table->unique(['package_id']);
         });
     }
 

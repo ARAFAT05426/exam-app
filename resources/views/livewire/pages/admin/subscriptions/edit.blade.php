@@ -135,7 +135,6 @@ new class extends Component {
                 <x-fields.select-field name="status" label="Status" model="status" :options="[
                     ['value' => 'pending', 'label' => 'Pending'],
                     ['value' => 'active', 'label' => 'Active'],
-                    ['value' => 'trialing', 'label' => 'Trialing'],
                     ['value' => 'canceled', 'label' => 'Canceled'],
                     ['value' => 'expired', 'label' => 'Expired'],
                     ['value' => 'past_due', 'label' => 'Past Due'],

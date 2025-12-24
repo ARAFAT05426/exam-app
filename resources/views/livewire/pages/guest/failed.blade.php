@@ -19,11 +19,11 @@ new class extends Component {
                 d="M409.525,51.131C364.958,17.681,311.87,0,256.002,0c-68.38,0-132.668,26.629-181.019,74.98 C26.63,123.333,0.001,187.62,0.001,255.999c0,86.842,43.492,167.052,116.339,214.564c1.405,0.916,2.982,1.354,4.542,1.354 c2.72,0,5.387-1.331,6.984-3.78c2.513-3.852,1.427-9.013-2.427-11.526c-68.115-44.424-108.78-119.419-108.78-200.611 c0-63.931,24.896-124.035,70.102-169.24c45.206-45.206,105.31-70.102,169.241-70.102c52.234,0,101.864,16.528,143.525,47.796 c3.679,2.761,8.9,2.017,11.661-1.662C413.948,59.112,413.204,53.892,409.525,51.131z">
             </path>
         </svg>
-        <p class="h6 opacity-85">Something went wrong with your payment</p>
-        <h3 class="h4 font-semibold text-center">Payment Failed</h3>
+        <p class="h6 opacity-85">Er is iets misgegaan met uw betaling</p>
+        <h3 class="h4 font-semibold text-center">Betaling Mislukt</h3>
         <div class="py-5 text-center">
             <a href="{{ route('home') }}" class="btn-primary px-8 py-3.5">
-                TRY AGAIN
+                PROBEER OPNIEUW
             </a>
         </div>
     </div>

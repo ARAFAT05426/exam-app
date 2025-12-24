@@ -1,3 +1,3 @@
-<x-user-layout :title="'Profile Settings'" :breadcrumbs="[['label' => 'Home', 'url' => route('home')], ['label' => 'Profile Settings']]">
+<x-user-layout>
     <livewire:pages.user.profile />
 </x-user-layout>

@@ -1,3 +1,3 @@
-<x-user-layout :title="'Results'" :breadcrumbs="[['label' => 'Home', 'url' => route('home')], ['label' => 'Results']]">
+<x-user-layout>
     <livewire:pages.user.results.show :attempt="$attempt" />
 </x-user-layout>

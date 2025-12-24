@@ -2,8 +2,8 @@
 
 use Livewire\Volt\Component;
 use Illuminate\Validation\Rule;
-use App\Models\Category;
 use Illuminate\Support\Str;
+use App\Models\Category;
 
 new class extends Component {
     public string $name = '';
@@ -15,15 +15,37 @@ new class extends Component {
     protected function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255', 'unique:categories,name'],
-            'slug' => ['nullable', 'string', 'max:255', 'unique:categories,slug'],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('categories', 'name'),
+            ],
+
+            'slug' => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('categories', 'slug'),
+            ],
+
             'description' => ['nullable', 'string'],
-            'order' => ['required', 'integer', 'min:1'],
-            'status' => ['required', Rule::in(['active', 'draft'])],
+
+            'order' => [
+                'required',
+                'integer',
+                'min:1',
+                Rule::unique('categories', 'order'),
+            ],
+
+            'status' => [
+                'required',
+                Rule::in(['active', 'draft']),
+            ],
         ];
     }
 
-    public function updatedName($value): void
+    public function updatedName(string $value): void
     {
         $this->slug = Str::slug($value);
     }
@@ -39,12 +61,14 @@ new class extends Component {
 
             session()->flash('success', 'Category created successfully!');
             return redirect()->route('admin.categories.index');
+
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->dispatch('alert', [
                 'type' => 'warning',
                 'message' => 'Please fix the validation errors and try again.',
             ]);
             throw $e;
+
         } catch (\Throwable $e) {
             \Log::error('Category creation failed', [
                 'message' => $e->getMessage(),
@@ -62,9 +86,9 @@ new class extends Component {
 
 <section>
     @foreach (['success', 'error'] as $msg)
-        @if (session()->has($msg))
-            <x-common.flash-message timeout="1500" :type="$msg" :message="session($msg)" />
-        @endif
+    @if (session()->has($msg))
+    <x-common.flash-message timeout="1500" :type="$msg" :message="session($msg)" />
+    @endif
     @endforeach
 
     <form wire:submit.prevent="save">
@@ -75,18 +99,22 @@ new class extends Component {
 
             <div class="px-5 md:px-8 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
 
-                <x-fields.text-field name="name" label="Name" model="name" :required="true" :error="$errors->first('name')" />
+                <x-fields.text-field name="name" label="Name" model="name" :required="true"
+                    :error="$errors->first('name')" />
 
                 <x-fields.text-field name="slug" label="Slug" model="slug" :error="$errors->first('slug')" />
 
-                <x-fields.numeric-field name="order" label="Order" model="order" min="1" :error="$errors->first('order')" />
+                <x-fields.numeric-field name="order" label="Order" model="order" min="1"
+                    :error="$errors->first('order')" />
 
-                <x-fields.select-field name="status" label="Status" model="status" :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]" :required="true"
-                    :error="$errors->first('status')" />
+                <x-fields.select-field name="status" label="Status" model="status"
+                    :options="[['value' => 'active', 'label' => 'Active'], ['value' => 'draft', 'label' => 'Draft']]"
+                    :required="true" :error="$errors->first('status')" />
             </div>
 
             <div class="px-5 md:px-8 py-3.5">
-                <x-fields.textarea-field name="description" label="Description" model="description" :error="$errors->first('description')" />
+                <x-fields.textarea-field name="description" label="Description" model="description"
+                    :error="$errors->first('description')" />
             </div>
         </x-common.widget>
 

@@ -116,9 +116,9 @@ new class extends Component {
 
 <section>
     @foreach (['success', 'error', 'info', 'warning'] as $msg)
-        @if (session()->has($msg))
-            <x-common.flash-message :type="$msg" :message="session($msg)" />
-        @endif
+    @if (session()->has($msg))
+    <x-common.flash-message :type="$msg" :message="session($msg)" />
+    @endif
     @endforeach
 
     <div class="bg-background p-5 custom-scroll overflow-x-auto">
@@ -138,14 +138,14 @@ new class extends Component {
 
                 {{-- Package Filter - Show based on the new package_filter prop --}}
                 @if ($package_filter)
-                    <select wire:model.live="package_id"
-                        class="bg-transparent px-5 py-1.5 text-sm border-0.25 outline-none focus:ring-0 cursor-pointer">
-                        <option value="">All Packages</option>
-                        @foreach ($packages as $pkg)
-                            <option value="{{ $pkg->id }}" {{ $pkg->id == $package_id ? 'selected' : '' }}>
-                                {{ $pkg->name }}</option>
-                        @endforeach
-                    </select>
+                <select wire:model.live="package_id"
+                    class="bg-transparent px-5 py-1.5 text-sm border-0.25 outline-none focus:ring-0 cursor-pointer">
+                    <option value="">All Packages</option>
+                    @foreach ($packages as $pkg)
+                    <option value="{{ $pkg->id }}" {{ $pkg->id == $package_id ? 'selected' : '' }}>
+                        {{ $pkg->name }}</option>
+                    @endforeach
+                </select>
                 @endif
             </div>
             <div class="w-full flex justify-end">
@@ -165,7 +165,6 @@ new class extends Component {
                         <th class="px-5 py-4 border border-dashed font-semibold text-left">Question</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-left">Package</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Type</th>
-                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Difficulty</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Status</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Order</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Last Updated</th>
@@ -174,75 +173,69 @@ new class extends Component {
                 </thead>
                 <tbody>
                     @forelse($questions as $index => $question)
-                        <tr class="hover:bg-muted/75">
-                            <td class="px-5 py-2.5 text-center border border-dashed">
-                                {{ ($questions->currentPage() - 1) * $questions->perPage() + $index + 1 }}
-                            </td>
-                            <td class="px-5 py-2.5 border border-dashed font-medium">
-                                {{ Str::limit($question->question_text, 50) }}
-                            </td>
-                            <td class="px-5 py-2.5 border border-dashed">
-                                {{ $question->package->name ?? 'N/A' }}
-                            </td>
-                            <td class="px-5 py-2.5 text-center border border-dashed ">
-                                <span class="w-full px-2.5 py-1 text-xs rounded-sm bg-blue-100 text-blue-800">
-                                    {{ ucfirst(str_replace('_', ' ', $question->type)) }}
-                                </span>
-                            </td>
-                            <td class="px-5 py-2.5 text-center border border-dashed ">
-                                @if ($question->difficulty === 'easy')
-                                    <span class="w-full px-2.5 py-1 text-xs rounded-sm bg-green-100 text-green-800">
-                                        Easy
-                                    </span>
-                                @elseif($question->difficulty === 'medium')
-                                    <span class="w-full px-2.5 py-1 text-xs rounded-sm bg-yellow-100 text-yellow-800">
-                                        Medium
-                                    </span>
-                                @elseif($question->difficulty === 'hard')
-                                    <span class="w-full px-2.5 py-1 text-xs rounded-sm bg-red-100 text-red-800">
-                                        Hard
-                                    </span>
-                                @else
-                                    <span class="w-full px-2.5 py-1 text-xs rounded-sm bg-gray-100 text-gray-800">
-                                        {{ ucfirst($question->difficulty) }}
-                                    </span>
-                                @endif
-                            </td>
-                            <td class="px-5 py-2.5 text-center border border-dashed font-semibold capitalize">
-                                <x-common.status-pill :variant="strtolower($question->status)" :text="strtolower($question->status)" />
-                            </td>
-                            <td class="px-5 py-2.5 text-center border border-dashed">
-                                {{ $question->order }}
-                            </td>
-                            <td class="px-5 py-2.5 text-center border border-dashed">
-                                {{ $question->updated_at->format('Y-m-d | H:i') }}
-                            </td>
-                            <td class="px-5 py-2.5 border border-dashed">
-                                <div class="flex justify-center gap-2">
-                                    {{-- Use the editQuestion method instead of direct link --}}
-                                    <button wire:click="editQuestion({{ $question->id }})"
-                                        class="p-1.5 bg-green-100 text-green-600 hover:bg-green-50 border-0.25 border-dashed border-green-600 rounded-xs transition-colors duration-200"
-                                        title="Edit">
-                                        <x-icons.edit class="size-4" />
-                                    </button>
-                                    <button wire:click.prevent="delete({{ $question->id }})"
-                                        onclick="confirm('Are you sure you want to delete this Question?') || event.stopImmediatePropagation()"
-                                        class="p-1.5 bg-red-100 text-red-600 hover:bg-red-50 border-0.25 border-dashed border-red-600 rounded-xs transition-colors duration-200"
-                                        title="Delete">
-                                        <x-icons.trash class="size-4" />
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
+                    <tr class="hover:bg-muted/75">
+                        <td class="px-5 py-2.5 text-center border border-dashed">
+                            {{ ($questions->currentPage() - 1) * $questions->perPage() + $index + 1 }}
+                        </td>
+                        <td class="px-5 py-2.5 border border-dashed font-medium">
+                            {{ Str::limit($question->question_text, 25) }}
+                            @php
+                            $difficulty_colors = [
+                            'easy' => 'bg-green-100 text-green-800',
+                            'medium' => 'bg-yellow-100 text-yellow-800',
+                            'hard' => 'bg-red-100 text-red-800',
+                            ];
+                            $difficulty_color = $difficulty_colors[$question->difficulty] ?? 'bg-gray-100
+                            text-gray-800';
+                            @endphp
+                            <span class="px-2.5 py-1 text-xs rounded-sm {{ $difficulty_color }}">
+                                {{ ucfirst($question->difficulty) }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-2.5 border border-dashed">
+                            {{ Str::limit($question->package->name, 25) ?? 'N/A' }}
+                        </td>
+                        <td class="px-5 py-2.5 text-center border border-dashed ">
+                            <span class="w-full px-2.5 py-1 text-xs rounded-sm bg-blue-100 text-blue-800">
+                                {{ ucfirst(str_replace('_', ' ', $question->type)) }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-2.5 text-center border border-dashed font-semibold capitalize">
+                            <x-common.status-pill :variant="strtolower($question->status)"
+                                :text="strtolower($question->status)" />
+                        </td>
+                        <td class="px-5 py-2.5 text-center border border-dashed">
+                            {{ $question->order }}
+                        </td>
+                        <td class="px-5 py-2.5 text-center border border-dashed">
+                            {{ $question->updated_at->format('Y-m-d | H:i') }}
+                        </td>
+                        <td class="px-5 py-2.5 border border-dashed">
+                            <div class="flex justify-center gap-2">
+                                {{-- Use the editQuestion method instead of direct link --}}
+                                <button wire:click="editQuestion({{ $question->id }})"
+                                    class="p-1.5 bg-green-100 text-green-600 hover:bg-green-50 border-0.25 border-dashed border-green-600 rounded-xs transition-colors duration-200"
+                                    title="Edit">
+                                    <x-icons.edit class="size-4" />
+                                </button>
+                                <button wire:click.prevent="delete({{ $question->id }})"
+                                    onclick="confirm('Are you sure you want to delete this Question?') || event.stopImmediatePropagation()"
+                                    class="p-1.5 bg-red-100 text-red-600 hover:bg-red-50 border-0.25 border-dashed border-red-600 rounded-xs transition-colors duration-200"
+                                    title="Delete">
+                                    <x-icons.trash class="size-4" />
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
                     @empty
-                        <tr>
-                            <td colspan="8" class="py-10 px-5 text-center italic border border-dashed opacity-75">
-                                No Questions found
-                                @if ($package)
-                                    for package: {{ $package->name }}
-                                @endif
-                            </td>
-                        </tr>
+                    <tr>
+                        <td colspan="8" class="py-10 px-5 text-center italic border border-dashed opacity-75">
+                            No Questions found
+                            @if ($package)
+                            for package: {{ $package->name }}
+                            @endif
+                        </td>
+                    </tr>
                     @endforelse
                 </tbody>
             </table>

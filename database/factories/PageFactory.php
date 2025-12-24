@@ -1,49 +1,49 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\Factories;
 
-use App\Models\Page;
-use Illuminate\Database\Seeder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
+use App\Models\Page;
 
-class PagesTableSeeder extends Seeder
+class PageFactory extends Factory
 {
-    /**
-     * Run the database seeds.
-     */
-    public function run(): void
+    protected $model = Page::class;
+
+    public function definition(): array
     {
-        $pages = [
-            [
-                'name' => 'Home',
-                'slug' => '/',
-            ],
-            [
-                'name' => 'Products',
-                'slug' => 'products',
-            ],
-            [
-                'name' => 'FAQs',
-                'slug' => 'faqs',
-            ],
+        $name = $this->faker->unique()->words(2, true); // e.g., "About Us"
+        $slug = Str::slug($name); // "about-us"
+
+        return [
+            'name' => $name,
+            'slug' => $slug,
+            'content' => $this->faker->paragraphs(rand(3, 6), true),
+            // SEO: Core
+            'meta_title' => $this->faker->sentence(6, true),
+            'meta_description' => $this->faker->text(160),
+            'meta_keywords' => implode(',', $this->faker->words(5)),
+            'canonical_url' => $this->faker->url(),
+            'meta_robots' => $this->faker->randomElement(['index,follow', 'noindex,nofollow']),
+
+            // SEO: Open Graph
+            'og_type' => $this->faker->randomElement(['website', 'article']),
+            'og_title' => $this->faker->sentence(6),
+            'og_description' => $this->faker->text(100),
+            'og_image' => $this->faker->imageUrl(1200, 630, 'business', true),
+
+            // SEO: Twitter
+            'twitter_card' => $this->faker->randomElement(['summary', 'summary_large_image']),
+            'twitter_title' => $this->faker->sentence(6),
+            'twitter_description' => $this->faker->text(100),
+            'twitter_image' => $this->faker->imageUrl(1200, 630, 'business', true),
+
+            // Scripts / Tracking
+            'head_scripts' => '<script>// Custom head script</script>',
+            'body_scripts' => '<script>// Custom body script</script>',
+
+            'created_at' => now(),
+            'updated_at' => now(),
         ];
-
-        foreach ($pages as $data) {
-            $name = $data['name'];
-
-            Page::updateOrCreate(
-                ['slug' => $data['slug']],
-                [
-                    'name' => $name,
-                    'meta_title' => $name . ' | ' . config('app.name'),
-                    'meta_description' => fake()->sentence(15),
-                    'meta_keywords' => implode(', ', fake()->words(6)),
-                    'canonical_url' => null,
-                    'og_title' => $name,
-                    'og_description' => fake()->sentence(12),
-                    'og_image' => fake()->imageUrl(1200, 630, 'business', true, 'SEO'),
-                ]
-            );
-        }
     }
 }

@@ -120,7 +120,7 @@ class Exam extends Component
         $this->saveCurrentAnswer();
         $this->dispatch('alert', [
             'type' => 'success',
-            'message' => $this->flagged ? 'Question flagged' : 'Flag removed',
+            'message' => $this->flagged ? 'Vraag gemarkeerd' : 'Markering verwijderd',
         ]);
     }
 

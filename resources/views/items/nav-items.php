@@ -6,10 +6,10 @@ use App\Models\Category;
 $categories = cache()->rememberForever('nav_categories', function () {
     return Category::active()
         ->orderBy('order')
-        ->get(['id', 'name', 'slug']) // 1. ADD 'slug' to the selected columns
+        ->get(['id', 'name', 'slug'])
         ->map(fn($cat) => [
             'name' => $cat->name,
-            'url'  => route('slug.show', $cat->slug), // 2. USE the correct route name
+            'url'  => route('slug.show', $cat->slug),
         ])
         ->toArray();
 });
@@ -26,7 +26,7 @@ if (!empty($categories)) {
 
 // Add remaining static items
 $navItems = array_merge($navItems, [
-    ['name' => 'Blogs', 'url' => route('blogs.index')],
+    ['name' => 'Blog', 'url' => route('blogs.index')],
     ['name' => 'Contact', 'url' => route('contact')]
 ]);
 

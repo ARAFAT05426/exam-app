@@ -21,24 +21,24 @@ new class extends Component {
 <section class="py-8 sm:py-10 md:py-12 xl:py-16 min-h-screen">
     <div class="container space-y-3.5 md:space-y-5 lg:space-y-8 relative">
 
-        {{-- Blog Featured Image --}}
+        {{-- Uitgelichte blogafbeelding --}}
         @if ($blog->featured_image)
-            <img src="{{ Storage::url($blog->featured_image) }}" alt="{{ $blog->title }}" class="w-full h-[75vh]">
+        <img src="{{ Storage::url($blog->featured_image) }}" alt="{{ $blog->title }}" class="w-full h-[75vh]">
         @endif
 
-        {{-- Blog Title --}}
+        {{-- Blogtitel --}}
         <h1 class="h2 font-bold capitalize">{{ $blog->title }}</h1>
 
-        {{-- Blog Meta Information --}}
+        {{-- Blog metadata --}}
         <div class="flex flex-wrap items-center gap-3 text-sm des border-b pb-3">
-            <span>By Admin</span>
+            <span>Door Admin</span>
             <span>&bull;</span>
-            <span>{{ $blog->created_at->format('F j, Y') }}</span>
+            <span>{{ $blog->created_at->format('j F Y') }}</span>
             <span>&bull;</span>
-            <span>{{ $blog->read_time }} min read</span>
+            <span>{{ $blog->read_time }} min leestijd</span>
         </div>
 
-        {{-- Blog Main Content --}}
+        {{-- Bloginhoud --}}
         <div class="prose prose-lg max-w-none">
             {!! $blog->content !!}
         </div>
