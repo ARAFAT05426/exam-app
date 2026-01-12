@@ -61,22 +61,22 @@ new #[Layout('layouts.guest')] class extends Component {
 
                 <!-- Email -->
                 <x-fields.text-field model="email" type="email" name="email" label="{{ __('E-mail') }}"
-                    placeholder="{{ __('Voer uw e-mailadres in') }}" required autofocus autocomplete="username"
+                    placeholder="{{ __('Voer e-mailadres in') }}" required autofocus autocomplete="username"
                     :error="$errors->first('email')" />
 
                 <!-- Password -->
                 <x-fields.password-field model="password" name="password" label="{{ __('Wachtwoord') }}"
-                    placeholder="{{ __('Voer uw nieuwe wachtwoord in') }}" required autocomplete="new-password"
+                    placeholder="{{ __('Voer nieuwe wachtwoord in') }}" required autocomplete="new-password"
                     :error="$errors->first('password')" />
 
                 <!-- Confirm Password -->
                 <x-fields.password-field model="password_confirmation" name="password_confirmation"
-                    label="{{ __('Bevestig Wachtwoord') }}" placeholder="{{ __('Voer uw wachtwoord opnieuw in') }}"
+                    label="{{ __('Bevestig wachtwoord') }}" placeholder="{{ __('Voer wachtwoord opnieuw in') }}"
                     required autocomplete="new-password" :error="$errors->first('password_confirmation')" />
 
                 <!-- Submit -->
                 <button type="submit" class="block w-full btn-primary py-2.5">
-                    {{ __('Reset Wachtwoord') }}
+                    {{ __('Opslaan') }}
                 </button>
 
             </form>

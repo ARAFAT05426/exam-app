@@ -27,13 +27,18 @@ class AppServiceProvider extends ServiceProvider
     {
         View::composer('*', function ($view) {
             try {
-                // Check if the site_settings table exists and cache table exists
-                if (Schema::hasTable('site_settings') && Schema::hasTable('cache')) {
+                // Check if the site_settings table exists
+                if (Schema::hasTable('site_settings')) {
                     $site_setting = Cache::rememberForever('site_settings', function () {
                         return SiteSetting::firstOrCreate();
                     });
+
+                    // Dynamically set app name if site_name exists
+                    if (!empty($site_setting->site_name)) {
+                        config(['app.name' => $site_setting->site_name]);
+                    }
                 } else {
-                    // Fallback when tables don't exist (during migrations)
+                    // Fallback when table doesn't exist (during migrations)
                     $site_setting = new SiteSetting();
                 }
             } catch (QueryException $e) {

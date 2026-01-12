@@ -52,7 +52,7 @@ new class extends Component {
 
         @if ($type === 'multiple_choice')
         <div class="space-y-1.5 md:space-y-2.5">
-            <label class="font-medium tracking-wide text-base lg:text-lg">Choose The Right Option</label>
+            <label class="font-medium tracking-wide text-sm">Choose The Right Option</label>
 
             @if (empty($options))
             <p class="text-gray-500 italic">No options added yet</p>
@@ -69,16 +69,16 @@ new class extends Component {
         </div>
         @elseif($type === 'fill_in_the_blank')
         <div class="space-y-1.5 md:space-y-2.5">
-            <label class="font-medium tracking-wide text-base lg:text-lg">Write your answer here.</label>
+            <label class="font-medium tracking-wide text-sm">Write your answer here.</label>
             <input type="text" class="w-full px-4 py-2 border-0.25 rounded" disabled placeholder="Your answer field">
         </div>
         @elseif($type === 'calculation')
         <div class="space-y-1.5 md:space-y-2.5">
-            <label class="font-medium tracking-wide text-base lg:text-lg">Write your calculation here.</label>
+            <label class="font-medium tracking-wide text-sm">Write your calculation here.</label>
             <textarea class="w-full px-4 py-2 border-0.25 rounded" rows="8" disabled
                 placeholder="Your calculation field"></textarea>
 
-            <label class="font-medium tracking-wide text-base lg:text-lg mt-4 block">Write your answer here.</label>
+            <label class="font-medium tracking-wide text-sm mt-4 block">Write your answer here.</label>
             <input type="text" class="w-full px-4 py-2 border-0.25 rounded" disabled placeholder="Your answer field">
         </div>
         @endif

@@ -17,7 +17,7 @@ new class extends Component {
 
         @if (empty($reviews))
             <div class="text-center py-12">
-                <p class="des text-lg md:text-xl italic">No reviews available at the moment.</p>
+                <p class="des text-lg md:text-xl italic">Op dit moment zijn er nog geen reviews.</p>
             </div>
         @else
             <div class="embla group">

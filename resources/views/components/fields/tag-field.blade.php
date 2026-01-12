@@ -1,30 +1,30 @@
 {{-- resources/views/components/fields/tag-input.blade.php --}}
 
 @props([
-    'id' => '',
-    'name' => '',
-    'label' => '',
-    'model' => null,
-    'placeholder' => 'Add tags...',
-    'required' => false,
-    'error' => '',
-    'class' => '',
-    'autocomplete' => 'off',
+'id' => '',
+'name' => '',
+'label' => '',
+'model' => null,
+'placeholder' => 'Add tags...',
+'required' => false,
+'error' => '',
+'class' => '',
+'autocomplete' => 'off',
 ])
 
 @php
-    $inputId = $id ?: ($name ?: 'tag-input-' . uniqid());
-    $borderClass = $error ? 'border-red-500' : 'border-border';
+$inputId = $id ?: ($name ?: 'tag-input-' . uniqid());
+$borderClass = $error ? 'border-red-500' : 'border-border';
 @endphp
 
 <div class="w-full flex flex-col gap-1.5 {{ $class }}">
     @if ($label)
-        <label for="{{ $inputId }}" class="font-medium tracking-wide text-base lg:text-lg">
-            {{ $label }}
-            @if ($required)
-                <span class="text-red-500">*</span>
-            @endif
-        </label>
+    <label for="{{ $inputId }}" class="font-medium tracking-wide text-sm">
+        {{ $label }}
+        @if ($required)
+        <span class="text-red-500">*</span>
+        @endif
+    </label>
     @endif
 
     <div x-cloak x-data="{
@@ -81,7 +81,7 @@
         },
     
         onKeyDown(e) {
-            if (['Enter', ','].includes(e.key)) {
+            if (['Enter',].includes(e.key)) {
                 e.preventDefault();
                 this.add();
             }
@@ -89,8 +89,8 @@
     }">
 
         {{-- Add New Tag --}}
-        <textarea id="{{ $inputId }}" x-model="input" placeholder="{{ $placeholder }}" autocomplete="{{ $autocomplete }}"
-            @keydown="onKeyDown"
+        <textarea id="{{ $inputId }}" x-model="input" placeholder="{{ $placeholder }}"
+            autocomplete="{{ $autocomplete }}" @keydown="onKeyDown"
             class="w-full px-5 py-3.5 text-sm bg-transparent border-0.25 rounded-xs outline-none focus:ring-0 focus:border-primary {{ $borderClass }}"></textarea>
 
         {{-- Tag List --}}
@@ -129,11 +129,11 @@
         </div>
 
         @if ($name)
-            <input type="hidden" name="{{ $name }}" :value="JSON.stringify(tags)">
+        <input type="hidden" name="{{ $name }}" :value="JSON.stringify(tags)">
         @endif
     </div>
 
     @if ($error)
-        <p class="text-xs text-red-500">{{ $error }}</p>
+    <p class="text-xs text-red-500">{{ $error }}</p>
     @endif
 </div>

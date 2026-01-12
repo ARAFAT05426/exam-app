@@ -34,7 +34,7 @@ new class extends Component {
     {{-- Header --}}
     <div class="flex-between">
         <div class="space-y-1.5">
-            <h1 class="h4 font-montserrat">Examenuitslag Details</h1>
+            <h1 class="h4 font-montserrat">Details examenuitslag</h1>
             <p class="italic">Jouw prestaties en examengegevens</p>
         </div>
         <div class="bg-primary/25 px-3.5 py-1.5 backdrop-blur-sm rounded-xs">
@@ -53,19 +53,26 @@ new class extends Component {
                             d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
                         </path>
                     </svg>
-                    Prestaties Samenvatting
+                    Prestaties
                 </h3>
                 <div class="space-y-1">
                     <div class="flex items-center justify-between">
-                        <span class="text-base font-medium">Eindscore:</span>
-                        <span class="font-bold text-lg">{{ $attempt->percentage ?? 'N/B' }}%</span>
+                        <span class="text-base font-medium">Cijfer:</span>
+                        <span class="font-bold text-lg"> @php
+                            $grade = $attempt->percentage !== null
+                            ? number_format((($attempt->percentage / 100) * 9) + 1, 1, ',', '')
+                            : null;
+                            @endphp
+
+                            {{ $grade ?? 'N/B' }}
+                        </span>
                     </div>
                     <div class="flex items-center justify-between">
                         <span class="text-base font-medium">Behaalde punten:</span>
                         <span class="">{{ $attempt->earned_points }} / {{ $attempt->total_points }}</span>
                     </div>
                     <div class="flex items-center justify-between">
-                        <span class="text-base font-medium">Resultaat:</span>
+                        <span class="text-base font-medium">Tijdsduur:</span>
                         @if ($attempt->passed === true)
                         <span class="text-green-600 font-semibold">Geslaagd</span>
                         @elseif($attempt->passed === false)
@@ -94,10 +101,23 @@ new class extends Component {
                     </div>
                     <div class="flex items-center justify-between">
                         <span class="text-base font-medium">Status:</span>
-                        <span class="capitalize">{{ str_replace('_', ' ', $attempt->status) }}</span>
+                        @php
+                        $exam_status = [
+                        'in_progress' => 'Bezig',
+                        'completed' => 'Voltooid',
+                        'failed' => 'Niet geslaagd',
+                        // Add more if needed
+                        ];
+
+                        $statusLabel = $exam_status[$attempt->status] ?? str_replace('_', ' ',
+                        $attempt->status);
+                        @endphp
+
+                        <span class="capitalize">{{ $statusLabel }}</span>
+
                     </div>
                     <div class="flex items-center justify-between">
-                        <span class="text-base font-medium">Besteedde tijd:</span>
+                        <span class="text-base font-medium">Tijdsduur:</span>
                         <span class="">{{ $this->formatTimeSpent($attempt->time_spent) }}</span>
                     </div>
                 </div>
@@ -112,16 +132,17 @@ new class extends Component {
                         d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
                     </path>
                 </svg>
-                Belangrijke datums
+                Data
             </h3>
             <div class="space-y-1">
                 <div class="flex items-center justify-between">
                     <span class="text-base font-medium">Gestart op:</span>
-                    <span class="">{{ $attempt->created_at->format('d M Y, H:i') }}</span>
+                    <span class="">{{ $attempt->created_at->locale('nl')->translatedFormat('j F Y') }}</span>
                 </div>
                 <div class="flex items-center justify-between">
                     <span class="text-base font-medium">Voltooid op:</span>
-                    <span class="">{{ $attempt->completed_at?->format('d M Y, H:i') ?? 'Nog niet voltooid' }}</span>
+                    <span class="">{{ $attempt->completed_at?->locale('nl')->translatedFormat('j F Y') ?? 'Nog niet
+                        voltooid' }}</span>
                 </div>
             </div>
         </div>

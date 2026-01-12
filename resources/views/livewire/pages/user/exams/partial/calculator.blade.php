@@ -45,16 +45,15 @@ new class extends Component {};
     </div>
 
     {{-- Calculator Card Modal --}}
+    {{-- ... (Keep this section exactly as is) ... --}}
     <div x-show="calculator_card_modal" x-transition:enter="transition ease-out duration-300"
         x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
         x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0" class="fixed inset-0 flex-center overflow-y-auto z-50"
         @click.outside="calculator_card_modal = false" role="dialog">
 
-        <!-- Background -->
         <div class="fixed inset-0 bg-black bg-opacity-50"></div>
 
-        <!-- Modal -->
         <div class="relative bg-background p-3.5 md:p-5" x-data="{
             index: 0,
             images: [
@@ -75,9 +74,7 @@ new class extends Component {};
             </header>
 
             <main class="space-y-3.5">
-                <!-- Image viewer: click zoom with cursor change -->
-                <div class="relative w-full overflow-hidden"
-                    x-data="{
+                <div class="relative w-full overflow-hidden" x-data="{
                         zoom: false,
                         x: 50,
                         y: 50,
@@ -92,21 +89,14 @@ new class extends Component {};
                         }
                     }">
 
-                    <img
-                        :src="images[index]"
-                        @click="toggle"
-                        @mousemove="move($event)"
-                        class="h-[80vh] w-auto select-none transition-transform duration-200"
-                        :style="`
+                    <img :src="images[index]" @click="toggle" @mousemove="move($event)"
+                        class="h-[80vh] w-auto select-none transition-transform duration-200" :style="`
                             cursor: ${zoom ? 'zoom-out' : 'zoom-in'};
                             transform: ${zoom ? 'scale(2)' : 'scale(1)'};
                             transform-origin: ${x}% ${y}%;
-                        `"
-                        draggable="false"
-                    />
+                        `" draggable="false" />
 
                 </div>
-                <!-- Indicators -->
                 <div class="flex justify-center gap-2">
                     <template x-for="(img, i) in images" :key="i">
                         <div @click="index = i" class="h-2.5 border-0.25 rounded-sm cursor-pointer transition-all"
@@ -120,7 +110,7 @@ new class extends Component {};
 </div>
 
 <script>
-document.addEventListener('alpine:init', () => {
+    document.addEventListener('alpine:init', () => {
     Alpine.store('calc', {
         display: '',
         lastExpression: '',
@@ -206,18 +196,9 @@ document.addEventListener('alpine:init', () => {
                 value = this.display || '0';
             }
 
-            // Dispatch custom event
+            // FIX: Use window.dispatchEvent because we are inside a Store
+            // The parent listens to this event using x-on:calculator-result.window="..."
             window.dispatchEvent(new CustomEvent('calculator-result', { detail: value }));
-        }
-    });
-
-    // Listen for calculator result and set Livewire field
-    document.addEventListener('calculator-result', (e) => {
-        if (window.Livewire) {
-            const lwEl = document.querySelector('[wire\\:id]');
-            if (lwEl) {
-                Livewire.find(lwEl.getAttribute('wire:id')).set('work_shown', e.detail);
-            }
         }
     });
 });

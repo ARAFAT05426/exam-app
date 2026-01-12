@@ -10,7 +10,7 @@ $links = [
 // Ondersteuning
 'Ondersteuning & Juridisch' => [
 ['label' => 'Privacybeleid', 'href' => route('privacy')],
-['label' => 'Servicevoorwaarden', 'href' => route('terms')],
+['label' => 'Algemene voorwaarden', 'href' => route('terms')],
 ],
 
 // Contactgegevens
@@ -217,9 +217,20 @@ $socials = collect([
         <hr class="border-border-secondary">
 
         {{-- Copyright --}}
-        <p class="text-center text-sm md:text-base opacity-75">
-            <span class="text-base md:text-lg">©</span> {{ now()->year }}
-            {{ $site_setting->site_name ?? 'Free Educational App' }}. Alle rechten voorbehouden.
-        </p>
+        <div class="text-center text-sm md:text-base opacity-75 space-y-1">
+            <p>
+                <span class="text-base md:text-lg">©</span> {{ now()->year }}
+                {{ $site_setting->site_name ?? 'Free Educational App' }}.
+                Alle rechten voorbehouden.
+            </p>
+
+            <p style="font-size: 0.75rem; line-height: 1rem; opacity: 50;">
+                Developed by
+                <a href="https://brandbuilderltd.com" target="_blank" rel="noopener noreferrer"
+                    class="font-medium underline hover:text-primary transition-all">
+                    BRAND BUILDER LTD
+                </a>
+            </p>
+        </div>
     </div>
 </footer>

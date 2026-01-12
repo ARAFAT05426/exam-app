@@ -44,11 +44,11 @@ new class extends Component {
                 <thead class="bg-gray-50/50 uppercase">
                     <tr class="tracking-wider">
                         <th class="px-5 py-4 border border-dashed font-semibold text-left">Pakket</th>
-                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Score</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Cijfer</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Resultaat</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Status</th>
                         <th class="px-5 py-4 border border-dashed font-semibold text-center">Voltooid op</th>
-                        <th class="px-5 py-4 border border-dashed font-semibold text-center">Actie</th>
+                        <th class="px-5 py-4 border border-dashed font-semibold text-center">inzien</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -58,8 +58,15 @@ new class extends Component {
                             {{ $attempt->package?->name ?? 'Pakket niet gevonden' }}
                         </td>
                         <td class="px-5 py-2.5 text-center border border-dashed">
-                            {{ $attempt->percentage ?? 'N/B' }}%
+                            @php
+                            $grade = $attempt->percentage !== null
+                            ? number_format((($attempt->percentage / 100) * 9) + 1, 1, ',', '')
+                            : null;
+                            @endphp
+
+                            {{ $grade ?? 'N/B' }}
                         </td>
+
                         <td class="px-5 py-2.5 text-center border border-dashed font-semibold capitalize">
                             @if ($attempt->passed === true)
                             <span class="text-green-600">Geslaagd</span>
@@ -74,7 +81,7 @@ new class extends Component {
                                 :text="strtolower($attempt->status)" />
                         </td>
                         <td class="px-5 py-2.5 text-center border border-dashed">
-                            {{ $attempt->completed_at?->format('d M Y') ?? 'N/B' }}
+                            {{ $attempt->completed_at?->locale('nl')->translatedFormat('j F Y') ?? 'N/B' }}
                         </td>
                         <td class="px-5 py-2.5 text-center border border-dashed">
                             <div class="flex-center">

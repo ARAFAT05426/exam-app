@@ -64,7 +64,7 @@ new class extends Component {
                                 :text="strtolower($subscription->status)" />
                         </td>
                         <td class="px-5 py-2.5 text-center border border-dashed">
-                            {{ $subscription->created_at->format('d M Y') }}
+                            {{ $subscription->created_at->locale('nl')->translatedFormat('j F Y')}}
                         </td>
                         <td class="px-5 py-2.5 text-center border border-dashed">
                             <div class="flex-center">

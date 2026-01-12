@@ -83,28 +83,30 @@ class Exam extends Component
 
     private function loadReviewData(): void
     {
-        $this->review_data = $this->attempt->answers()
-            ->with('question')
-            ->get()
-            ->map(fn($answer) => [
-                'id' => $answer->question->id,
-                'order' => $answer->question->order,
-                'question_text' => $answer->question->question_text,
-                'type' => $answer->question->type,
-                'options' => $answer->question->options,
-                'context' => $answer->question->context,
-                'instructions' => $answer->question->instructions,
-                'user_answer' => $answer->user_answer,
-                'work_shown' => $answer->work_shown,
-                'correct_answers' => $answer->question->answers,
-                'calculation' => $answer->question->calculation,
-                'explanation' => $answer->question->explanation,
-                'is_correct' => $answer->correct,
-                'points' => $answer->correct ? $answer->question->points : 0,
-                'max_points' => $answer->question->points,
-            ])
-            ->sortBy('order')
-            ->values();
+        // Get all questions and match them with answers
+        $this->review_data = $this->questions->map(function ($question) {
+            $answer = $this->attempt->answers()
+                ->where('question_id', $question->id)
+                ->first();
+
+            return [
+                'id' => $question->id,
+                'order' => $question->order,
+                'question_text' => $question->question_text,
+                'type' => $question->type,
+                'options' => $question->options,
+                'context' => $question->context,
+                'instructions' => $question->instructions,
+                'user_answer' => $answer->user_answer ?? '',
+                'work_shown' => $answer->work_shown ?? '',
+                'correct_answers' => $question->answers,
+                'calculation' => $question->calculation,
+                'explanation' => $question->explanation,
+                'is_correct' => $answer->correct ?? false,
+                'points' => ($answer && $answer->correct) ? $question->points : 0,
+                'max_points' => $question->points,
+            ];
+        })->sortBy('order')->values();
     }
 
     public function setQuestion(int $index): void
@@ -112,6 +114,11 @@ class Exam extends Component
         $this->saveCurrentAnswer();
         $this->current = $index;
         $this->loadQuestion();
+    }
+
+    public function setReviewQuestion(int $index): void
+    {
+        $this->review_index = $index;
     }
 
     public function flag(): void
@@ -125,6 +132,24 @@ class Exam extends Component
     }
 
     public function finish(): void
+    {
+        // Check for unanswered questions
+        $answeredCount = $this->attempt->answers()->whereNotNull('user_answer')->where('user_answer', '!=', '')->count();
+        $totalQuestions = $this->questions->count();
+        $unansweredCount = $totalQuestions - $answeredCount;
+
+        if ($unansweredCount > 0) {
+            $this->dispatch('show-unanswered-warning', [
+                'count' => $unansweredCount,
+                'total' => $totalQuestions
+            ]);
+            return;
+        }
+
+        $this->confirmFinish();
+    }
+
+    public function confirmFinish(): void
     {
         $this->saveCurrentAnswer();
         $sessionSeconds = Carbon::parse($this->session_started_at)->diffInSeconds(now());

@@ -1,31 +1,31 @@
 @props([
-    'id' => '',
-    'name' => '',
-    'label' => '',
-    'model' => null,
-    'value' => '',
-    'required' => false,
-    'autofocus' => false,
-    'error' => '',
-    'class' => '',
-    'rgb' => true, // ✅ Default is now TRUE
+'id' => '',
+'name' => '',
+'label' => '',
+'model' => null,
+'value' => '',
+'required' => false,
+'autofocus' => false,
+'error' => '',
+'class' => '',
+'rgb' => true, // ✅ Default is now TRUE
 ])
 
 @php
-    $inputId = $id ?: ($name ?: 'color-input-' . uniqid());
-    $borderClass = $error ? 'border-red-500' : 'border-border';
+$inputId = $id ?: ($name ?: 'color-input-' . uniqid());
+$borderClass = $error ? 'border-red-500' : 'border-border';
 
-    $defaultValue = $rgb ? ($value ?: '255 255 255') : ($value ?: '#ffffff');
+$defaultValue = $rgb ? ($value ?: '255 255 255') : ($value ?: '#ffffff');
 @endphp
 
 <div class="flex flex-col gap-1.5 w-full {{ $class }}">
     @if ($label)
-        <label for="{{ $inputId }}" class="font-medium tracking-wide text-base lg:text-lg">
-            {{ $label }}
-            @if ($required)
-                <span class="text-red-500">*</span>
-            @endif
-        </label>
+    <label for="{{ $inputId }}" class="font-medium tracking-wide text-sm">
+        {{ $label }}
+        @if ($required)
+        <span class="text-red-500">*</span>
+        @endif
+    </label>
     @endif
 
     <div x-data="{
@@ -84,19 +84,19 @@
         }
     }" class="flex items-center gap-2.5">
         {{-- Color picker --}}
-        <input type="color" :value="hexValue" @input="onColorPick($event.target.value)"
-            {{ $required ? 'required' : '' }} {{ $autofocus ? 'autofocus' : '' }}
+        <input type="color" :value="hexValue" @input="onColorPick($event.target.value)" {{ $required ? 'required' : ''
+            }} {{ $autofocus ? 'autofocus' : '' }}
             class="h-full w-1/5 border-0.25 rounded-xs cursor-pointer {{ $borderClass }}" style="padding: 0;" />
 
         {{-- Text input --}}
         <input id="{{ $inputId }}" type="text" x-model="colorValue" @input="updateValue($event.target.value)"
             :placeholder="rgbMode ? '255 255 255' : '#ffffff'"
-            :pattern="rgbMode ? '^\\d{1,3}\\s+\\d{1,3}\\s+\\d{1,3}$' : '^#([A-Fa-f0-9]{6})$'"
-            {{ $required ? 'required' : '' }}
+            :pattern="rgbMode ? '^\\d{1,3}\\s+\\d{1,3}\\s+\\d{1,3}$' : '^#([A-Fa-f0-9]{6})$'" {{ $required ? 'required'
+            : '' }}
             class="flex-1 px-5 py-2 md:py-3.5 text-sm bg-transparent border-0.25 rounded-xs outline-none focus:ring-0 focus:border-primary {{ $borderClass }}" />
     </div>
 
     @if ($error)
-        <p class="mt-1 text-xs text-red-500">{{ $error }}</p>
+    <p class="mt-1 text-xs text-red-500">{{ $error }}</p>
     @endif
 </div>

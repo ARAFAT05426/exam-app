@@ -23,17 +23,17 @@ new class extends Component {
 
         {{-- Uitgelichte blogafbeelding --}}
         @if ($blog->featured_image)
-        <img src="{{ Storage::url($blog->featured_image) }}" alt="{{ $blog->title }}" class="w-full h-[75vh]">
+        <img src="{{ Storage::url($blog->featured_image) }}" alt="{{ $blog->title }}" class="h-[75vh] w-auto">
         @endif
 
         {{-- Blogtitel --}}
-        <h1 class="h2 font-bold capitalize">{{ $blog->title }}</h1>
+        <h1 class="h2 font-bold">{{ $blog->title }}</h1>
 
         {{-- Blog metadata --}}
         <div class="flex flex-wrap items-center gap-3 text-sm des border-b pb-3">
-            <span>Door Admin</span>
-            <span>&bull;</span>
-            <span>{{ $blog->created_at->format('j F Y') }}</span>
+            {{-- <span>Door Admin</span>
+            <span>&bull;</span> --}}
+            <span>{{ $blog->created_at->locale('nl')->translatedFormat('j F Y') }}</span>
             <span>&bull;</span>
             <span>{{ $blog->read_time }} min leestijd</span>
         </div>

@@ -184,7 +184,7 @@ new class extends Component {
 
                         <!-- Multiple Choice -->
                         <div x-show="previewData.type === 'multiple_choice'" class="space-y-1.5 md:space-y-2.5">
-                            <label class="font-medium tracking-wide text-base lg:text-lg">Choose The Right
+                            <label class="font-medium tracking-wide text-sm">Choose The Right
                                 Option</label>
 
                             <template x-if="!previewData.options || previewData.options.length === 0">
@@ -203,7 +203,7 @@ new class extends Component {
 
                         <!-- Fill in the Blank -->
                         <div x-show="previewData.type === 'fill_in_the_blank'" class="space-y-1.5 md:space-y-2.5">
-                            <label class="font-medium tracking-wide text-base lg:text-lg">Write your answer
+                            <label class="font-medium tracking-wide text-sm">Write your answer
                                 here.</label>
                             <input type="text" class="w-full px-4 py-2 border-0.25 rounded" disabled
                                 placeholder="Your answer field">
@@ -211,12 +211,12 @@ new class extends Component {
 
                         <!-- Calculation -->
                         <div x-show="previewData.type === 'calculation'" class="space-y-1.5 md:space-y-2.5">
-                            <label class="font-medium tracking-wide text-base lg:text-lg">Write your calculation
+                            <label class="font-medium tracking-wide text-sm">Write your calculation
                                 here.</label>
                             <textarea class="w-full px-4 py-2 border-0.25 rounded" rows="8" disabled
                                 placeholder="Your calculation field"></textarea>
 
-                            <label class="font-medium tracking-wide text-base lg:text-lg mt-4 block">Write your answer
+                            <label class="font-medium tracking-wide text-sm mt-4 block">Write your answer
                                 here.</label>
                             <input type="text" class="w-full px-4 py-2 border-0.25 rounded" disabled
                                 placeholder="Your answer field">

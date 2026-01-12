@@ -22,7 +22,7 @@ $storage_url = \Illuminate\Support\Facades\Storage::url('');
 <div class="flex flex-col gap-1.5 w-full {{ $class }}"
     x-data="summernoteField('{{ $textareaId }}', @entangle($model).live)" x-init="init()" wire:ignore>
     @if ($label)
-    <label for="{{ $textareaId }}" class="font-medium tracking-wide text-base lg:text-lg">
+    <label for="{{ $textareaId }}" class="font-medium tracking-wide text-sm">
         {{ $label }}
         @if ($required)
         <span class="text-red-500">*</span>
@@ -141,6 +141,8 @@ $storage_url = \Illuminate\Support\Facades\Storage::url('');
                                     const initialContent = self.wireModel || textarea.value ||
                                         '';
                                     $(el).summernote('code', initialContent);
+                                    $(el).summernote('fontName', 'Segoe UI');
+                                    $(el).summernote('fontSize', 18);
                                 },
                                 onChange: function(contents) {
                                     if (!self.isUpdating) {

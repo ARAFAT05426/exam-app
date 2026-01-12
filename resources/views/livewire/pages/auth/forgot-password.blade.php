@@ -19,15 +19,22 @@ new #[Layout('layouts.guest')] class extends Component {
         $status = Password::sendResetLink($this->only('email'));
 
         if ($status != Password::RESET_LINK_SENT) {
-            $this->addError('email', __($status));
+            // Vervang de standaard "please wait" tekst door Nederlands
+            if ($status === Password::RESET_THROTTLED) {
+                $this->addError('email', 'De link is al verzonden.');
+            } else {
+                $this->addError('email', __($status));
+            }
             return;
         }
 
         $this->reset('email');
 
-        session()->flash('success', __($status));
+        // Succesbericht in het Nederlands
+        session()->flash('success', 'We hebben je een link gemaild waarmee je jouw wachtwoord kunt resetten');
     }
 }; ?>
+
 
 <main>
     <div class="container">
@@ -44,11 +51,17 @@ new #[Layout('layouts.guest')] class extends Component {
 
                 <!-- Email Address -->
                 <x-fields.text-field model="email" type="email" name="email" label="{{ __('E-mail') }}"
-                    placeholder="{{ __('Voer uw e-mailadres in') }}" required autofocus
-                    :error="$errors->first('email')" />
+                    placeholder="{{ __('Voer e-mailadres in') }}" required autofocus :error="$errors->first('email')" />
 
-                <button type="submit" class="block w-full btn-primary py-2.5">
-                    {{ __('Stuur Reset Link') }}
+                <button type="submit" wire:loading.attr="disabled"
+                    class="block w-full btn-primary py-2.5 flex items-center justify-center gap-2">
+                    <span wire:loading.remove>
+                        {{ __('Stuur link om wachtwoord opnieuw in te stellen') }}
+                    </span>
+
+                    <span wire:loading>
+                        Verwerken...
+                    </span>
                 </button>
 
                 <span class="block mt-1.5 text-center text-xs">

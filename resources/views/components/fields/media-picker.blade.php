@@ -1,43 +1,43 @@
 {{-- resources/views/components/fields/media-picker.blade.php --}}
 
 @props([
-    'id' => '',
-    'name' => '',
-    'label' => '',
-    'model' => null,
-    'error' => '',
-    'required' => false,
-    'class' => '',
-    'accept' => 'image/*',
-    'maxSize' => 3072,
-    'upload_url' => route('image.upload'),
-    'all_images' => route('image.all'),
+'id' => '',
+'name' => '',
+'label' => '',
+'model' => null,
+'error' => '',
+'required' => false,
+'class' => '',
+'accept' => 'image/*',
+'maxSize' => 3072,
+'upload_url' => route('image.upload'),
+'all_images' => route('image.all'),
 ])
 
 @php
-    use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Storage;
 
-    $inputId = $id ?: ($name ?: 'media-' . uniqid());
-    $bind = $model ? "wire:model.defer={$model}" : '';
-    $borderClass = $error ? 'border-red-500' : 'border-border';
-    $storage_url = Storage::url('');
+$inputId = $id ?: ($name ?: 'media-' . uniqid());
+$bind = $model ? "wire:model.defer={$model}" : '';
+$borderClass = $error ? 'border-red-500' : 'border-border';
+$storage_url = Storage::url('');
 @endphp
 
-<div x-data="picker('{{ $all_images }}', '{{ $upload_url }}', '{{ $storage_url }}', @entangle($model).live)" class="flex flex-col gap-1.5 w-full {{ $class }}">
+<div x-data="picker('{{ $all_images }}', '{{ $upload_url }}', '{{ $storage_url }}', @entangle($model).live)"
+    class="flex flex-col gap-1.5 w-full {{ $class }}">
 
     @if ($label)
-        <label for="{{ $inputId }}" class="font-medium tracking-wide text-base lg:text-lg">
-            {{ $label }}
-            @if ($required)
-                <span class="text-red-500">*</span>
-            @endif
-        </label>
+    <label for="{{ $inputId }}" class="font-medium tracking-wide text-sm">
+        {{ $label }}
+        @if ($required)
+        <span class="text-red-500">*</span>
+        @endif
+    </label>
     @endif
 
     <input type="hidden" id="{{ $inputId }}" name="{{ $name }}" {!! $bind !!} />
 
-    <button type="button" @click="open()"
-        class="relative w-full flex items-center text-left border-0.25 rounded-xs {{ $borderClass }}
+    <button type="button" @click="open()" class="relative w-full flex items-center text-left border-0.25 rounded-xs {{ $borderClass }}
                outline-none focus:border-primary transition-all duration-300">
         <span class="px-5 pt-3.5 pb-3 bg-primary text-white">
             Choose File
@@ -54,7 +54,7 @@
     </template>
 
     @if ($error)
-        <p class="mt-1 text-xs text-red-500">{{ $error }}</p>
+    <p class="mt-1 text-xs text-red-500">{{ $error }}</p>
     @endif
 
     {{-- Modal --}}
@@ -107,8 +107,7 @@
                                     class="group relative cursor-pointer border-0.25 rounded-sm overflow-hidden transition-all duration-300"
                                     :class="selected === image.path ? 'border-2.5 border-primary' :
                                         'border-2.5 hover:border-primary'">
-                                    <img :src="storage_url + image.path" alt="Image"
-                                        class="w-full h-36 object-cover">
+                                    <img :src="storage_url + image.path" alt="Image" class="w-full h-36 object-cover">
                                     <div x-show="selected === image.path"
                                         class="absolute inset-0 flex-center bg-primary/25">
                                         <svg class="size-5 md:size-8 text-primary" fill="currentColor"

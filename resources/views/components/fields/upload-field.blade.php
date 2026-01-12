@@ -1,19 +1,19 @@
 @props([
-    'id' => '',
-    'name' => '',
-    'label' => '',
-    'model' => null,
-    'error' => '',
-    'required' => false,
-    'class' => '',
-    'accept' => '',
-    'multiple' => false,
+'id' => '',
+'name' => '',
+'label' => '',
+'model' => null,
+'error' => '',
+'required' => false,
+'class' => '',
+'accept' => '',
+'multiple' => false,
 ])
 
 @php
-    $inputId = $id ?: ($name ?: 'file-' . uniqid());
-    $bind = $model ? "wire:model.defer={$model}" : '';
-    $borderClass = $error ? 'border-red-500 text-red-500 file:bg-red-500 file:hover:bg-red-600' : 'border-border';
+$inputId = $id ?: ($name ?: 'file-' . uniqid());
+$bind = $model ? "wire:model.defer={$model}" : '';
+$borderClass = $error ? 'border-red-500 text-red-500 file:bg-red-500 file:hover:bg-red-600' : 'border-border';
 @endphp
 
 <div x-data="{
@@ -33,18 +33,17 @@
 }" class="flex flex-col gap-1.5 w-full {{ $class }}">
 
     @if ($label)
-        <label for="{{ $inputId }}" class="font-medium tracking-wide text-base lg:text-lg">
-            {{ $label }}
-            @if ($required)
-                <span class="text-red-500">*</span>
-            @endif
-        </label>
+    <label for="{{ $inputId }}" class="font-medium tracking-wide text-sm">
+        {{ $label }}
+        @if ($required)
+        <span class="text-red-500">*</span>
+        @endif
+    </label>
     @endif
 
-    <input id="{{ $inputId }}" name="{{ $name }}{{ $multiple ? '[]' : '' }}" type="file"
-        {{ $required ? 'required' : '' }} {{ $accept ? "accept={$accept}" : '' }} {{ $multiple ? 'multiple' : '' }}
-        {!! $bind !!} x-ref="fileInput" x-on:change="update($event)"
-        class="w-full text-sm bg-transparent border-0.25 rounded-xs focus:outline-none focus:ring-0
+    <input id="{{ $inputId }}" name="{{ $name }}{{ $multiple ? '[]' : '' }}" type="file" {{ $required ? 'required' : ''
+        }} {{ $accept ? "accept={$accept}" : '' }} {{ $multiple ? 'multiple' : '' }} {!! $bind !!} x-ref="fileInput"
+        x-on:change="update($event)" class="w-full text-sm bg-transparent border-0.25 rounded-xs focus:outline-none focus:ring-0
                file:mr-3.5 file:px-3.5 file:py-3.5 file:rounded-xs file:border-0
                file:bg-primary file:text-white file:font-semibold file:transition file:duration-150 file:ease-in-out
                file:hover:bg-primary file:focus:outline-none cursor-pointer {{ $borderClass }}" />
@@ -70,6 +69,6 @@
     </template>
 
     @if ($error)
-        <p class="text-xs text-red-500 mt-1">{{ $error }}</p>
+    <p class="text-xs text-red-500 mt-1">{{ $error }}</p>
     @endif
 </div>

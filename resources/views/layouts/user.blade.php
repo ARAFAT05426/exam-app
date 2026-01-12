@@ -199,7 +199,6 @@
                         </div>
                         <div class="space-y-0.5">
                         <h4 class="h7 font-semibold line-clamp-1">{{ $user->name }}</h4>
-                        <p class="des text-wrap italic">{{ $user->email }}</p>
                     </div>
                     </div>
                 @else

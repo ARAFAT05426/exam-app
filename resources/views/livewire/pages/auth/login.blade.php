@@ -44,12 +44,12 @@ new #[Layout('layouts.guest')] class extends Component {
             <form class="bg-background w-full max-w-lg p-8 md:p-12 lg:p-14 space-y-3.5 border-0.25" wire:submit="login">
                 <!-- Email Address -->
                 <x-fields.text-field model="form.email" type="email" name="email" label="{{ __('E-mail') }}"
-                    placeholder="{{ __('Voer uw e-mailadres in') }}" required autofocus autocomplete="username"
+                    placeholder="{{ __('Voer e-mailadres in') }}" required autofocus autocomplete="username"
                     :error="$errors->get('form.email')[0] ?? null" />
 
                 <!-- Password -->
                 <x-fields.password-field model="form.password" name="password" label="{{ __('Wachtwoord') }}"
-                    placeholder="{{ __('Voer uw wachtwoord in') }}" required autocomplete="current-password"
+                    placeholder="{{ __('Voer wachtwoord in') }}" required autocomplete="current-password"
                     :error="$errors->get('form.password')[0] ?? null" />
 
                 <!-- Remember Me & Forgot Password -->

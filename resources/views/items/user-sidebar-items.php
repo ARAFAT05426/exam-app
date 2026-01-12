@@ -3,7 +3,7 @@
 return [
     [
         'id'    => 1,
-        'title' => 'Dashboard',
+        'title' => 'Mijn account',
         'path'  => route('user.dashboard.index'),
         'icon'  => '<svg class="size-5" viewBox="0 0 24 24" fill="none">
                         <path d="M9 16C9.85 16.63 10.88 17 12 17s2.15-.37 3-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -39,7 +39,7 @@ return [
     ],
     [
         'id'    => 5,
-        'title' => 'Abonnementen',
+        'title' => 'Aankopen',
         'path'  => route('user.dashboard.subscriptions'),
         'icon'  => '<svg class="size-5" viewBox="0 0 24 24" fill="none">
                         <path d="M22 12C22 8.22876 22 6.34315 20.8284 5.17157C19.6569 4 17.7712 4 14 4H10C6.22876 4 4.34315 4 3.17157 5.17157C2 6.34315 2 8.22876 2 12C2 15.7712 2 17.6569 3.17157 18.8284C4.34315 20 6.22876 20 10 20H14C17.7712 20 19.6569 20 20.8284 18.8284C21.4816 18.1752 21.7706 17.3001 21.8985 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>

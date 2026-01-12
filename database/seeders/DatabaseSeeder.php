@@ -11,6 +11,7 @@ use App\Models\Banner;
 use App\Models\User;
 use App\Models\Blog;
 use App\Models\Faq;
+use App\Models\Subscription;
 
 class DatabaseSeeder extends Seeder
 {
@@ -34,6 +35,7 @@ class DatabaseSeeder extends Seeder
         $this->call(ReviewSeeder::class);
         $this->call(FaqSeeder::class);
         $this->call(MathQuestionSeeder::class);
+        Subscription::factory(15)->create();
         $this->call(BlogSeeder::class);
         $this->call(PaymentGatewaysSeeder::class);
     }

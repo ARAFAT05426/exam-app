@@ -37,7 +37,7 @@ return $html;
 
 <div class="relative w-full flex flex-col gap-1.5 {{ $class }}">
     @if ($label)
-    <label for="{{ $selectId }}" class="font-medium tracking-wide text-base lg:text-lg">
+    <label for="{{ $selectId }}" class="font-medium tracking-wide text-sm">
         {{ $label }}
         @if ($required)
         <span class="text-red-500">*</span>

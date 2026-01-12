@@ -1,35 +1,35 @@
 @props([
-    'id' => null,
-    'name' => null,
-    'label' => null,
-    'model' => null,
-    'placeholder' => 'Enter password...',
-    'required' => false,
-    'autocomplete' => 'current-password',
-    'autofocus' => false,
-    'error' => null,
-    'class' => '',
+'id' => null,
+'name' => null,
+'label' => null,
+'model' => null,
+'placeholder' => 'Voer tekst in...',
+'required' => false,
+'autocomplete' => 'current-password',
+'autofocus' => false,
+'error' => null,
+'class' => '',
 ])
 
 @php
-    $inputId = $id ?? ($name ?? 'password-' . Str::random(8));
-    $modelBinding = $model ? "wire:model.defer=\"{$model}\"" : '';
-    $borderClass = $error ? 'border-red-500' : 'border-gray-200 focus:border-primary-500';
+$inputId = $id ?? ($name ?? 'password-' . Str::random(8));
+$modelBinding = $model ? "wire:model.defer=\"{$model}\"" : '';
+$borderClass = $error ? 'border-red-500' : 'border-gray-200 focus:border-primary-500';
 @endphp
 
 <div class="flex flex-col gap-1.5 w-full {{ $class }}">
     @if ($label)
-        <label for="{{ $inputId }}" class="font-medium tracking-wide text-base lg:text-lg">
-            {{ $label }} @if ($required)
-                <span class="text-red-500">*</span>
-            @endif
-        </label>
+    <label for="{{ $inputId }}" class="font-medium tracking-wide text-sm">
+        {{ $label }} @if ($required)
+        <span class="text-red-500">*</span>
+        @endif
+    </label>
     @endif
 
     <div class="relative">
-        <input id="{{ $inputId }}" name="{{ $name }}" type="password" placeholder="{{ $placeholder }}"
-            {{ $required ? 'required' : '' }} {{ $autocomplete ? "autocomplete=\"{$autocomplete}\"" : '' }}
-            {{ $autofocus ? 'autofocus' : '' }} {!! $modelBinding !!}
+        <input id="{{ $inputId }}" name="{{ $name }}" type="password" placeholder="{{ $placeholder }}" {{ $required
+            ? 'required' : '' }} {{ $autocomplete ? "autocomplete=\" {$autocomplete}\"" : '' }} {{ $autofocus
+            ? 'autofocus' : '' }} {!! $modelBinding !!}
             class="w-full px-5 py-3.5 pr-10 text-sm bg-transparent border rounded-xs outline-none focus:ring-0 {{ $borderClass }}" />
 
         <button type="button"
@@ -51,6 +51,6 @@
 
 
     @if ($error)
-        <p class="text-xs text-red-500 mt-1">{{ $error }}</p>
+    <p class="text-xs text-red-500 mt-1">{{ $error }}</p>
     @endif
 </div>

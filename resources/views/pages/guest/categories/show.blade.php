@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout :meta="$page ?? null">
     <div>
         {{-- Dynamic Breadcrumb --}}
         {{-- <x-common.breadcrumb :title="Str::limit($blog->title, 35)" :items="[

@@ -67,16 +67,17 @@ new class extends Component {
                 <div class="flex-center gap-3.5 w-full md:w-auto">
                     <div class="flex items-center gap-1.5 opacity-75">
                         <span class="font-medium">{{ $total }}</span>
-                        <span>{{ $total === 1 ? 'Bericht' : 'Berichten' }}</span>
+                        <span>{{ $total === 1 ? 'bericht' : 'berichten' }}</span>
                     </div>
 
                     <select wire:model.live="sort"
                         class="bg-transparent px-5 py-1.5 text-sm border-0.25 outline-none focus:ring-0 cursor-pointer">
-                        <option value="latest">Nieuwste</option>
                         <option value="popular">Meest populair</option>
-                        <option value="title">Titel (A–Z)</option>
+                        <option value="latest">Nieuwste</option>
                         <option value="oldest">Oudste</option>
+                        <option value="title">Titel (A–Z)</option>
                     </select>
+
                 </div>
             </div>
         </div>
